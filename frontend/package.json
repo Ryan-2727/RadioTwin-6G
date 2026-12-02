@@ -1,6 +1,6 @@
 {
   "name": "radiotwin-6g",
-  "version": "0.8.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "engines": { "node": "^20.19.0 || >=22.12.0" },

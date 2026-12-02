@@ -1,0 +1,36 @@
+# Changelog
+
+## 1.0.0 — 2026-12-02
+
+- First stable wireless propagation workstation. Includes free-space link and coverage analysis, CUDA ray tracing, quasi-static traffic snapshots, controlled link sweeps and offline review.
+- Added runnable examples, architecture and verification notes, MIT licensing, dependency attribution and a recorded demonstration.
+- Kept ISAC integration pending independent validation. Experimental geometry and materials remain idealized.
+
+## 0.8.0 — 2026-12-02
+
+- Added GitHub Actions CPU checks for the numerical model, build and browser behavior. Verified CUDA separately on Windows.
+- Documented standalone, CPU and CUDA startup paths.
+
+## 0.7.0 — 2026-12-02
+
+- Added offline review of recorded sweeps, with provenance, format and numerical consistency checks.
+
+## 0.5.0 — 2026-12-02
+
+- Added repeatable carrier-frequency and TX-height sweeps, configuration import and JSON/CSV result export. ISAC work planned for 0.6 was deferred while the independent research project is in Phase 0.
+
+## 0.4.0 — 2026-12-02
+
+- Added a fixed eastbound vehicle route with discrete propagation samples and a building-shadow comparison.
+
+## 0.3.0 — 2026-12-02
+
+- Integrated Sionna RT for line-of-sight and first-order specular paths, CIR and estimated coverage.
+
+## 0.2.0 — 2026-12-02
+
+- Added the FastAPI free-space solver, link metrics and coverage grid.
+
+## 0.1.0 — 2026-12-02
+
+- Introduced the procedural 3D intersection, camera controls and editable radio nodes.

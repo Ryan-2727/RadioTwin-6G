@@ -1,10 +1,12 @@
 # RadioTwin-6G
 
-**Interactive 3D Wireless Propagation and ISAC Research Platform**
+**Interactive 3D Wireless Propagation Workstation**
 
-![RadioTwin-6G V0.8 showing the 3D street scene and a live CUDA frequency sweep](docs/workstation-v0.8.png)
+![RadioTwin-6G 1.0 showing the 3D street scene and a live CUDA frequency sweep](docs/workstation-v1.0.png)
 
-RadioTwin-6G V0.8 is a browser workstation for exploring wireless propagation. Compare free-space predictions with Sionna RT paths, follow a vehicle through a procedural urban intersection, and reproduce controlled frequency and transmitter-height experiments. ISAC integration is planned and awaits independent algorithm validation.
+How do carrier frequency, base-station height, and building obstruction change a wireless link? RadioTwin-6G 1.0 lets you vary one factor at a time in a procedural urban intersection. Compare free-space predictions with Sionna RT, follow a vehicle along a sampled route, or review a saved experiment offline. ISAC integration awaits independent algorithm validation.
+
+[Recorded demo](docs/radiotwin-v1.0-demo.mp4) · [Core results](docs/core-results.md) · [Version history](CHANGELOG.md)
 
 ## Quick start
 
@@ -40,13 +42,31 @@ Open [the scene workspace](http://127.0.0.1:5173/) for live calculations. On POS
 - Use the viewport buttons for a top view, a perspective view, the ground grid, or camera framing.
 - Select TX-01 or RX-01 in the object list or directly in the viewport. Edit X, Y and Z, then choose **Apply position** or press Enter.
 - Set the transmitter frequency in GHz and power in dBm. **Free space** recalculates automatically.
-- Choose **Ray tracing**, select the TX antenna and click **Trace paths**. V0.3 traces direct and single-reflection paths with an isotropic RX. Run a new trace after applying a position or radio setting. **Download JSON** saves the inputs, path vertices, CIR, coverage and solver metadata.
+- Choose **Ray tracing**, select the TX antenna and click **Trace paths**. The solver traces direct and single-reflection paths with an isotropic RX. Run a new trace after applying a position or radio setting. **Download JSON** saves the inputs, path vertices, CIR, coverage and solver metadata.
 - Choose **Traffic** → **Trace route**, then **Play route** or move the sample slider. The vehicle position, paths, profiles and sample table stay in sync. Apply a different TX position or radio setting and trace the route again to calculate a new set of samples.
 - Choose **Experiments**, select carrier frequency or TX height, and run a sweep with 2–12 points. The TX and RX positions and radio settings come from the stationary scene. Set the TX pattern in **Ray tracing**. Use **Save configuration** and **Load configuration** to rerun the setup, or export the completed run as JSON and CSV.
 - Choose **Offline** or start at `/?mode=offline` and open a result JSON. The workbench shows the original run metadata and marks it as **Precomputed**. Open a committed [frequency sweep](docs/experiments/frequency.json) or [height sweep](docs/experiments/height.json) to try it without the solver.
 - **Reset scene** restores the initial transmitter, receiver, radio settings, selection, grid, and camera.
 
 On touch screens drag with one finger to orbit, pinch with two fingers to zoom, and move both fingers together to pan. On the focused canvas, arrow keys pan and `+` / `-` zoom. Camera presets and reset are available as keyboard-focusable buttons.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Scene[Shared JSON geometry] --> View[React and Three.js scene]
+    Scene --> RT[Sionna RT path and coverage solvers]
+    View --> API[FastAPI on loopback]
+    API --> FS[Free-space model]
+    API --> RT
+    FS --> Results[Link and coverage results]
+    RT --> Results
+    Results --> View
+    Results --> Export[Experiment JSON and CSV]
+    Export --> Offline[Browser-only JSON review]
+```
+
+Vite serves the browser application and proxies local API calls. Traffic and experiments call the same ray tracer as the static scene, with controlled changes to input positions or radio parameters. RX and TX positions use meters along east, north and up. API frequencies use Hz, powers use dBm and absolute arrival delays use ns.
 
 ## Propagation models
 
@@ -61,6 +81,17 @@ Traffic mode computes 23 quasi-static snapshots along 132 m at 6 m spacing and a
 Link experiments compute direct and single-reflection paths at each sampled frequency or height. The frequency sweep keeps the geometry fixed. The height sweep changes the link geometry at a fixed frequency. Each result JSON includes the actual configuration and path data. [Reference comparisons and limitations](docs/experiments/README.md)
 
 The local API documents `POST /api/propagation`, `POST /api/ray-tracing`, `POST /api/traffic/trace` and `POST /api/experiments/link` at **http://127.0.0.1:8000/docs**. Coordinates are in meters, frequency in Hz, and transmit power in dBm.
+
+## Reproduce the examples
+
+This command sends the [100 m baseline](examples/free-space-100m.json) from the repository root to the running CPU or CUDA API.
+
+```powershell
+(Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/propagation `
+  -ContentType application/json -InFile examples/free-space-100m.json).link
+```
+
+With the CUDA API, open **Experiments** and choose **Load configuration**. Select the [frequency-sweep configuration](examples/frequency-sweep-config.json) and click **Run scan**. Compare the results with the [archived CUDA run](docs/experiments/frequency.json). See the [experiment notes](docs/experiments/README.md) for the assumed controls and numerical tolerances.
 
 ## Verification
 
@@ -93,18 +124,18 @@ npm.cmd test
 
 If Playwright Chromium is missing, run `npx.cmd playwright install chromium` in `frontend`. To use installed Chrome on Windows, set `$env:RADIO_BROWSER_CHANNEL = 'chrome'` before the tests.
 
-## Demo sequence
+## Demo and limitations
 
-1. In **Free space**, move a radio node and check that distance, path loss and received power update together.
-2. With the CUDA API, trace the default **Traffic** route. Move from sample 15 to sample 16 to see the direct path disappear, with the first arrival changing from 140.335 to 237.065 ns.
-3. In **Offline**, open the committed frequency and height records. The frequency sweep shows 6.021 dB lower path power at 6 GHz than at 3 GHz, with the same first arrival. The height sweep shows how increased straight-line distance increases delay. The **Precomputed** status remains visible throughout.
+The [three-minute walkthrough](docs/demo.md) covers the free-space baseline, the building-shadow transition and the offline replay. It includes a laptop-only fallback using the recorded CUDA outputs.
+
+The city and materials are procedural and uncalibrated. The RT solver uses idealized antennas, direct propagation and a single specular bounce. It omits diffraction, transmission through buildings and diffuse scattering. Grid coverage is a sampled estimate, and trajectory results are quasi-static snapshots. Received path powers are summed without phase interference. Field measurements, continuous time-varying channels and ISAC processing are outside this release scope.
 
 ## 中文说明
 
-**面向智能交通与通感一体化的交互式三维无线传播仿真平台。** V0.8 提供自由空间解析计算、Sionna RT、车辆轨迹、参数对照实验和离线复核。使用 X 东、Y 北、Z 向上的米制坐标。没有 CUDA 时仍可运行自由空间模式，或使用纯前端 **Offline** 回读已保存的实验结果。ISAC 集成等待独立算法验收。
+**面向智能交通的交互式三维无线传播工作台。** V1.0 提供自由空间解析计算、Sionna RT、车辆轨迹、参数对照实验和离线复核。使用 X 东、Y 北、Z 向上的米制坐标。没有 CUDA 时仍可运行自由空间模式，或使用纯前端 **Offline** 回读已保存的实验结果。ISAC 集成等待独立算法验收。
 
 射线追踪采用程序化混凝土场景，材料和几何未经实测校准。轨迹回放展示离散位置的传播结果，速度用于换算采样时间。详见 [路线图](plan.md) 和 [进度记录](PROGRESS.md)。
 
-## Dependencies
+## License and attribution
 
-The browser application uses React and Three.js (MIT) and Lucide icons (ISC, with MIT-licensed Feather portions). The backend uses FastAPI and Pydantic (MIT), Uvicorn (BSD-3-Clause), Sionna RT (Apache-2.0), Mitsuba (BSD-3-Clause) and Dr.Jit (BSD-3-Clause). The development tools include Vite (MIT), TypeScript and Playwright (Apache-2.0). Project licensing will be decided before the public release.
+Project code is licensed under [MIT](LICENSE). The project was developed with Codex assistance and uses NVIDIA Sionna RT for ray tracing. See [third-party notices](THIRD_PARTY_NOTICES.md) for upstream software and attribution.

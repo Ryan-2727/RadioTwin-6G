@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "kind": "experiment_config",
+  "scene": "urban-intersection-v1",
+  "base": {
+    "tx": { "x": -30, "y": -12, "z": 18 },
+    "rx": { "x": 3, "y": 4, "z": 2 },
+    "frequency_hz": 3000000000,
+    "tx_power_dbm": 30,
+    "tx_pattern": "iso"
+  },
+  "scan": { "axis": "frequency_hz", "start": 3000000000, "end": 6000000000, "points": 4 }
+}

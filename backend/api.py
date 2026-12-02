@@ -108,7 +108,7 @@ class TrafficResult(SolverResult):
     samples: list[TrafficSample]
 
 
-app = FastAPI(title="RadioTwin-6G", version="0.8.0")
+app = FastAPI(title="RadioTwin-6G", version="1.0.0")
 rt_lock = Lock()
 logger = logging.getLogger(__name__)
 

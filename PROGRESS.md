@@ -1,5 +1,14 @@
 # 开发进度
 
+## v1.0.0 · 2026-12-02
+
+无线传播工作台状态为 `ready_for_review`。项目负责人批准 1.0 按无线传播范围交付，项目代码采用 [MIT](LICENSE)。独立 ISAC 集成等待算法验收。发布材料面向现有 GitHub 仓库的 `main`。
+
+- [README](README.md) 更新版本、三种启动路径、架构和模型局限，加入 [变更记录](CHANGELOG.md)、[第三方归属](THIRD_PARTY_NOTICES.md)、[100 m 解析输入](examples/free-space-100m.json) 和 [可重跑的扫频配置](examples/frequency-sweep-config.json)。
+- [75.52 秒实录](docs/radiotwin-v1.0-demo.mp4) 由 Chrome 实际操作录制，包含自由空间、车辆遮挡、CUDA 扫频和离线回读，使用 H.264 编码。已完整解码并抽查画面、单位和字幕。另附 [运行截图](docs/workstation-v1.0.png)、[三分钟演示顺序](docs/demo.md) 和 [核心结果一页说明](docs/core-results.md)。
+- Windows 临时干净目录执行 `npm ci`、`npm run build` 并复装 CPU 和 CUDA 要求，两套环境 `pip check` 通过。Python 解析测试 4/4，CPU 浏览器 6 项通过、按设计跳过 3 项 CUDA 用例。使用新 CUDA 环境运行 `backend.verify_rt`、`backend.verify_traffic` 和 `backend.verify_experiments`，随后启用 CUDA 的浏览器全量回归 9/9 通过。
+- 实际启动 Uvicorn、Vite dev 和 Vite Preview。100 m 示例返回 81.990208 dB、333.564095 ns 和 −51.990208 dBm。界面读取样例扫频配置后完成重算并导出，功率和首达时延与归档记录在 0.02 dB、0.02 ns 内一致。Chrome 在断网情况下通过纯前端回读两个真实 CUDA 记录，全程零 API 请求。本机 Chrome 使用 RTX 4060 渲染，射线追踪使用 `cuda_ad_mono_polarized`。LLVM 初始化仍不可用，CPU 入口使用自由空间解析模型。
+
 ## v0.8.0 · 2026-12-02
 
 传播工作台状态为 `ready_for_review`，等待项目负责人验收。
