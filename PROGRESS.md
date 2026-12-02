@@ -1,5 +1,13 @@
 # 开发进度
 
+## v0.8.0 · 2026-12-02
+
+传播工作台状态为 `ready_for_review`，等待项目负责人验收。
+
+- 增加 [CPU 回归工作流](.github/workflows/cpu-checks.yml)。GitHub Actions 使用 Ubuntu、Python 3.11、Node.js 24 和 Playwright Chromium，覆盖自由空间模型、生产构建、浏览器交互和离线复核。Windows 本地将锁定的 CPU 依赖装入新虚拟环境，`pip check` 和 4 项 Python 测试通过。在独立目录执行 `npm ci`、`npm run build`，CPU 浏览器测试 6 项通过，3 项 CUDA 用例按设计跳过。
+- RTX 4060 Laptop GPU 的静态射线追踪、23 点交通轨迹和两个参数扫描均通过数值复算。启用 CUDA 后 Chrome 浏览器回归 9/9 通过。用 Vite 开发入口和 Uvicorn 实际验证解析计算、实时扫频、离线回读和前后端版本，Chrome 使用本机 RTX 4060 的 WebGL 渲染。见 [运行截图](docs/workstation-v0.8.png)。
+- [README](README.md) 提供纯前端、CPU 和 CUDA 三种本地启动方式、回归命令和三步演示。本阶段验收范围是传播工作台。独立 ISAC 研究仍处于 Phase 0，V1.0 的公开发布仍需对应阶段验收。
+
 ## v0.7.0 · 2026-12-02
 
 状态为 `ready_for_review`。

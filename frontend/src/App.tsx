@@ -3,6 +3,7 @@ import {
   Radio, RadioTower, RotateCcw,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import { version } from '../package.json';
 import { Experiments } from './Experiments';
 import { OfflineExperiments } from './OfflineExperiments';
 import { PropagationResults } from './PropagationResults';
@@ -128,7 +129,7 @@ export function App() {
           <span>RadioTwin<span className="brand-accent">-6G</span></span>
         </div>
         <div className="header-context"><span /> Research workstation</div>
-        <div className="header-version">v0.7.0</div>
+        <div className="header-version">v{version}</div>
       </header>
       <main>
         <div className="page-head">
