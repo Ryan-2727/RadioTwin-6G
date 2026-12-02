@@ -4,7 +4,7 @@
 
 ![RadioTwin-6G v0.4 with an eastbound vehicle, a reflected path and trajectory profiles](docs/workstation-v0.4.png)
 
-RadioTwin-6G is a browser workstation for exploring wireless propagation. V0.4 uses Sionna RT to sample an eastbound vehicle link in a procedural urban intersection. The workstation replays the samples in 3D and plots received power and first-arrival delay. The static ray-tracing and free-space modes provide link, CIR and coverage analysis.
+RadioTwin-6G is a browser workstation for exploring wireless propagation. It uses Sionna RT to sample an eastbound vehicle link in a procedural urban intersection and to compare controlled frequency and transmitter-height scans. The static ray-tracing and free-space modes provide link, CIR and coverage analysis.
 
 ## Quick start
 
@@ -34,6 +34,7 @@ Open **http://127.0.0.1:5173**. For the free-space mode on its own, use `.venv` 
 - Set the transmitter frequency in GHz and power in dBm. **Free space** recalculates automatically.
 - Choose **Ray tracing**, select the TX antenna and click **Trace paths**. V0.3 traces direct and single-reflection paths with an isotropic RX. Run a new trace after applying a position or radio setting. **Download JSON** saves the inputs, path vertices, CIR, coverage and solver metadata.
 - Choose **Traffic** → **Trace route**, then **Play route** or move the sample slider. The vehicle position, paths, profiles and sample table stay in sync. Apply a different TX position or radio setting and trace the route again to calculate a new set of samples.
+- Choose **Experiments**, select carrier frequency or TX height, and run a sweep with 2–12 points. The TX and RX positions and radio settings come from the stationary scene. Set the TX pattern in **Ray tracing**. Use **Save configuration** and **Load configuration** to rerun the setup, or export the completed run as JSON and CSV.
 - **Reset scene** restores the initial transmitter, receiver, radio settings, selection, grid, and camera.
 
 On touch screens drag with one finger to orbit, pinch with two fingers to zoom, and move both fingers together to pan. On the focused canvas, arrow keys pan and `+` / `-` zoom. Camera presets and reset are available as keyboard-focusable buttons.
@@ -48,7 +49,9 @@ Both maps use 48 × 48 cells at 3 m spacing, follow the RX height, and share a f
 
 Traffic mode computes 23 quasi-static snapshots along 132 m at 6 m spacing and a nominal speed of 10 m/s. It reports noncoherent path power and the earliest modeled arrival at each position. In the default configuration, a building blocks the direct path between X = 18 m and X = 24 m. Power falls by 12.22 dB and the first arrival is 96.73 ns later. [Traffic reference run](docs/traffic-v0.4-verification.json)
 
-The local API documents `POST /api/propagation`, `POST /api/ray-tracing` and `POST /api/traffic/trace` at **http://127.0.0.1:8000/docs**. Coordinates are in meters, frequency in Hz, and transmit power in dBm. [Implementation details](PROJECT_PLAN.md#v04-实施与验收)
+Link experiments compute direct and single-reflection paths at each sampled frequency or height. The frequency sweep keeps the geometry fixed. The height sweep changes the link geometry at a fixed frequency. Each result JSON includes the actual configuration and path data. [Reference comparisons and limitations](docs/experiments/README.md)
+
+The local API documents `POST /api/propagation`, `POST /api/ray-tracing`, `POST /api/traffic/trace` and `POST /api/experiments/link` at **http://127.0.0.1:8000/docs**. Coordinates are in meters, frequency in Hz, and transmit power in dBm.
 
 ## Verification
 
@@ -58,6 +61,7 @@ From the repository root:
 .\.venv-rt\Scripts\python.exe -m unittest discover -s backend/tests -v
 .\.venv-rt\Scripts\python.exe -m backend.verify_rt
 .\.venv-rt\Scripts\python.exe -m backend.verify_traffic
+.\.venv-rt\Scripts\python.exe -m backend.verify_experiments
 $env:RADIO_PYTHON = (Resolve-Path .venv-rt/Scripts/python.exe).Path
 $env:RADIO_TEST_RT = '1'
 cd frontend

@@ -520,3 +520,94 @@ test('traffic replays sampled Sionna links and tracks the building shadow', {
     await page.close();
   }
 });
+
+test('experiments sweep both axes, export consistent data and rerun a loaded configuration', {
+  skip: process.env.RADIO_TEST_RT !== '1', timeout: 90000,
+}, async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+  const pane = page.getByRole('region', { name: 'Link experiment' });
+  const status = pane.getByRole('status', { name: 'Experiment status' });
+  const run = pane.getByRole('button', { name: 'Run scan' });
+  const requests = [];
+  const problems = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('request', (request) => {
+    if (request.url().endsWith('/api/experiments/link')) requests.push(request.postDataJSON());
+  });
+
+  async function download(name) {
+    const [event] = await Promise.all([page.waitForEvent('download'), pane.getByRole('button', { name }).click()]);
+    return readFile(await event.path(), 'utf8');
+  }
+
+  async function calculate() {
+    await run.click();
+    await status.filter({ hasText: /^Calculated$/ }).waitFor({ timeout: 65000 });
+    const result = JSON.parse(await download('Export result JSON'));
+    const table = pane.getByRole('table', { name: 'Experiment data' });
+    assert.equal(await table.locator('tbody tr').count(), result.points.length);
+    const power = await table.locator('tbody tr').first().locator('td').nth(1).innerText();
+    assert.ok(Math.abs(Number(power) - result.points[0].incoherent_power_dbm) < 0.00001);
+    assert.equal(await pane.getByRole('img').count(), 2);
+    return result;
+  }
+
+  try {
+    await openScene(page);
+    await page.getByRole('button', { name: 'Experiments', exact: true }).click();
+    const count = pane.getByRole('spinbutton', { name: 'Points' });
+    await count.fill('13');
+    assert.ok(await run.isDisabled());
+    await count.fill('4');
+    const configText = await download('Save configuration');
+    const frequency = await calculate();
+    assert.deepEqual(frequency.configuration, JSON.parse(configText));
+    assert.deepEqual(requests.map((request) => request.frequency_hz), [3e9, 4e9, 5e9, 6e9]);
+    assert.ok(requests.every((request) => request.tx.z === 18));
+    assert.equal(frequency.mode, 'ray_traced');
+    assert.ok(Math.abs(frequency.points[0].incoherent_power_dbm - frequency.points.at(-1).incoherent_power_dbm - 6.021) < 0.02);
+    const csv = (await download('Export result CSV')).trim().split('\r\n');
+    assert.equal(csv.length, 5);
+    assert.match(csv[0], /frequency_hz,tx_power_dbm.*incoherent_power_dbm,first_arrival_ns/);
+    assert.equal(Number(csv[1].split(',')[13]), frequency.points[0].incoherent_power_dbm);
+    await page.screenshot({ path: 'test-results/workstation-v0.5.png', fullPage: true });
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.screenshot({ path: 'test-results/workstation-v0.5-mobile.png', fullPage: true });
+    await page.setViewportSize({ width: 1440, height: 960 });
+
+    await pane.getByRole('combobox', { name: 'Scan parameter' }).selectOption('tx_height_m');
+    await status.filter({ hasText: 'Parameters changed' }).waitFor();
+    assert.equal(await pane.getByRole('button', { name: 'Export result JSON' }).count(), 0);
+    const height = await calculate();
+    assert.deepEqual(requests.slice(4).map((request) => request.tx.z), [12, 16, 20, 24]);
+    assert.ok(requests.slice(4).every((request) => request.frequency_hz === 3e9));
+    assert.ok(height.points[0].paths[0].delay_ns < height.points.at(-1).paths[0].delay_ns);
+
+    const input = pane.getByLabel('Load configuration');
+    await input.setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
+    await pane.getByRole('alert').filter({ hasText: 'Choose a valid' }).waitFor();
+    await page.getByRole('spinbutton', { name: 'X coordinate (m)' }).fill('-31');
+    await page.getByRole('button', { name: 'Apply position' }).click();
+    await input.setInputFiles({ name: 'saved.json', mimeType: 'application/json', buffer: Buffer.from(configText) });
+    await pane.getByText('Configuration loaded.').waitFor();
+    assert.equal(await page.getByRole('spinbutton', { name: 'X coordinate (m)' }).inputValue(), '-30');
+    const repeated = await calculate();
+    assert.notEqual(repeated.id, frequency.id);
+    assert.deepEqual(repeated.configuration, frequency.configuration);
+    repeated.points.forEach((point, index) => {
+      assert.equal(point.value, frequency.points[index].value);
+      assert.ok(Math.abs(point.incoherent_power_dbm - frequency.points[index].incoherent_power_dbm) < 0.02);
+    });
+    await page.getByRole('spinbutton', { name: 'X coordinate (m)' }).fill('-57');
+    await page.getByRole('spinbutton', { name: 'Y coordinate (m)' }).fill('-20');
+    await page.getByRole('spinbutton', { name: 'Z coordinate (m)' }).fill('2');
+    await page.getByRole('button', { name: 'Apply position' }).click();
+    await run.click();
+    await pane.getByRole('alert').filter({ hasText: 'Point 1 of 4 failed. TX must be outside the buildings.' }).waitFor();
+    assert.equal(await pane.getByRole('table').count(), 0);
+    assert.deepEqual(problems, []);
+  } finally {
+    await page.close();
+  }
+});

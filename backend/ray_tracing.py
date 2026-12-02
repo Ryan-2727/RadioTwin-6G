@@ -129,7 +129,8 @@ def solver_metadata() -> dict:
     }
 
 
-def trace_urban(tx: Point, rx: Point, frequency_hz: float, tx_power_dbm: float, tx_pattern: str) -> dict:
+def trace_urban(tx: Point, rx: Point, frequency_hz: float, tx_power_dbm: float, tx_pattern: str,
+                *, include_coverage: bool = True) -> dict:
     check_outdoor(tx, "TX")
     check_outdoor(rx, "RX")
     if math.dist(tx, rx) < MIN_DISTANCE_M:
@@ -140,6 +141,6 @@ def trace_urban(tx: Point, rx: Point, frequency_hz: float, tx_power_dbm: float, 
     return {
         **solver_metadata(),
         "incoherent_power_dbm": incoherent_power_dbm(paths, tx_power_dbm),
-        "paths": paths, "coverage": trace_coverage(scene, tx, rx),
+        "paths": paths, "coverage": trace_coverage(scene, tx, rx) if include_coverage else None,
         "map_samples": MAP_SAMPLES,
     }

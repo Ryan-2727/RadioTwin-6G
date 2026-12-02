@@ -387,6 +387,9 @@ h1 { margin: 5px 0 7px; font-size: clamp(26px, 3vw, 35px); line-height: 1.12; le
 .ray-actions { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .ray-actions label { display: grid; gap: 5px; font-size: 12px; color: var(--muted); }
 .ray-actions select { min-height: 36px; min-width: 130px; padding: 0 9px; border: 1px solid var(--line); border-radius: 7px; background: #141e28; color: inherit; }
+.experiment-controls input { min-height: 36px; width: 90px; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px; background: #141e28; color: #e7eef4; }
+.experiment-controls input[type="file"] { width: 220px; max-width: 100%; padding: 6px; }
+.experiment-controls label { max-width: 100%; }
 .ray-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 11px; background: #131f2a; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; }
 .ray-summary strong { font: 650 14px var(--mono); margin-left: 4px; }
 .ray-table-scroll { overflow-x: auto; max-width: 100%; margin-top: 10px; }

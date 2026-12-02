@@ -73,9 +73,12 @@ class SolverResult(BaseModel):
     path_samples: int
 
 
-class RayTracingResult(SolverResult):
+class ExperimentPoint(SolverResult):
     incoherent_power_dbm: float | None
     paths: list[RayPath]
+
+
+class RayTracingResult(ExperimentPoint):
     coverage: CoverageResult | None
     map_samples: int
 
@@ -105,7 +108,7 @@ class TrafficResult(SolverResult):
     samples: list[TrafficSample]
 
 
-app = FastAPI(title="RadioTwin-6G", version="0.4.0")
+app = FastAPI(title="RadioTwin-6G", version="0.5.0")
 rt_lock = Lock()
 logger = logging.getLogger(__name__)
 
@@ -176,3 +179,14 @@ def traffic_trace(inputs: RayTracingSettings) -> dict:
             inputs.frequency_hz, inputs.tx_power_dbm, inputs.tx_pattern,
         )
         return {**result, "configuration": inputs}
+
+
+@app.post("/api/experiments/link", response_model=ExperimentPoint)
+def experiment_link(inputs: RayTracingRequest) -> dict:
+    with rt_session():
+        from .ray_tracing import trace_urban
+
+        return trace_urban(
+            (inputs.tx.x, inputs.tx.y, inputs.tx.z), (inputs.rx.x, inputs.rx.y, inputs.rx.z),
+            inputs.frequency_hz, inputs.tx_power_dbm, inputs.tx_pattern, include_coverage=False,
+        )

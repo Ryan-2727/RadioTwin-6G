@@ -3,9 +3,10 @@ import {
   Radio, RadioTower, RotateCcw,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import { Experiments } from './Experiments';
 import { PropagationResults } from './PropagationResults';
 import { RayTracingResults } from './RayTracingResults';
-import { useRayTracing, type AntennaPattern } from './rayTracing';
+import { useRayTracing, type AntennaPattern, type RayTracingRequest } from './rayTracing';
 import { SceneViewport } from './SceneViewport';
 import { TrafficResults } from './TrafficResults';
 import { trafficLane, trafficRoute, useTraffic } from './traffic';
@@ -73,9 +74,10 @@ export function App() {
   const [resetVersion, setResetVersion] = useState(0);
   const [frequency, setFrequency] = useState('3');
   const [power, setPower] = useState('30');
-  const [mode, setMode] = useState<'free' | 'ray' | 'traffic'>('free');
+  const [mode, setMode] = useState<'free' | 'ray' | 'traffic' | 'experiments'>('free');
   const [trafficTx, setTrafficTx] = useState(trafficRoute.default_tx_m);
   const [txPattern, setTxPattern] = useState<AntennaPattern>('iso');
+  const [configurationVersion, setConfigurationVersion] = useState(0);
   const node = nodes[selected];
   const NodeIcon = selected === 'tx' ? RadioTower : Radio;
   const frequencyHz = Number(frequency) * 1e9;
@@ -94,6 +96,14 @@ export function App() {
   function switchMode(next: typeof mode) {
     setMode(next);
     traffic.pause();
+  }
+
+  function loadExperimentBase({ tx, rx, frequency_hz, tx_power_dbm, tx_pattern }: RayTracingRequest) {
+    setPositions({ tx, rx });
+    setFrequency(String(frequency_hz / 1e9));
+    setPower(String(tx_power_dbm));
+    setTxPattern(tx_pattern);
+    setConfigurationVersion((version) => version + 1);
   }
 
   function reset() {
@@ -116,7 +126,7 @@ export function App() {
           <span>RadioTwin<span className="brand-accent">-6G</span></span>
         </div>
         <div className="header-context"><span /> Research workstation</div>
-        <div className="header-version">v0.4.0</div>
+        <div className="header-version">v0.5.0</div>
       </header>
       <main>
         <div className="page-head">
@@ -130,6 +140,7 @@ export function App() {
               <button type="button" aria-pressed={mode === 'free'} onClick={() => switchMode('free')}>Free space</button>
               <button type="button" aria-pressed={mode === 'ray'} onClick={() => switchMode('ray')}>Ray tracing</button>
               <button type="button" aria-pressed={isTraffic} onClick={() => switchMode('traffic')}>Traffic</button>
+              <button type="button" aria-pressed={mode === 'experiments'} onClick={() => switchMode('experiments')}>Experiments</button>
             </div>
             <button type="button" className="reset-button" onClick={reset}><RotateCcw size={15} /> Reset scene</button>
           </div>
@@ -157,7 +168,7 @@ export function App() {
               {isTraffic && selected === 'rx' ? (
                 <p className="propagation-note">Vehicle position follows the route sample.</p>
               ) : (
-                <PositionEditor key={`${isTraffic}-${selected}-${resetVersion}`} id={selected}
+                <PositionEditor key={`${isTraffic}-${selected}-${resetVersion}-${configurationVersion}`} id={selected}
                   position={visiblePositions[selected]} apply={(position) => {
                     if (isTraffic) setTrafficTx(position);
                     else setPositions((current) => ({ ...current, [selected]: position }));
@@ -218,6 +229,10 @@ export function App() {
         {mode === 'ray' && <RayTracingResults solve={rayTracing} pattern={txPattern} setPattern={setTxPattern} />}
         {mode === 'free' && <PropagationResults positions={positions} frequencyHz={frequencyValid ? frequencyHz : null}
           txPowerDbm={powerValid ? txPowerDbm : null} />}
+        <div hidden={mode !== 'experiments'}>
+          <Experiments base={{ ...positions, frequency_hz: frequencyHz, tx_power_dbm: powerValid ? txPowerDbm : NaN,
+            tx_pattern: txPattern }} loadBase={loadExperimentBase} />
+        </div>
       </main>
     </>
   );

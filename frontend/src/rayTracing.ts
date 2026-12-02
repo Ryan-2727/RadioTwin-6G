@@ -13,7 +13,7 @@ export type RayPath = {
   cir_imag: number;
 };
 
-type Request = Positions & { frequency_hz: number; tx_power_dbm: number; tx_pattern: AntennaPattern };
+export type RayTracingRequest = Positions & { frequency_hz: number; tx_power_dbm: number; tx_pattern: AntennaPattern };
 type Response = {
   engine: string;
   variant: string;
@@ -32,6 +32,6 @@ export function useRayTracing(positions: Positions, frequencyHz: number, power: 
       ? { ...positions, frequency_hz: frequencyHz, tx_power_dbm: power, tx_pattern: pattern }
       : null
   ), [positions, frequencyHz, power, pattern, resetVersion]);
-  return useManualSolver<Request, Response>('/api/ray-tracing', inputs,
+  return useManualSolver<RayTracingRequest, Response>('/api/ray-tracing', inputs,
     'The ray-tracing request did not complete. Check the local API and try again.');
 }
