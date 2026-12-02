@@ -14,6 +14,8 @@ from .propagation import GRID_STEP_M, MIN_DISTANCE_M, SCENE_HALF_M
 
 SOURCE = Path(__file__).resolve().parents[1] / "frontend/src/urbanGeometry.json"
 URBAN = json.loads(SOURCE.read_text(encoding="utf-8"))
+BUILDINGS = [(x, y, width, depth, URBAN["building_base_m"], height)
+             for x, y, width, depth, height in URBAN["buildings"]]
 MATERIAL_THICKNESS_M = 0.25
 PATH_SAMPLES = 32_768
 MAP_SAMPLES = 1_000_000
@@ -101,27 +103,43 @@ def trace_coverage(scene: rt.Scene, tx: Point, rx: Point) -> dict | None:
     }
 
 
+def check_outdoor(point: Point, name: str) -> None:
+    px, py, pz = point
+    if pz <= 0:
+        raise ValueError(f"{name} must be above the ground (Z > 0 m).")
+    if any(abs(px - x) <= w / 2 and abs(py - y) <= d / 2 and bottom <= pz <= bottom + h
+           for x, y, w, d, bottom, h in BUILDINGS):
+        raise ValueError(f"{name} must be outside the buildings.")
+
+
+def urban_scene() -> rt.Scene:
+    extent = 2 * SCENE_HALF_M
+    return box_scene([(0, 0, extent, extent, -2.9, 2.9), *BUILDINGS])
+
+
+def incoherent_power_dbm(paths: list[dict], tx_power_dbm: float) -> float | None:
+    linear_gain = sum(path["cir_real"] ** 2 + path["cir_imag"] ** 2 for path in paths)
+    return tx_power_dbm + 10 * math.log10(linear_gain) if linear_gain > 0 else None
+
+
+def solver_metadata() -> dict:
+    return {
+        "engine": f"Sionna RT {version('sionna-rt')}", "variant": mi.variant(),
+        "seed": TRACE_OPTIONS["seed"], "path_samples": PATH_SAMPLES,
+    }
+
+
 def trace_urban(tx: Point, rx: Point, frequency_hz: float, tx_power_dbm: float, tx_pattern: str) -> dict:
-    buildings = [(x, y, width, depth, URBAN["building_base_m"], height)
-                 for x, y, width, depth, height in URBAN["buildings"]]
-    for point, name in [(tx, "TX"), (rx, "RX")]:
-        px, py, pz = point
-        if pz <= 0:
-            raise ValueError(f"{name} must be above the ground (Z > 0 m).")
-        if any(abs(px - x) <= w / 2 and abs(py - y) <= d / 2 and bottom <= pz <= bottom + h
-               for x, y, w, d, bottom, h in buildings):
-            raise ValueError(f"{name} must be outside the buildings.")
+    check_outdoor(tx, "TX")
+    check_outdoor(rx, "RX")
     if math.dist(tx, rx) < MIN_DISTANCE_M:
         raise ValueError(f"TX and RX must be at least {MIN_DISTANCE_M:g} m apart.")
-    extent = 2 * SCENE_HALF_M
-    scene = box_scene([(0, 0, extent, extent, -2.9, 2.9), *buildings])
+    scene = urban_scene()
     configure(scene, tx, rx, frequency_hz, tx_power_dbm, tx_pattern)
     paths = trace_paths(scene, tx, rx)
-    linear_gain = sum(path["cir_real"] ** 2 + path["cir_imag"] ** 2 for path in paths)
     return {
-        "engine": f"Sionna RT {version('sionna-rt')}",
-        "variant": mi.variant(),
-        "incoherent_power_dbm": tx_power_dbm + 10 * math.log10(linear_gain) if linear_gain > 0 else None,
+        **solver_metadata(),
+        "incoherent_power_dbm": incoherent_power_dbm(paths, tx_power_dbm),
         "paths": paths, "coverage": trace_coverage(scene, tx, rx),
-        "seed": TRACE_OPTIONS["seed"], "path_samples": PATH_SAMPLES, "map_samples": MAP_SAMPLES,
+        "map_samples": MAP_SAMPLES,
     }

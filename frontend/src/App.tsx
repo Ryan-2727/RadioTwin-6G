@@ -7,6 +7,8 @@ import { PropagationResults } from './PropagationResults';
 import { RayTracingResults } from './RayTracingResults';
 import { useRayTracing, type AntennaPattern } from './rayTracing';
 import { SceneViewport } from './SceneViewport';
+import { TrafficResults } from './TrafficResults';
+import { trafficLane, trafficRoute, useTraffic } from './traffic';
 import { axes, buildings, gridDivisions, heightLimit, initialPositions, nodes, sceneSize,
   type NodeId, type Position, type View } from './sceneModel';
 
@@ -71,7 +73,8 @@ export function App() {
   const [resetVersion, setResetVersion] = useState(0);
   const [frequency, setFrequency] = useState('3');
   const [power, setPower] = useState('30');
-  const [rayMode, setRayMode] = useState(false);
+  const [mode, setMode] = useState<'free' | 'ray' | 'traffic'>('free');
+  const [trafficTx, setTrafficTx] = useState(trafficRoute.default_tx_m);
   const [txPattern, setTxPattern] = useState<AntennaPattern>('iso');
   const node = nodes[selected];
   const NodeIcon = selected === 'tx' ? RadioTower : Radio;
@@ -80,6 +83,18 @@ export function App() {
   const frequencyValid = Number.isFinite(frequencyHz) && frequencyHz > 0;
   const powerValid = power.trim() !== '' && Number.isFinite(txPowerDbm);
   const rayTracing = useRayTracing(positions, frequencyHz, powerValid ? txPowerDbm : null, txPattern, resetVersion);
+  const traffic = useTraffic(trafficTx, frequencyHz, powerValid ? txPowerDbm : null, resetVersion);
+  const isTraffic = mode === 'traffic';
+  const vehiclePosition = traffic.sample?.position_m;
+  const visiblePositions = isTraffic ? {
+    tx: trafficTx,
+    rx: vehiclePosition ? { x: vehiclePosition[0], y: vehiclePosition[1], z: vehiclePosition[2] } : trafficRoute.start_m,
+  } : positions;
+
+  function switchMode(next: typeof mode) {
+    setMode(next);
+    traffic.pause();
+  }
 
   function reset() {
     setPositions(initialPositions);
@@ -89,6 +104,8 @@ export function App() {
     setFrequency('3');
     setPower('30');
     setTxPattern('iso');
+    setTrafficTx(trafficRoute.default_tx_m);
+    traffic.seek(0);
     setResetVersion((version) => version + 1);
   }
 
@@ -99,7 +116,7 @@ export function App() {
           <span>RadioTwin<span className="brand-accent">-6G</span></span>
         </div>
         <div className="header-context"><span /> Research workstation</div>
-        <div className="header-version">v0.3.0</div>
+        <div className="header-version">v0.4.0</div>
       </header>
       <main>
         <div className="page-head">
@@ -110,8 +127,9 @@ export function App() {
           </div>
           <div className="workspace-actions">
             <div className="view-switch" role="group" aria-label="Propagation model">
-              <button type="button" aria-pressed={!rayMode} onClick={() => setRayMode(false)}>Free space</button>
-              <button type="button" aria-pressed={rayMode} onClick={() => setRayMode(true)}>Ray tracing</button>
+              <button type="button" aria-pressed={mode === 'free'} onClick={() => switchMode('free')}>Free space</button>
+              <button type="button" aria-pressed={mode === 'ray'} onClick={() => switchMode('ray')}>Ray tracing</button>
+              <button type="button" aria-pressed={isTraffic} onClick={() => switchMode('traffic')}>Traffic</button>
             </div>
             <button type="button" className="reset-button" onClick={reset}><RotateCcw size={15} /> Reset scene</button>
           </div>
@@ -130,16 +148,21 @@ export function App() {
                     <button key={id} type="button" aria-pressed={selected === id}
                       className={`object-button ${id}`} onClick={() => setSelected(id)}>
                       <span className="object-icon"><Icon size={18} /></span>
-                      <span><strong>{nodes[id].id}</strong><small>{nodes[id].name}</small></span>
+                      <span><strong>{nodes[id].id}</strong><small>{isTraffic && id === 'rx' ? 'Vehicle receiver' : nodes[id].name}</small></span>
                       <span className="selection-mark" />
                     </button>
                   );
                 })}
               </div>
-              <PositionEditor key={`${selected}-${resetVersion}`} id={selected}
-                position={positions[selected]} apply={(position) => {
-                  setPositions((current) => ({ ...current, [selected]: position }));
-                }} />
+              {isTraffic && selected === 'rx' ? (
+                <p className="propagation-note">Vehicle position follows the route sample.</p>
+              ) : (
+                <PositionEditor key={`${isTraffic}-${selected}-${resetVersion}`} id={selected}
+                  position={visiblePositions[selected]} apply={(position) => {
+                    if (isTraffic) setTrafficTx(position);
+                    else setPositions((current) => ({ ...current, [selected]: position }));
+                  }} />
+              )}
               <fieldset className="radio-settings">
                 <legend>Transmitter settings</legend>
                 <label className="radio-row">
@@ -161,10 +184,11 @@ export function App() {
               </fieldset>
             </div>
           </aside>
-          <SceneViewport positions={positions} selected={selected}
+          <SceneViewport positions={visiblePositions} selected={selected}
             select={setSelected} grid={grid} setGrid={setGrid}
             view={view} setView={setView} resetVersion={resetVersion}
-            paths={rayMode ? rayTracing.completed?.result.paths : undefined} />
+            lane={isTraffic ? trafficLane : undefined}
+            paths={isTraffic ? traffic.sample?.paths : mode === 'ray' ? rayTracing.completed?.result.paths : undefined} />
           <aside className="panel inspector" aria-labelledby="inspector-heading">
             <header className="panel-head"><h2 id="inspector-heading"><ClipboardList /> Inspector</h2></header>
             <div className="inspector-body">
@@ -176,7 +200,7 @@ export function App() {
               <dl className="data-list" aria-label="Selected node position">
                 {axes.map((axis) => (
                   <div key={axis}><dt>{axis === 'z' ? 'Z · Height' : `${axis.toUpperCase()} position`}</dt>
-                  <dd data-testid={`inspector-${axis}`}>{positions[selected][axis]} <span>m</span></dd></div>
+                  <dd data-testid={`inspector-${axis}`}>{visiblePositions[selected][axis]} <span>m</span></dd></div>
                 ))}
               </dl>
               <div className="scene-data">
@@ -190,9 +214,10 @@ export function App() {
             </div>
           </aside>
         </div>
-        {rayMode ? <RayTracingResults solve={rayTracing} pattern={txPattern} setPattern={setTxPattern} />
-          : <PropagationResults positions={positions} frequencyHz={frequencyValid ? frequencyHz : null}
-            txPowerDbm={powerValid ? txPowerDbm : null} />}
+        {isTraffic && <TrafficResults traffic={traffic} />}
+        {mode === 'ray' && <RayTracingResults solve={rayTracing} pattern={txPattern} setPattern={setTxPattern} />}
+        {mode === 'free' && <PropagationResults positions={positions} frequencyHz={frequencyValid ? frequencyHz : null}
+          txPowerDbm={powerValid ? txPowerDbm : null} />}
       </main>
     </>
   );

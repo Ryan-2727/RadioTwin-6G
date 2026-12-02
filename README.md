@@ -2,9 +2,9 @@
 
 **Interactive 3D Wireless Propagation and ISAC Research Platform**
 
-![RadioTwin-6G v0.3 with traced paths, complex CIR and coverage](docs/workstation-v0.3.png)
+![RadioTwin-6G v0.4 with an eastbound vehicle, a reflected path and trajectory profiles](docs/workstation-v0.4.png)
 
-RadioTwin-6G is a browser workstation for exploring wireless propagation. V0.3 adds local Sionna RT tracing in a procedural urban intersection. It draws line-of-sight and first-order specular paths, lists their absolute delays and complex baseband coefficients, and estimates received signal strength on a horizontal plane. The free-space solver is available as an analytical reference.
+RadioTwin-6G is a browser workstation for exploring wireless propagation. V0.4 uses Sionna RT to sample an eastbound vehicle link in a procedural urban intersection. The workstation replays the samples in 3D and plots received power and first-arrival delay. The static ray-tracing and free-space modes provide link, CIR and coverage analysis.
 
 ## Quick start
 
@@ -33,6 +33,7 @@ Open **http://127.0.0.1:5173**. For the free-space mode on its own, use `.venv` 
 - Select TX-01 or RX-01 in the object list or directly in the viewport. Edit X, Y and Z, then choose **Apply position** or press Enter.
 - Set the transmitter frequency in GHz and power in dBm. **Free space** recalculates automatically.
 - Choose **Ray tracing**, select the TX antenna and click **Trace paths**. V0.3 traces direct and single-reflection paths with an isotropic RX. Run a new trace after applying a position or radio setting. **Download JSON** saves the inputs, path vertices, CIR, coverage and solver metadata.
+- Choose **Traffic** → **Trace route**, then **Play route** or move the sample slider. The vehicle position, paths, profiles and sample table stay in sync. Apply a different TX position or radio setting and trace the route again to calculate a new set of samples.
 - **Reset scene** restores the initial transmitter, receiver, radio settings, selection, grid, and camera.
 
 On touch screens drag with one finger to orbit, pinch with two fingers to zoom, and move both fingers together to pan. On the focused canvas, arrow keys pan and `+` / `-` zoom. Camera presets and reset are available as keyboard-focusable buttons.
@@ -45,7 +46,9 @@ Ray tracing uses the same building bodies as the viewport and an idealized concr
 
 Both maps use 48 × 48 cells at 3 m spacing, follow the RX height, and share a fixed −90 to −30 dBm scale. In ray tracing, the map reports Monte Carlo cell-average RSS for an ideal isotropic receiver. Its blank cells have no detected contribution or are within 1 m of TX. The ray tracer skips a coplanar map when TX and RX have the same height. The path table reports each complex coefficient and its power gain separately. The displayed link power sums linear path powers without phase interference. [Sionna RT path API](https://nvlabs.github.io/sionna/rt/api/paths.html) · [Radio map solver](https://nvlabs.github.io/sionna/rt/api/radio_map_solvers.html)
 
-The local API documents `POST /api/propagation` and `POST /api/ray-tracing` at **http://127.0.0.1:8000/docs**. Coordinates are in meters, frequency in Hz, and transmit power in dBm. See [implementation details](PROJECT_PLAN.md#v03-实施与验收) and the [reference run](docs/rt-v0.3-verification.json) for the assumptions, tolerances and actual results.
+Traffic mode computes 23 quasi-static snapshots along 132 m at 6 m spacing and a nominal speed of 10 m/s. It reports noncoherent path power and the earliest modeled arrival at each position. In the default configuration, a building blocks the direct path between X = 18 m and X = 24 m. Power falls by 12.22 dB and the first arrival is 96.73 ns later. [Traffic reference run](docs/traffic-v0.4-verification.json)
+
+The local API documents `POST /api/propagation`, `POST /api/ray-tracing` and `POST /api/traffic/trace` at **http://127.0.0.1:8000/docs**. Coordinates are in meters, frequency in Hz, and transmit power in dBm. [Implementation details](PROJECT_PLAN.md#v04-实施与验收)
 
 ## Verification
 
@@ -54,6 +57,7 @@ From the repository root:
 ```powershell
 .\.venv-rt\Scripts\python.exe -m unittest discover -s backend/tests -v
 .\.venv-rt\Scripts\python.exe -m backend.verify_rt
+.\.venv-rt\Scripts\python.exe -m backend.verify_traffic
 $env:RADIO_PYTHON = (Resolve-Path .venv-rt/Scripts/python.exe).Path
 $env:RADIO_TEST_RT = '1'
 cd frontend
@@ -66,9 +70,9 @@ The browser tests run their own loopback API and serve the production build thro
 
 ## 中文说明
 
-**面向智能交通与通感一体化的交互式三维无线传播仿真平台。** V0.3 可在本地运行 Sionna RT，显示直射、一次镜面反射、每条路径的复数 CIR 系数和接收平面 RSS。保留自由空间模式作为解析基线。工作台使用 X 东、Y 北、Z 向上的米制坐标。
+**面向智能交通与通感一体化的交互式三维无线传播仿真平台。** V0.4 使用 X 东、Y 北、Z 向上的米制坐标。选择 **Traffic** 可沿固定车道计算并回放 23 个快照，联动查看三维路径、功率、首达时延和逐点数据。自由空间和静态射线追踪模式仍可用于链路对照。
 
-射线追踪采用程序化混凝土场景，材料和场景均未经实测校准。按上方命令启动后，选择 **Ray tracing**，调整节点参数并点击 **Trace paths**。详见 [路线图](plan.md) 和 [进度记录](PROGRESS.md)。
+射线追踪采用程序化混凝土场景，材料和几何未经实测校准。轨迹回放展示离散位置的传播结果，速度用于换算采样时间。详见 [路线图](plan.md) 和 [进度记录](PROGRESS.md)。
 
 ## Dependencies
 

@@ -426,3 +426,97 @@ test('ray tracing connects the real engine, 3D paths, CIR, coverage and export',
     await page.close();
   }
 });
+
+test('traffic replays sampled Sionna links and tracks the building shadow', {
+  skip: process.env.RADIO_TEST_RT !== '1', timeout: 90000,
+}, async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+  const pane = page.getByRole('region', { name: 'Traffic trajectory' });
+  const status = pane.getByRole('status', { name: 'Traffic status' });
+  const trace = pane.getByRole('button', { name: 'Trace route', exact: true });
+  const slider = pane.getByRole('slider', { name: 'Route sample' });
+  const time = pane.getByTestId('traffic-time');
+  const marker = page.getByRole('button', { name: 'Select RX-01 in viewport' });
+  const problems = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+
+  async function runTrace() {
+    const responseEvent = page.waitForResponse((response) => response.url().endsWith('/api/traffic/trace'),
+      { timeout: 65000 });
+    await trace.click();
+    const response = await responseEvent;
+    assert.equal(response.status(), 200, await response.text());
+    await status.filter({ hasText: /^Calculated$/ }).waitFor();
+    return response.json();
+  }
+
+  try {
+    await openScene(page);
+    await page.getByRole('button', { name: 'Traffic', exact: true }).click();
+    await page.getByText('Vehicle route', { exact: true }).waitFor();
+    const result = await runTrace();
+    assert.equal(result.route.id, 'urban-eastbound');
+    assert.deepEqual(result.configuration.tx, { x: -7, y: 35, z: 13 });
+    assert.equal(result.samples.length, 23);
+    assert.deepEqual(result.samples[0].position_m, [-66, 3, 2]);
+    assert.deepEqual(result.samples.at(-1).position_m, [66, 3, 2]);
+    assert.equal(result.samples.at(-1).time_s, 13.2);
+    assert.equal(await pane.getByTestId('traffic-link-state').textContent(), 'No modeled path');
+    assert.equal(await pane.getByTestId('traffic-first_arrival_ns').textContent(), '—');
+    assert.equal(await pane.getByRole('img').count(), 2);
+    const startMarker = await marker.getAttribute('style');
+
+    await pane.getByRole('button', { name: 'Play route' }).click();
+    await time.filter({ hasText: /^0\.6 s · 6 m$/ }).waitFor();
+    await pane.getByRole('button', { name: 'Pause route' }).click();
+    await page.waitForFunction((style) =>
+      document.querySelector('[aria-label="Select RX-01 in viewport"]').getAttribute('style') !== style, startMarker);
+
+    await slider.fill('14');
+    await time.filter({ hasText: /^8\.4 s · 84 m$/ }).waitFor();
+    assert.equal(await pane.getByTestId('traffic-position').textContent(), '18.0, 3.0, 2.0');
+    assert.equal(await pane.getByTestId('traffic-link-state').textContent(), 'Direct');
+    assert.equal(result.samples[14].has_los, true);
+    await slider.press('ArrowRight');
+    await time.filter({ hasText: /^9\.0 s · 90 m$/ }).waitFor();
+    const blocked = result.samples[15];
+    assert.equal(blocked.has_los, false);
+    assert.equal(await pane.getByTestId('traffic-position').textContent(), '24.0, 3.0, 2.0');
+    assert.equal(await pane.getByTestId('traffic-link-state').textContent(), 'Reflected only');
+    assert.equal(await pane.getByTestId('traffic-first_arrival_ns').textContent(), blocked.first_arrival_ns.toFixed(2));
+    assert.equal(await pane.getByTestId('traffic-incoherent_power_dbm').textContent(), blocked.incoherent_power_dbm.toFixed(2));
+    assert.match(await pane.getByTestId('traffic-transition').textContent(), /9\.0 s.*X = 24 m/s);
+    await page.getByRole('button', { name: /RX-01 Vehicle receiver/ }).click();
+    assert.equal(await page.getByTestId('inspector-x').innerText(), '24 m');
+    assert.equal(await page.getByRole('spinbutton', { name: 'X coordinate (m)' }).count(), 0);
+    await pane.getByText('View all 23 samples').click();
+    const table = pane.getByRole('table', { name: 'Route sample data' });
+    assert.equal(await table.locator('tbody tr').count(), 23);
+    assert.equal(await table.locator('tbody tr').nth(15).locator('td').last().innerText(), blocked.first_arrival_ns.toFixed(2));
+    await pane.getByText('View all 23 samples').click();
+    await page.getByRole('button', { name: 'Top', exact: true }).click();
+    await page.screenshot({ path: 'test-results/workstation-v0.4.png', fullPage: true });
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.screenshot({ path: 'test-results/workstation-v0.4-mobile.png', fullPage: true });
+    await page.setViewportSize({ width: 1440, height: 960 });
+
+    await slider.press('End');
+    await time.filter({ hasText: /^13\.2 s · 132 m$/ }).waitFor();
+    await pane.getByRole('button', { name: 'Play route' }).click();
+    await time.filter({ hasText: /^0\.0 s · 0 m$/ }).waitFor();
+    await pane.getByRole('button', { name: 'Pause route' }).click();
+
+    await page.getByRole('spinbutton', { name: 'Transmit power (dBm)' }).fill('40');
+    await status.filter({ hasText: /^Parameters changed$/ }).waitFor();
+    assert.equal(await slider.count(), 0);
+    const stronger = await runTrace();
+    assert.equal(await slider.inputValue(), '0');
+    assert.ok(Math.abs(stronger.samples[15].incoherent_power_dbm - blocked.incoherent_power_dbm - 10) < 0.02);
+    await page.getByRole('button', { name: 'Ray tracing', exact: true }).click();
+    assert.equal(await page.getByTestId('inspector-x').innerText(), '3 m');
+    assert.deepEqual(problems, []);
+  } finally {
+    await page.close();
+  }
+});

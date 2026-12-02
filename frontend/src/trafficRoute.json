@@ -1,0 +1,8 @@
+{
+  "id": "urban-eastbound",
+  "start_m": { "x": -66, "y": 3, "z": 2 },
+  "end_m": { "x": 66, "y": 3, "z": 2 },
+  "default_tx_m": { "x": -7, "y": 35, "z": 13 },
+  "sample_spacing_m": 6,
+  "speed_m_s": 10
+}

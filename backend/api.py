@@ -1,4 +1,5 @@
 import logging
+from contextlib import contextmanager
 from threading import Lock
 from typing import Annotated, Literal
 
@@ -21,13 +22,16 @@ class Position(BaseModel):
     z: HeightMeters
 
 
-class PropagationRequest(BaseModel):
+class TransmitSettings(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     tx: Position
-    rx: Position
     frequency_hz: Annotated[FiniteFloat, Field(gt=0)]
     tx_power_dbm: FiniteFloat
+
+
+class PropagationRequest(TransmitSettings):
+    rx: Position
 
 
 class CoverageResult(BaseModel):
@@ -43,10 +47,14 @@ class PropagationResult(BaseModel):
     coverage: CoverageResult
 
 
-class RayTracingRequest(PropagationRequest):
+class RayTracingSettings(TransmitSettings):
     frequency_hz: Annotated[FiniteFloat, Field(ge=1e9, le=100e9)]
     tx_power_dbm: Annotated[FiniteFloat, Field(ge=-120, le=100)]
     tx_pattern: Literal["iso", "dipole"] = "iso"
+
+
+class RayTracingRequest(RayTracingSettings):
+    rx: Position
 
 
 class RayPath(BaseModel):
@@ -58,18 +66,46 @@ class RayPath(BaseModel):
     cir_imag: float
 
 
-class RayTracingResult(BaseModel):
+class SolverResult(BaseModel):
     engine: str
     variant: str
+    seed: int
+    path_samples: int
+
+
+class RayTracingResult(SolverResult):
     incoherent_power_dbm: float | None
     paths: list[RayPath]
     coverage: CoverageResult | None
-    seed: int
-    path_samples: int
     map_samples: int
 
 
-app = FastAPI(title="RadioTwin-6G", version="0.3.0")
+class TrafficRoute(BaseModel):
+    id: str
+    start_m: Position
+    end_m: Position
+    default_tx_m: Position
+    sample_spacing_m: int
+    speed_m_s: int
+
+
+class TrafficSample(BaseModel):
+    distance_m: float
+    time_s: float
+    position_m: tuple[float, float, float]
+    has_los: bool
+    first_arrival_ns: float | None
+    incoherent_power_dbm: float | None
+    paths: list[RayPath]
+
+
+class TrafficResult(SolverResult):
+    route: TrafficRoute
+    configuration: RayTracingSettings
+    samples: list[TrafficSample]
+
+
+app = FastAPI(title="RadioTwin-6G", version="0.4.0")
 rt_lock = Lock()
 logger = logging.getLogger(__name__)
 
@@ -102,17 +138,12 @@ def propagate(inputs: PropagationRequest) -> PropagationResult:
     )
 
 
-@app.post("/api/ray-tracing", response_model=RayTracingResult)
-def ray_trace(inputs: RayTracingRequest) -> dict:
+@contextmanager
+def rt_session():
     if not rt_lock.acquire(blocking=False):
         raise HTTPException(status_code=503, detail="The ray tracer is busy. Run the trace again shortly.")
     try:
-        from .ray_tracing import trace_urban
-
-        return trace_urban(
-            (inputs.tx.x, inputs.tx.y, inputs.tx.z), (inputs.rx.x, inputs.rx.y, inputs.rx.z),
-            inputs.frequency_hz, inputs.tx_power_dbm, inputs.tx_pattern,
-        )
+        yield
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
     except (ImportError, OSError, RuntimeError) as error:
@@ -122,3 +153,26 @@ def ray_trace(inputs: RayTracingRequest) -> dict:
         ) from error
     finally:
         rt_lock.release()
+
+
+@app.post("/api/ray-tracing", response_model=RayTracingResult)
+def ray_trace(inputs: RayTracingRequest) -> dict:
+    with rt_session():
+        from .ray_tracing import trace_urban
+
+        return trace_urban(
+            (inputs.tx.x, inputs.tx.y, inputs.tx.z), (inputs.rx.x, inputs.rx.y, inputs.rx.z),
+            inputs.frequency_hz, inputs.tx_power_dbm, inputs.tx_pattern,
+        )
+
+
+@app.post("/api/traffic/trace", response_model=TrafficResult)
+def traffic_trace(inputs: RayTracingSettings) -> dict:
+    with rt_session():
+        from .traffic import trace_traffic
+
+        result = trace_traffic(
+            (inputs.tx.x, inputs.tx.y, inputs.tx.z),
+            inputs.frequency_hz, inputs.tx_power_dbm, inputs.tx_pattern,
+        )
+        return {**result, "configuration": inputs}

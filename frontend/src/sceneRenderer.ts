@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createCity, createSceneNode } from './city';
-import { nodes, toThree, type NodeId, type Positions, type View } from './sceneModel';
+import { nodes, toThree, type NodeId, type Position, type Positions, type View } from './sceneModel';
 import { type RayPath } from './rayTracing';
 
 export type Markers = Record<NodeId, HTMLButtonElement>;
@@ -39,6 +39,20 @@ export function createSceneRenderer(
     rx: createSceneNode(nodes.rx.color, false),
   };
   scene.add(sceneNodes.tx.root, sceneNodes.rx.root);
+  const vehicle = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.65, 1.85),
+    new THREE.MeshLambertMaterial({ color: '#e88932' }));
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.52, 1.56),
+    new THREE.MeshLambertMaterial({ color: '#36505f' }));
+  body.position.y = 0.68;
+  cab.position.set(-0.3, 1.24, 0);
+  vehicle.add(body, cab);
+  vehicle.visible = false;
+  sceneNodes.rx.root.add(vehicle);
+  const laneGuide = new THREE.LineSegments(new THREE.BufferGeometry(),
+    new THREE.LineBasicMaterial({ color: '#ffbb73', transparent: true, opacity: 0.82 }));
+  laneGuide.visible = false;
+  scene.add(laneGuide);
   const pathGroup = new THREE.Group();
   const pathMaterials = {
     Direct: new THREE.MeshBasicMaterial({ color: '#58dbe9' }),
@@ -127,6 +141,16 @@ export function createSceneRenderer(
     requestDraw();
   }
 
+  function setLane(lane?: [Position, Position]) {
+    vehicle.visible = laneGuide.visible = !!lane;
+    if (lane) {
+      laneGuide.geometry.setFromPoints(lane.map((point) =>
+        new THREE.Vector3(...toThree({ ...point, z: 0.31 }))));
+      laneGuide.geometry.computeBoundingSphere();
+    }
+    requestDraw();
+  }
+
   function keyboardZoom(event: KeyboardEvent) {
     if (event.key !== '+' && event.key !== '=' && event.key !== '-') return;
     event.preventDefault();
@@ -165,6 +189,7 @@ export function createSceneRenderer(
     setView,
     setPositions,
     setPaths,
+    setLane,
     setGrid(visible: boolean) {
       grid.visible = visible;
       requestDraw();
