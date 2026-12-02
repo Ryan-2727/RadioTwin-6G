@@ -606,6 +606,74 @@ test('experiments sweep both axes, export consistent data and rerun a loaded con
     await run.click();
     await pane.getByRole('alert').filter({ hasText: 'Point 1 of 4 failed. TX must be outside the buildings.' }).waitFor();
     assert.equal(await pane.getByRole('table').count(), 0);
+    await page.getByRole('button', { name: 'Offline', exact: true }).click();
+    await page.getByLabel('Open result JSON').setInputFiles({ name: 'live-export.json', mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(frequency)) });
+    await page.getByRole('status', { name: 'Record status' }).filter({ hasText: /^Precomputed$/ }).waitFor();
+    assert.equal(await page.getByRole('table', { name: 'Experiment data' }).locator('tbody tr').count(), 4);
+    assert.deepEqual(problems, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('offline review reads genuine sweeps without API and rejects inconsistent files', async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+  const pane = page.getByRole('region', { name: 'Offline experiment review' });
+  const status = pane.getByRole('status', { name: 'Record status' });
+  const picker = pane.getByLabel('Open result JSON');
+  const apiCalls = [];
+  const problems = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  await page.route('**/api/**', (route) => {
+    apiCalls.push(route.request().url());
+    return route.abort();
+  });
+
+  async function open(data, name = 'record.json') {
+    await picker.setInputFiles({ name, mimeType: 'application/json', buffer: Buffer.from(data) });
+  }
+
+  try {
+    await page.goto(`${url}?mode=offline`);
+    await status.filter({ hasText: /^No record loaded$/ }).waitFor();
+    await page.context().setOffline(true);
+    for (const name of ['height', 'frequency']) {
+      const contents = await readFile(new URL(`../../docs/experiments/${name}.json`, import.meta.url), 'utf8');
+      const record = JSON.parse(contents);
+      await open(contents, `${name}.json`);
+      await status.filter({ hasText: /^Precomputed$/ }).waitFor();
+      await pane.getByText(record.id, { exact: false }).waitFor();
+      await pane.getByText('ray_traced', { exact: true }).waitFor();
+      assert.equal(await pane.getByRole('table').locator('tbody tr').count(), record.points.length);
+      const firstRowPower = await pane.getByRole('table').locator('tbody tr').first().locator('td').nth(1).textContent();
+      assert.ok(Math.abs(Number(firstRowPower) - record.points[0].incoherent_power_dbm) < 0.00001);
+      assert.equal(await pane.getByRole('img').count(), 2);
+    }
+    await page.screenshot({ path: 'test-results/workstation-offline.png', fullPage: true });
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    const reference = JSON.parse(await readFile(new URL('../../docs/experiments/frequency.json', import.meta.url), 'utf8'));
+    const changes = [
+      (data) => { data.configuration.scene = 'somewhere-else'; },
+      (data) => { data.schema_version = 2; },
+      (data) => { data.points.reverse(); },
+      (data) => { data.points[1].incoherent_power_dbm += 2; },
+      (data) => { data.points[2].paths[0].delay_ns += 1; },
+      (data) => { data.points[3].paths[0].vertices_m[0][0] += 1; },
+    ];
+    for (const change of changes) {
+      const invalid = structuredClone(reference);
+      change(invalid);
+      await open(JSON.stringify(invalid));
+      await pane.getByRole('alert').filter({ hasText: 'Incompatible or inconsistent' }).waitFor();
+      assert.equal(await pane.getByRole('table').count(), 0);
+    }
+    await open('not JSON');
+    await pane.getByRole('alert').filter({ hasText: 'This file is not valid JSON.' }).waitFor();
+    await open(' '.repeat(1_048_577));
+    await pane.getByRole('alert').filter({ hasText: 'smaller than 1 MiB' }).waitFor();
+    assert.deepEqual(apiCalls, []);
     assert.deepEqual(problems, []);
   } finally {
     await page.close();

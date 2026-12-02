@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Experiments } from './Experiments';
+import { OfflineExperiments } from './OfflineExperiments';
 import { PropagationResults } from './PropagationResults';
 import { RayTracingResults } from './RayTracingResults';
 import { useRayTracing, type AntennaPattern, type RayTracingRequest } from './rayTracing';
@@ -74,7 +75,8 @@ export function App() {
   const [resetVersion, setResetVersion] = useState(0);
   const [frequency, setFrequency] = useState('3');
   const [power, setPower] = useState('30');
-  const [mode, setMode] = useState<'free' | 'ray' | 'traffic' | 'experiments'>('free');
+  const [mode, setMode] = useState<'free' | 'ray' | 'traffic' | 'experiments' | 'offline'>(() =>
+    new URLSearchParams(window.location.search).get('mode') === 'offline' ? 'offline' : 'free');
   const [trafficTx, setTrafficTx] = useState(trafficRoute.default_tx_m);
   const [txPattern, setTxPattern] = useState<AntennaPattern>('iso');
   const [configurationVersion, setConfigurationVersion] = useState(0);
@@ -126,14 +128,14 @@ export function App() {
           <span>RadioTwin<span className="brand-accent">-6G</span></span>
         </div>
         <div className="header-context"><span /> Research workstation</div>
-        <div className="header-version">v0.5.0</div>
+        <div className="header-version">v0.7.0</div>
       </header>
       <main>
         <div className="page-head">
           <div>
-            <p className="section-kicker"><span /> SCENE WORKSPACE</p>
-            <h1>Urban intersection</h1>
-            <p className="page-description">Configure radio nodes in a procedural 3D street environment.</p>
+            <p className="section-kicker"><span /> {mode === 'offline' ? 'RESULTS WORKSPACE' : 'SCENE WORKSPACE'}</p>
+            <h1>{mode === 'offline' ? 'Experiment records' : 'Urban intersection'}</h1>
+            {mode !== 'offline' && <p className="page-description">Configure radio nodes in a procedural 3D street environment.</p>}
           </div>
           <div className="workspace-actions">
             <div className="view-switch" role="group" aria-label="Propagation model">
@@ -141,11 +143,12 @@ export function App() {
               <button type="button" aria-pressed={mode === 'ray'} onClick={() => switchMode('ray')}>Ray tracing</button>
               <button type="button" aria-pressed={isTraffic} onClick={() => switchMode('traffic')}>Traffic</button>
               <button type="button" aria-pressed={mode === 'experiments'} onClick={() => switchMode('experiments')}>Experiments</button>
+              <button type="button" aria-pressed={mode === 'offline'} onClick={() => switchMode('offline')}>Offline</button>
             </div>
-            <button type="button" className="reset-button" onClick={reset}><RotateCcw size={15} /> Reset scene</button>
+            {mode !== 'offline' && <button type="button" className="reset-button" onClick={reset}><RotateCcw size={15} /> Reset scene</button>}
           </div>
         </div>
-        <div className="workbench">
+        {mode !== 'offline' && <div className="workbench">
           <aside className="panel objects-panel" aria-labelledby="objects-heading">
             <header className="panel-head"><h2 id="objects-heading"><Layers3 /> Scene objects</h2></header>
             <div className="objects-body">
@@ -224,7 +227,7 @@ export function App() {
               </div>
             </div>
           </aside>
-        </div>
+        </div>}
         {isTraffic && <TrafficResults traffic={traffic} />}
         {mode === 'ray' && <RayTracingResults solve={rayTracing} pattern={txPattern} setPattern={setTxPattern} />}
         {mode === 'free' && <PropagationResults positions={positions} frequencyHz={frequencyValid ? frequencyHz : null}
@@ -233,6 +236,7 @@ export function App() {
           <Experiments base={{ ...positions, frequency_hz: frequencyHz, tx_power_dbm: powerValid ? txPowerDbm : NaN,
             tx_pattern: txPattern }} loadBase={loadExperimentBase} />
         </div>
+        <div hidden={mode !== 'offline'}><OfflineExperiments /></div>
       </main>
     </>
   );

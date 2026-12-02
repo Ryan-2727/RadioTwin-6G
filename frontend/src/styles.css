@@ -230,7 +230,7 @@ h1 { margin: 5px 0 7px; font-size: clamp(26px, 3vw, 35px); line-height: 1.12; le
 .radio-row .unit { font: 10px var(--mono); }
 
 .viewport { display: flex; flex-direction: column; }
-.view-switch { display: flex; gap: 2px; padding: 2px; border-radius: 6px; background: #0c151f; border: 1px solid #243241; }
+.view-switch { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 6px; background: #0c151f; border: 1px solid #243241; }
 .view-switch button {
   display: flex;
   gap: 6px;
@@ -390,6 +390,7 @@ h1 { margin: 5px 0 7px; font-size: clamp(26px, 3vw, 35px); line-height: 1.12; le
 .experiment-controls input { min-height: 36px; width: 90px; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px; background: #141e28; color: #e7eef4; }
 .experiment-controls input[type="file"] { width: 220px; max-width: 100%; padding: 6px; }
 .experiment-controls label { max-width: 100%; }
+.record-name { overflow-wrap: anywhere; }
 .ray-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 11px; background: #131f2a; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; }
 .ray-summary strong { font: 650 14px var(--mono); margin-left: 4px; }
 .ray-table-scroll { overflow-x: auto; max-width: 100%; margin-top: 10px; }
