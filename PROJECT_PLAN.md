@@ -32,6 +32,13 @@
 }
 ```
 
+## v0.3 实施与验收
+
+- `frontend/src/urbanGeometry.json` 同时定义 Three.js 和 Sionna RT 的 21 栋建筑主体。物理坐标以米为单位，X 东、Y 北、Z 向上，在 Three.js 映射为 `(x, z, -y)`。地面反射面为 Z = 0 m，窗户、标线、路缘和屋顶附属物保留为视觉细节。建筑和地面统一采用 Sionna RT 内置的 ITU-R P.2040-4 混凝土，厚度设为 0.25 m，在 1–100 GHz 内使用 `εᵣ = 5.24`、`σ = 0.0462 × (f/GHz)^0.7822 S/m`。厚度为项目假设，材料参数来自标准的频率拟合。 [Sionna RT 材料文档](https://nvlabs.github.io/sionna/rt/api/radio_materials.html)
+- `POST /api/ray-tracing` 以单发单收、V 极化计算直射和一次镜面反射。TX 可选各向同性或垂直偶极子，RX 用各向同性。PathSolver 使用确定性模式、32,768 次采样和种子 42。输出路径首末点为 TX/RX，反射点来自求解器。R、I 为复数基带 CIR 系数的实部和虚部，绝对时延为 τ。路径功率增益为 10 log₁₀(R² + I²) dB。界面中的链路功率以 Pₜₓ 乘线性路径功率增益之和得到，忽略相位干涉。功率时延谱按时延记录各径功率，复数 CIR 保留相位和振幅。 [路径求解器](https://nvlabs.github.io/sionna/rt/api/paths_solvers.html) · [CIR 接口](https://nvlabs.github.io/sionna/rt/api/paths.html)
+- RadioMapSolver 以 1,000,000 次采样和种子 42 估计 3 m 单元内的平均 RSS，以 W 到 dBm 的换算 `10 log10(P_W) + 30` 输出。矩阵以北侧为首行，高度与 RX 一致。小于 1 m 的采样单元与无有效贡献的单元留空。TX 与测量面共面时暂不计算覆盖图。样本有限、几何简化、材料参数、电磁机制和色标范围都会影响结果。 [覆盖求解器](https://nvlabs.github.io/sionna/rt/api/radio_map_solvers.html)
+- `python -m backend.verify_rt` 运行空场、官方街道、单反射墙、遮挡墙和程序化城市复算。反射点用镜像法验证，空场时延和功率用独立解析式验证。容差为顶点 5 mm、时延 0.02 ns、增益和地图功率 0.02 dB、复数系数实部和虚部 1e−7。结果和实际依赖版本存于 [验证记录](docs/rt-v0.3-verification.json)。
+
 ## 技术调研（2026-12-02）
 
 ### Web 工作站

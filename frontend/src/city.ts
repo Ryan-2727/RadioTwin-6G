@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { buildings, gridDivisions, sceneSize } from './sceneModel';
+import { buildingBase, buildings, gridDivisions, sceneSize } from './sceneModel';
 
 const makeMaterial = (color: number) => new THREE.MeshLambertMaterial({ color });
 
@@ -45,7 +45,7 @@ export function createCity() {
   const windowPositions: { x: number; y: number; z: number; angle: number }[] = [];
   buildings.forEach(([x, y, width, depth, height], index) => {
     const z = -y;
-    const base = 0.24;
+    const base = buildingBase;
     box(concrete[index % concrete.length], x, base + height / 2, z, width, height, depth);
     box(roofDetail, x, base + height + 0.22, z, width + 0.35, 0.44, depth + 0.35);
     box(pavement, x + width * 0.13, base + height + 0.82, z - depth * 0.13, width * 0.31, 1.2, depth * 0.23);

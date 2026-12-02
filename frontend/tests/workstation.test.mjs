@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -341,6 +341,87 @@ test('workstation recalculates link and coverage from the live API', async () =>
     await status.filter({ hasText: /^Calculated$/ }).waitFor();
     assert.match(await map.getAttribute('aria-label'), /at 2 m/);
     assert.equal(await power.inputValue(), '30');
+  } finally {
+    await page.close();
+  }
+});
+
+test('ray tracing connects the real engine, 3D paths, CIR, coverage and export', {
+  skip: process.env.RADIO_TEST_RT !== '1', timeout: 90000,
+}, async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+  const pane = page.getByRole('region', { name: 'Ray tracing results' });
+  const status = page.getByRole('status', { name: 'Ray tracing status' });
+  const trace = pane.getByRole('button', { name: 'Trace paths' });
+  const canvas = page.locator('.canvas-host canvas');
+  const table = pane.getByRole('table', { name: 'Channel impulse response paths' });
+  const problems = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+
+  async function runTrace() {
+    const response = page.waitForResponse((r) => r.url().endsWith('/api/ray-tracing'), { timeout: 65000 });
+    await trace.click();
+    const result = await response;
+    assert.equal(result.status(), 200, await result.text());
+    await status.filter({ hasText: /^Calculated$/ }).waitFor();
+    return result.json();
+  }
+
+  try {
+    await openScene(page);
+    await page.getByRole('button', { name: 'Ray tracing', exact: true }).click();
+    const before = await canvas.screenshot();
+    const result = await runTrace();
+    assert.match(result.engine, /^Sionna RT 2\.2\.1$/);
+    assert.ok(result.paths.some((path) => path.kind === 'Direct'));
+    assert.ok(result.paths.some((path) => path.kind === 'Reflection'));
+    const rows = table.locator('tbody tr');
+    assert.equal(await rows.count(), result.paths.length);
+    for (const [index, path] of result.paths.entries()) {
+      assert.deepEqual(path.vertices_m[0], [-30, -12, 18]);
+      assert.deepEqual(path.vertices_m.at(-1), [3, 4, 2]);
+      assert.deepEqual(await rows.nth(index).locator('td').allTextContents(), [
+        path.delay_ns.toFixed(2), path.gain_db.toFixed(2), path.cir_real.toExponential(3), path.cir_imag.toExponential(3),
+      ]);
+    }
+    await page.getByLabel('Path legend').waitFor();
+    assert.notDeepEqual(await canvas.screenshot(), before);
+    const map = pane.getByRole('img', { name: /Received power heatmap at 2 m/ });
+    assert.equal(await map.getAttribute('width'), '48');
+    const colors = await map.evaluate((cell) =>
+      cell.getContext('2d').getImageData(0, 0, cell.width, cell.height).data.filter((_, index) => index % 4 === 3));
+    assert.equal(Object.values(colors).filter((value) => value === 255).length,
+      result.coverage.received_power_dbm.flat().filter((value) => value !== null).length);
+
+    const downloadEvent = page.waitForEvent('download');
+    await pane.getByRole('button', { name: 'Download JSON' }).click();
+    const download = await downloadEvent;
+    const exported = JSON.parse(await readFile(await download.path(), 'utf8'));
+    assert.deepEqual(exported.result, result);
+    assert.equal(exported.inputs.frequency_hz, 3e9);
+    await page.screenshot({ path: 'test-results/workstation-v0.3.png', fullPage: true });
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.screenshot({ path: 'test-results/workstation-v0.3-mobile.png', fullPage: true });
+    await page.setViewportSize({ width: 1440, height: 960 });
+
+    await pane.getByLabel('TX antenna').selectOption('dipole');
+    await status.filter({ hasText: /^Parameters changed$/ }).waitFor();
+    assert.equal(await page.getByLabel('Path legend').count(), 0);
+    assert.equal(await table.count(), 0);
+    const dipole = await runTrace();
+    assert.notEqual(dipole.paths[0].gain_db, result.paths[0].gain_db);
+
+    await page.getByRole('button', { name: /RX-01 Street receiver/ }).click();
+    await page.getByRole('spinbutton', { name: 'X coordinate (m)' }).fill('-58');
+    await page.getByRole('spinbutton', { name: 'Y coordinate (m)' }).fill('48');
+    await page.getByRole('button', { name: 'Apply position' }).click();
+    await trace.click();
+    await pane.getByText('RX must be outside the buildings.').waitFor();
+    assert.equal(await table.count(), 0);
+    await page.getByRole('button', { name: 'Free space', exact: true }).click();
+    await page.getByRole('region', { name: 'Propagation results' }).getByText('Calculated', { exact: true }).waitFor();
+    assert.deepEqual(problems, []);
   } finally {
     await page.close();
   }

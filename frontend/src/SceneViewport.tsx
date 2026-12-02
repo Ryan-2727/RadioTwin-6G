@@ -1,6 +1,7 @@
 import { Box, Crosshair, Grid2X2, Maximize, Square } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { nodes, type NodeId, type Positions, type View } from './sceneModel';
+import { type RayPath } from './rayTracing';
 import { createSceneRenderer } from './sceneRenderer';
 
 type Props = {
@@ -12,9 +13,10 @@ type Props = {
   view: View;
   setView: (view: View) => void;
   resetVersion: number;
+  paths?: RayPath[];
 };
 
-export function SceneViewport({ positions, selected, select, grid, setGrid, view, setView, resetVersion }: Props) {
+export function SceneViewport({ positions, selected, select, grid, setGrid, view, setView, resetVersion, paths }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const txLabel = useRef<HTMLButtonElement>(null);
   const rxLabel = useRef<HTMLButtonElement>(null);
@@ -38,6 +40,7 @@ export function SceneViewport({ positions, selected, select, grid, setGrid, view
 
   useEffect(() => { renderer.current?.setPositions(positions); }, [positions]);
   useEffect(() => { renderer.current?.setGrid(grid); }, [grid]);
+  useEffect(() => { renderer.current?.setPaths(paths); }, [paths]);
   useEffect(() => {
     renderer.current?.setView(view);
   }, [view, resetVersion]);
@@ -58,6 +61,11 @@ export function SceneViewport({ positions, selected, select, grid, setGrid, view
         {ready === true && (
           <>
             <div className="viewport-caption"><span className="live-dot" /> WEBGL 2 <span> / </span> 3D SCENE</div>
+            {!!paths?.length && (
+              <div className="path-legend" aria-label="Path legend">
+                <span className="ray-direct">Direct</span><span className="ray-reflection">Reflection</span>
+              </div>
+            )}
             <div className="viewport-tools" role="group" aria-label="Viewport tools">
               <button type="button" aria-label="Show ground grid" aria-pressed={grid}
                 title="Show ground grid" onClick={() => setGrid(!grid)}><Grid2X2 /></button>

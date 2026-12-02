@@ -4,6 +4,8 @@ import {
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { PropagationResults } from './PropagationResults';
+import { RayTracingResults } from './RayTracingResults';
+import { useRayTracing, type AntennaPattern } from './rayTracing';
 import { SceneViewport } from './SceneViewport';
 import { axes, buildings, gridDivisions, heightLimit, initialPositions, nodes, sceneSize,
   type NodeId, type Position, type View } from './sceneModel';
@@ -69,12 +71,15 @@ export function App() {
   const [resetVersion, setResetVersion] = useState(0);
   const [frequency, setFrequency] = useState('3');
   const [power, setPower] = useState('30');
+  const [rayMode, setRayMode] = useState(false);
+  const [txPattern, setTxPattern] = useState<AntennaPattern>('iso');
   const node = nodes[selected];
   const NodeIcon = selected === 'tx' ? RadioTower : Radio;
   const frequencyHz = Number(frequency) * 1e9;
   const txPowerDbm = Number(power);
   const frequencyValid = Number.isFinite(frequencyHz) && frequencyHz > 0;
   const powerValid = power.trim() !== '' && Number.isFinite(txPowerDbm);
+  const rayTracing = useRayTracing(positions, frequencyHz, powerValid ? txPowerDbm : null, txPattern, resetVersion);
 
   function reset() {
     setPositions(initialPositions);
@@ -83,6 +88,7 @@ export function App() {
     setView('perspective');
     setFrequency('3');
     setPower('30');
+    setTxPattern('iso');
     setResetVersion((version) => version + 1);
   }
 
@@ -93,7 +99,7 @@ export function App() {
           <span>RadioTwin<span className="brand-accent">-6G</span></span>
         </div>
         <div className="header-context"><span /> Research workstation</div>
-        <div className="header-version">v0.2.0</div>
+        <div className="header-version">v0.3.0</div>
       </header>
       <main>
         <div className="page-head">
@@ -102,7 +108,13 @@ export function App() {
             <h1>Urban intersection</h1>
             <p className="page-description">Configure radio nodes in a procedural 3D street environment.</p>
           </div>
-          <button type="button" className="reset-button" onClick={reset}><RotateCcw size={15} /> Reset scene</button>
+          <div className="workspace-actions">
+            <div className="view-switch" role="group" aria-label="Propagation model">
+              <button type="button" aria-pressed={!rayMode} onClick={() => setRayMode(false)}>Free space</button>
+              <button type="button" aria-pressed={rayMode} onClick={() => setRayMode(true)}>Ray tracing</button>
+            </div>
+            <button type="button" className="reset-button" onClick={reset}><RotateCcw size={15} /> Reset scene</button>
+          </div>
         </div>
         <div className="workbench">
           <aside className="panel objects-panel" aria-labelledby="objects-heading">
@@ -151,7 +163,8 @@ export function App() {
           </aside>
           <SceneViewport positions={positions} selected={selected}
             select={setSelected} grid={grid} setGrid={setGrid}
-            view={view} setView={setView} resetVersion={resetVersion} />
+            view={view} setView={setView} resetVersion={resetVersion}
+            paths={rayMode ? rayTracing.completed?.result.paths : undefined} />
           <aside className="panel inspector" aria-labelledby="inspector-heading">
             <header className="panel-head"><h2 id="inspector-heading"><ClipboardList /> Inspector</h2></header>
             <div className="inspector-body">
@@ -177,8 +190,9 @@ export function App() {
             </div>
           </aside>
         </div>
-        <PropagationResults positions={positions} frequencyHz={frequencyValid ? frequencyHz : null}
-          txPowerDbm={powerValid ? txPowerDbm : null} />
+        {rayMode ? <RayTracingResults solve={rayTracing} pattern={txPattern} setPattern={setTxPattern} />
+          : <PropagationResults positions={positions} frequencyHz={frequencyValid ? frequencyHz : null}
+            txPowerDbm={powerValid ? txPowerDbm : null} />}
       </main>
     </>
   );

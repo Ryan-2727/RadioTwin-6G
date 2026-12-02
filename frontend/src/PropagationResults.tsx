@@ -9,7 +9,7 @@ type Link = {
   received_power_dbm: number;
 };
 
-type Coverage = {
+export type Coverage = {
   height_m: number;
   half_extent_m: number;
   cell_size_m: number;
@@ -34,7 +34,7 @@ const scaleMax = -30;
 const colors = [[23, 23, 67], [49, 69, 132], [42, 130, 149], [113, 196, 164], [248, 226, 139]];
 const gradient = `linear-gradient(to right, ${colors.map((color) => `rgb(${color.join(',')})`).join(',')})`;
 
-function CoverageMap({ coverage, positions }: { coverage: Coverage; positions: Positions }) {
+export function CoverageMap({ coverage, positions }: { coverage: Coverage; positions: Positions }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const { height_m: height, cell_size_m: spacing, half_extent_m: half, received_power_dbm: rows } = coverage;
   const width = rows[0].length;

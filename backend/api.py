@@ -1,4 +1,6 @@
-from typing import Annotated
+import logging
+from threading import Lock
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -41,7 +43,35 @@ class PropagationResult(BaseModel):
     coverage: CoverageResult
 
 
-app = FastAPI(title="RadioTwin-6G", version="0.2.0")
+class RayTracingRequest(PropagationRequest):
+    frequency_hz: Annotated[FiniteFloat, Field(ge=1e9, le=100e9)]
+    tx_power_dbm: Annotated[FiniteFloat, Field(ge=-120, le=100)]
+    tx_pattern: Literal["iso", "dipole"] = "iso"
+
+
+class RayPath(BaseModel):
+    kind: Literal["Direct", "Reflection"]
+    vertices_m: list[tuple[float, float, float]]
+    delay_ns: float
+    gain_db: float | None
+    cir_real: float
+    cir_imag: float
+
+
+class RayTracingResult(BaseModel):
+    engine: str
+    variant: str
+    incoherent_power_dbm: float | None
+    paths: list[RayPath]
+    coverage: CoverageResult | None
+    seed: int
+    path_samples: int
+    map_samples: int
+
+
+app = FastAPI(title="RadioTwin-6G", version="0.3.0")
+rt_lock = Lock()
+logger = logging.getLogger(__name__)
 
 
 @app.exception_handler(RequestValidationError)
@@ -70,3 +100,25 @@ def propagate(inputs: PropagationRequest) -> PropagationResult:
             received_power_dbm=coverage_grid(tx_m, inputs.rx.z, inputs.frequency_hz, inputs.tx_power_dbm),
         ),
     )
+
+
+@app.post("/api/ray-tracing", response_model=RayTracingResult)
+def ray_trace(inputs: RayTracingRequest) -> dict:
+    if not rt_lock.acquire(blocking=False):
+        raise HTTPException(status_code=503, detail="The ray tracer is busy. Run the trace again shortly.")
+    try:
+        from .ray_tracing import trace_urban
+
+        return trace_urban(
+            (inputs.tx.x, inputs.tx.y, inputs.tx.z), (inputs.rx.x, inputs.rx.y, inputs.rx.z),
+            inputs.frequency_hz, inputs.tx_power_dbm, inputs.tx_pattern,
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except (ImportError, OSError, RuntimeError) as error:
+        logger.exception("Sionna RT could not run")
+        raise HTTPException(
+            status_code=503, detail="Sionna RT is unavailable. Start the API with the ray-tracing environment and check its logs.",
+        ) from error
+    finally:
+        rt_lock.release()

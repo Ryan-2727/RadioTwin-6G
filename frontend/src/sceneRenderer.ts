@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createCity, createSceneNode } from './city';
 import { nodes, toThree, type NodeId, type Positions, type View } from './sceneModel';
+import { type RayPath } from './rayTracing';
 
 export type Markers = Record<NodeId, HTMLButtonElement>;
 
@@ -38,6 +39,12 @@ export function createSceneRenderer(
     rx: createSceneNode(nodes.rx.color, false),
   };
   scene.add(sceneNodes.tx.root, sceneNodes.rx.root);
+  const pathGroup = new THREE.Group();
+  const pathMaterials = {
+    Direct: new THREE.MeshBasicMaterial({ color: '#58dbe9' }),
+    Reflection: new THREE.MeshBasicMaterial({ color: '#c198ff' }),
+  };
+  scene.add(pathGroup);
 
   const nodeIds = ['tx', 'rx'] as const;
   const projected = new THREE.Vector3();
@@ -100,6 +107,26 @@ export function createSceneRenderer(
     requestDraw();
   }
 
+  function clearPaths() {
+    for (const segment of pathGroup.children) {
+      if (segment instanceof THREE.Mesh) segment.geometry.dispose();
+    }
+    pathGroup.clear();
+  }
+
+  function setPaths(paths: RayPath[] = []) {
+    clearPaths();
+    for (const path of paths) {
+      const points = path.vertices_m.map(([x, y, z]) => new THREE.Vector3(...toThree({ x, y, z })));
+      for (let index = 1; index < points.length; index += 1) {
+        const curve = new THREE.LineCurve3(points[index - 1], points[index]);
+        const tube = new THREE.TubeGeometry(curve, 1, 0.19, 6, false);
+        pathGroup.add(new THREE.Mesh(tube, pathMaterials[path.kind]));
+      }
+    }
+    requestDraw();
+  }
+
   function keyboardZoom(event: KeyboardEvent) {
     if (event.key !== '+' && event.key !== '=' && event.key !== '-') return;
     event.preventDefault();
@@ -137,6 +164,7 @@ export function createSceneRenderer(
   return {
     setView,
     setPositions,
+    setPaths,
     setGrid(visible: boolean) {
       grid.visible = visible;
       requestDraw();
@@ -148,6 +176,8 @@ export function createSceneRenderer(
       canvas.removeEventListener('keydown', keyboardZoom);
       canvas.removeEventListener('webglcontextlost', loseContext);
       canvas.removeEventListener('webglcontextrestored', restoreContext);
+      clearPaths();
+      for (const material of Object.values(pathMaterials)) material.dispose();
       scene.traverse((object) => {
         if (object instanceof THREE.Mesh || object instanceof THREE.LineSegments) {
           object.geometry.dispose();

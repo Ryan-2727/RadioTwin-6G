@@ -12,6 +12,7 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 artifacts/
+optix7cache.db*
 
 # Local settings and credentials
 .env
