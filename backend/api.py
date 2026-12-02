@@ -1,0 +1,72 @@
+from typing import Annotated
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
+
+from .propagation import GRID_STEP_M, MIN_DISTANCE_M, SCENE_HALF_M, LinkResult, coverage_grid, free_space_link
+
+HorizontalMeters = Annotated[FiniteFloat, Field(ge=-SCENE_HALF_M, le=SCENE_HALF_M)]
+HeightMeters = Annotated[FiniteFloat, Field(ge=0, le=60)]
+
+
+class Position(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    x: HorizontalMeters
+    y: HorizontalMeters
+    z: HeightMeters
+
+
+class PropagationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    tx: Position
+    rx: Position
+    frequency_hz: Annotated[FiniteFloat, Field(gt=0)]
+    tx_power_dbm: FiniteFloat
+
+
+class CoverageResult(BaseModel):
+    height_m: float
+    half_extent_m: int
+    cell_size_m: int
+    received_power_dbm: list[list[float | None]]
+
+
+class PropagationResult(BaseModel):
+    minimum_distance_m: float
+    link: LinkResult
+    coverage: CoverageResult
+
+
+app = FastAPI(title="RadioTwin-6G", version="0.2.0")
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_input(_request: Request, error: RequestValidationError) -> JSONResponse:
+    # Validation errors can contain the original nonfinite float, which JSON cannot encode.
+    first_error = error.errors()[0]
+    field = ".".join(str(part) for part in first_error["loc"][1:]) or "Request body"
+    return JSONResponse(status_code=422, content={"detail": f"{field}: {first_error['msg']}"})
+
+
+@app.post("/api/propagation")
+def propagate(inputs: PropagationRequest) -> PropagationResult:
+    tx_m = (inputs.tx.x, inputs.tx.y, inputs.tx.z)
+    rx_m = (inputs.rx.x, inputs.rx.y, inputs.rx.z)
+    try:
+        link = free_space_link(tx_m, rx_m, inputs.frequency_hz, inputs.tx_power_dbm)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    return PropagationResult(
+        minimum_distance_m=MIN_DISTANCE_M,
+        link=link,
+        coverage=CoverageResult(
+            height_m=inputs.rx.z,
+            half_extent_m=SCENE_HALF_M,
+            cell_size_m=GRID_STEP_M,
+            received_power_dbm=coverage_grid(tx_m, inputs.rx.z, inputs.frequency_hz, inputs.tx_power_dbm),
+        ),
+    )

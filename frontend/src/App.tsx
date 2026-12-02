@@ -1,8 +1,9 @@
 import {
-  Activity, ArrowUpRight, Box, ClipboardList, Crosshair, Layers3, MapPin,
+  ArrowUpRight, Box, ClipboardList, Crosshair, Layers3, MapPin,
   Radio, RadioTower, RotateCcw,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import { PropagationResults } from './PropagationResults';
 import { SceneViewport } from './SceneViewport';
 import { axes, buildings, gridDivisions, heightLimit, initialPositions, nodes, sceneSize,
   type NodeId, type Position, type View } from './sceneModel';
@@ -70,8 +71,10 @@ export function App() {
   const [power, setPower] = useState('30');
   const node = nodes[selected];
   const NodeIcon = selected === 'tx' ? RadioTower : Radio;
-  const frequencyValid = Number.isFinite(Number(frequency)) && Number(frequency) > 0;
-  const powerValid = power.trim() !== '' && Number.isFinite(Number(power));
+  const frequencyHz = Number(frequency) * 1e9;
+  const txPowerDbm = Number(power);
+  const frequencyValid = Number.isFinite(frequencyHz) && frequencyHz > 0;
+  const powerValid = power.trim() !== '' && Number.isFinite(txPowerDbm);
 
   function reset() {
     setPositions(initialPositions);
@@ -90,7 +93,7 @@ export function App() {
           <span>RadioTwin<span className="brand-accent">-6G</span></span>
         </div>
         <div className="header-context"><span /> Research workstation</div>
-        <div className="header-version">v0.1.0</div>
+        <div className="header-version">v0.2.0</div>
       </header>
       <main>
         <div className="page-head">
@@ -174,15 +177,8 @@ export function App() {
             </div>
           </aside>
         </div>
-        <section className="panel propagation" aria-labelledby="propagation-heading">
-          <header className="panel-head"><h2 id="propagation-heading"><Activity /> Propagation results</h2>
-            <span className="inactive"><span /> Solver inactive</span>
-          </header>
-          <div className="propagation-body">
-            <div className="propagation-icon"><Activity size={19} /></div>
-            <div><h3>No propagation results</h3><p>Node and transmitter settings are stored for this session. Free-space calculations are planned for v0.2.</p></div>
-          </div>
-        </section>
+        <PropagationResults positions={positions} frequencyHz={frequencyValid ? frequencyHz : null}
+          txPowerDbm={powerValid ? txPowerDbm : null} />
       </main>
     </>
   );

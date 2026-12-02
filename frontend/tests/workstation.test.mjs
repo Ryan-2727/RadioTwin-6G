@@ -1,15 +1,48 @@
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { mkdir } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 
+let api;
 let server;
 let browser;
 let url;
 
 before(async () => {
-  server = await preview({ preview: { host: '127.0.0.1', port: 0, strictPort: true } });
+  const venvPython = process.platform === 'win32' ? '../../.venv/Scripts/python.exe' : '../../.venv/bin/python';
+  const python = process.env.RADIO_PYTHON || fileURLToPath(new URL(venvPython, import.meta.url));
+  api = spawn(python, [
+    '-m', 'uvicorn', 'backend.api:app', '--host', '127.0.0.1', '--port', '0', '--no-access-log', '--no-use-colors',
+  ], {
+    cwd: new URL('../../', import.meta.url), windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'],
+  });
+  const apiPort = await new Promise((resolve, reject) => {
+    let output = '';
+    const timer = setTimeout(() => reject(new Error(`Propagation API did not start:\n${output}`)), 10000);
+    api.stderr.on('data', (chunk) => {
+      output += chunk;
+      const match = /Uvicorn running on http:\/\/127\.0\.0\.1:(\d+)/.exec(output);
+      if (match) {
+        clearTimeout(timer);
+        resolve(Number(match[1]));
+      }
+    });
+    api.once('error', (error) => {
+      clearTimeout(timer);
+      reject(error);
+    });
+    api.once('exit', (code) => {
+      clearTimeout(timer);
+      reject(new Error(`Propagation API exited with code ${code}:\n${output}`));
+    });
+  });
+  server = await preview({
+    preview: { host: '127.0.0.1', port: 0, strictPort: true, proxy: { '/api': `http://127.0.0.1:${apiPort}` } },
+  });
   const { port } = server.httpServer.address();
   url = `http://127.0.0.1:${port}/`;
   browser = await chromium.launch({
@@ -23,7 +56,15 @@ after(async () => {
   try {
     await browser?.close();
   } finally {
-    await server?.close();
+    try {
+      await server?.close();
+    } finally {
+      if (api?.pid && api.exitCode === null && api.signalCode === null) {
+        const exited = once(api, 'exit');
+        api.kill();
+        await exited;
+      }
+    }
   }
 });
 
@@ -58,11 +99,11 @@ test('desktop workstation renders and edits both radio nodes', async () => {
     await openScene(page);
     assert.equal(await page.title(), 'RadioTwin-6G | Scene Workstation');
     assert.match(await page.getByTestId('inspector-z').innerText(), /^18 m$/);
-    assert.equal(await page.getByText('Solver inactive').count(), 1);
-    assert.ok(await page.locator('canvas').evaluate((canvas) =>
+    assert.ok(await page.locator('.canvas-host canvas').evaluate((canvas) =>
       canvas.getContext('webgl2') instanceof WebGL2RenderingContext
       && canvas.width > 0 && canvas.height > 0));
-    await page.screenshot({ path: 'test-results/workstation-desktop.png' });
+    await page.getByText('Calculated', { exact: true }).waitFor();
+    await page.screenshot({ path: 'test-results/workstation-desktop.png', fullPage: true });
 
     const tx = page.getByRole('button', { name: 'Select TX-01 in viewport' });
     const rx = page.getByRole('button', { name: 'Select RX-01 in viewport' });
@@ -109,9 +150,7 @@ test('desktop workstation renders and edits both radio nodes', async () => {
     assert.equal(await frequency.getAttribute('aria-invalid'), 'false');
     await power.fill('-3');
     assert.equal(await power.getAttribute('aria-invalid'), 'false');
-    assert.equal(await page.getByText('Solver inactive').count(), 1);
-
-    const canvas = page.locator('canvas');
+    const canvas = page.locator('.canvas-host canvas');
     const bounds = await canvas.boundingBox();
     assert.ok(bounds);
     const [cx, cy] = [bounds.x + bounds.width * 0.51, bounds.y + bounds.height * 0.48];
@@ -168,9 +207,10 @@ test('mobile layout remains within the viewport', async () => {
   });
   try {
     await openScene(page);
+    await page.getByText('Calculated', { exact: true }).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     assert.equal(await page.getByText('Pinch to zoom', { exact: false }).isVisible(), true);
-    await page.screenshot({ path: 'test-results/workstation-mobile.png' });
+    await page.screenshot({ path: 'test-results/workstation-mobile.png', fullPage: true });
   } finally {
     await page.close();
   }
@@ -191,6 +231,116 @@ test('unavailable WebGL leaves the coordinate editor usable', async () => {
     await page.getByRole('spinbutton', { name: 'Z coordinate (m)' }).fill('22');
     await page.getByRole('button', { name: 'Apply position' }).click();
     assert.equal(await page.getByTestId('inspector-z').innerText(), '22 m');
+    await page.getByRole('img', { name: /Received power heatmap/ }).waitFor();
+  } finally {
+    await page.close();
+  }
+});
+
+const baseline = {
+  tx: { x: 0, y: 0, z: 0 },
+  rx: { x: 48, y: 64, z: 60 },
+  frequency_hz: 3e9,
+  tx_power_dbm: 30,
+};
+
+async function propagation(body) {
+  return fetch(new URL('/api/propagation', url), {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body,
+  });
+}
+
+test('propagation API returns the baseline and rejects invalid inputs', async () => {
+  const response = await propagation(JSON.stringify(baseline));
+  assert.equal(response.status, 200);
+  const { link, coverage } = await response.json();
+  assert.equal(link.distance_m, 100);
+  assert.equal(link.fspl_db.toFixed(2), '81.99');
+  assert.equal(link.received_power_dbm.toFixed(2), '-51.99');
+  assert.equal(link.delay_ns.toFixed(2), '333.56');
+  assert.equal(coverage.height_m, 60);
+  assert.equal(coverage.half_extent_m, 72);
+  assert.equal(coverage.cell_size_m, 3);
+  assert.equal(coverage.received_power_dbm.length, 48);
+  assert.ok(coverage.received_power_dbm.every((row) =>
+    row.length === 48 && row.every(Number.isFinite)));
+
+  for (const body of [
+    JSON.stringify({ ...baseline, rx: baseline.tx }),
+    JSON.stringify({ ...baseline, rx: { ...baseline.rx, z: 61 } }),
+    JSON.stringify({ ...baseline, frequency_hz: -1 }),
+    JSON.stringify({ ...baseline, tx_power_dbm: true }),
+    JSON.stringify(baseline).replace('3000000000', '1e309'),
+    '{',
+  ]) {
+    const rejected = await propagation(body);
+    assert.equal(rejected.status, 422, body);
+    assert.equal(typeof (await rejected.json()).detail, 'string');
+  }
+});
+
+test('workstation recalculates link and coverage from the live API', async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+  const status = page.getByRole('status', { name: 'Propagation status' });
+  const results = page.getByRole('region', { name: 'Propagation results' });
+  const map = page.getByRole('img', { name: /Received power heatmap/ });
+  const delay = page.getByTestId('delay_ns');
+  const power = page.getByRole('spinbutton', { name: 'Transmit power (dBm)' });
+  const frequency = page.getByRole('spinbutton', { name: 'Carrier frequency (GHz)' });
+  const apiURL = '**/api/propagation';
+
+  async function enterPosition({ x, y, z }) {
+    await page.getByRole('spinbutton', { name: 'X coordinate (m)' }).fill(String(x));
+    await page.getByRole('spinbutton', { name: 'Y coordinate (m)' }).fill(String(y));
+    await page.getByRole('spinbutton', { name: 'Z coordinate (m)' }).fill(String(z));
+    await page.getByRole('button', { name: 'Apply position' }).click();
+  }
+
+  async function readCell() {
+    return map.evaluate((canvas) =>
+      Array.from(canvas.getContext('2d').getImageData(0, 0, 1, 1).data));
+  }
+
+  try {
+    await openScene(page);
+    await status.filter({ hasText: /^Calculated$/ }).waitFor();
+    await enterPosition(baseline.tx);
+    await page.getByRole('button', { name: /RX-01 Street receiver/ }).click();
+    await enterPosition(baseline.rx);
+    await results.getByText('333.56 ns', { exact: true }).waitFor();
+    const { link } = await (await propagation(JSON.stringify(baseline))).json();
+    assert.equal(await page.getByTestId('distance_m').innerText(), `${link.distance_m.toFixed(2)} m`);
+    assert.equal(await page.getByTestId('fspl_db').innerText(), `${link.fspl_db.toFixed(2)} dB`);
+    assert.equal(await delay.innerText(), `${link.delay_ns.toFixed(2)} ns`);
+    assert.equal(await page.getByTestId('received_power_dbm').innerText(), `${link.received_power_dbm.toFixed(2)} dBm`);
+    assert.equal(await map.getAttribute('width'), '48');
+    assert.equal(await map.getAttribute('height'), '48');
+    assert.match(await map.getAttribute('aria-label'), /at 60 m/);
+    const firstColor = await readCell();
+    assert.equal(firstColor[3], 255);
+
+    await power.fill('40');
+    await results.getByText('-41.99 dBm', { exact: true }).waitFor();
+    assert.notDeepEqual(await readCell(), firstColor);
+    await frequency.fill('6');
+    await results.getByText('88.01 dB', { exact: true }).waitFor();
+    await frequency.fill('0');
+    await status.filter({ hasText: /^Check inputs$/ }).waitFor();
+    assert.equal(await map.count(), 0);
+    await frequency.fill('3');
+    await enterPosition(baseline.tx);
+    await results.getByRole('alert').filter({ hasText: 'TX and RX must be at least 1 m apart.' }).waitFor();
+    assert.equal(await map.count(), 0);
+
+    await page.route(apiURL, (route) => route.abort());
+    await page.getByRole('button', { name: 'Reset scene' }).click();
+    await status.filter({ hasText: /^API unavailable$/ }).waitFor();
+    assert.equal(await map.count(), 0);
+    await page.unroute(apiURL);
+    await results.getByRole('button', { name: 'Retry calculation' }).click();
+    await status.filter({ hasText: /^Calculated$/ }).waitFor();
+    assert.match(await map.getAttribute('aria-label'), /at 2 m/);
+    assert.equal(await power.inputValue(), '30');
   } finally {
     await page.close();
   }
