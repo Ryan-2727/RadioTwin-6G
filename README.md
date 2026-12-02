@@ -2,6 +2,8 @@
 
 **Interactive 3D Wireless Propagation and ISAC Research Platform**
 
+![RadioTwin-6G v0.1 running in Chrome](docs/workstation-v0.1.png)
+
 RadioTwin-6G is a browser workstation for configuring wireless research scenes. The v0.1 workspace opens a procedural urban intersection where you can inspect a base station and a receiver, edit their positions in meters, and explore the environment using an interactive 3D camera. The propagation panel reports that radio calculations are inactive in this release.
 
 ## Quick start
@@ -19,7 +21,8 @@ Open **http://127.0.0.1:5173**. On macOS and Linux use `npm` in place of `npm.cm
 - Left-drag to orbit, scroll to zoom, or right-drag to pan.
 - Use the viewport buttons for a top view, a perspective view, the ground grid, or camera framing.
 - Select TX-01 or RX-01 in the object list or directly in the viewport. Edit X, Y and Z, then choose **Apply position** or press Enter.
-- **Reset scene** restores the initial transmitter, receiver, selection, grid, and camera.
+- Set the transmitter frequency in GHz and power in dBm. These values stay in the current session.
+- **Reset scene** restores the initial transmitter, receiver, radio settings, selection, grid, and camera.
 
 On touch screens drag with one finger to orbit, pinch with two fingers to zoom, and move both fingers together to pan. On the focused canvas, arrow keys pan and `+` / `-` zoom. Camera presets and reset are available as keyboard-focusable buttons.
 

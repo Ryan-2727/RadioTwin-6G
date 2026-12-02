@@ -48,7 +48,7 @@ async function markerMoves(page, marker, action) {
 }
 
 test('desktop workstation renders and edits both radio nodes', async () => {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
   const problems = [];
   page.on('pageerror', (error) => problems.push(error.message));
   page.on('console', (message) => {
@@ -73,6 +73,10 @@ test('desktop workstation renders and edits both radio nodes', async () => {
     const apply = page.getByRole('button', { name: 'Apply position' });
     const x = page.getByRole('spinbutton', { name: 'X coordinate (m)' });
     const z = page.getByRole('spinbutton', { name: 'Z coordinate (m)' });
+    const frequency = page.getByRole('spinbutton', { name: 'Carrier frequency (GHz)' });
+    const power = page.getByRole('spinbutton', { name: 'Transmit power (dBm)' });
+    assert.equal(await frequency.inputValue(), '3');
+    assert.equal(await power.inputValue(), '30');
 
     await x.fill('-20.5');
     await markerMoves(page, tx, () => x.press('Enter'));
@@ -99,6 +103,13 @@ test('desktop workstation renders and edits both radio nodes', async () => {
     oldRxStyle);
     await page.getByRole('button', { name: /TX-01 Base station/ }).click();
     assert.equal(await x.inputValue(), '-20.5');
+    await frequency.fill('0');
+    assert.equal(await frequency.getAttribute('aria-invalid'), 'true');
+    await frequency.fill('5.8');
+    assert.equal(await frequency.getAttribute('aria-invalid'), 'false');
+    await power.fill('-3');
+    assert.equal(await power.getAttribute('aria-invalid'), 'false');
+    assert.equal(await page.getByText('Solver inactive').count(), 1);
 
     const canvas = page.locator('canvas');
     const bounds = await canvas.boundingBox();
@@ -132,12 +143,16 @@ test('desktop workstation renders and edits both radio nodes', async () => {
     await top.click();
     await expectPressed(top, true);
     await page.getByRole('button', { name: /RX-01 Street receiver/ }).click();
+    assert.equal(await frequency.inputValue(), '5.8');
+    assert.equal(await power.inputValue(), '-3');
     await page.getByRole('button', { name: 'Reset scene' }).click();
     await expectPressed(perspective, true);
     await expectPressed(grid, true);
     await expectPressed(tx, true);
     assert.equal(await x.inputValue(), '-30');
     assert.equal(await z.inputValue(), '18');
+    assert.equal(await frequency.inputValue(), '3');
+    assert.equal(await power.inputValue(), '30');
     await page.getByRole('button', { name: /RX-01 Street receiver/ }).click();
     assert.equal(await z.inputValue(), '2');
     assert.deepEqual(problems, []);

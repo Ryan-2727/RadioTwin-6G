@@ -66,14 +66,20 @@ export function App() {
   const [grid, setGrid] = useState(true);
   const [view, setView] = useState<View>('perspective');
   const [resetVersion, setResetVersion] = useState(0);
+  const [frequency, setFrequency] = useState('3');
+  const [power, setPower] = useState('30');
   const node = nodes[selected];
   const NodeIcon = selected === 'tx' ? RadioTower : Radio;
+  const frequencyValid = Number.isFinite(Number(frequency)) && Number(frequency) > 0;
+  const powerValid = power.trim() !== '' && Number.isFinite(Number(power));
 
   function reset() {
     setPositions(initialPositions);
     setSelected('tx');
     setGrid(true);
     setView('perspective');
+    setFrequency('3');
+    setPower('30');
     setResetVersion((version) => version + 1);
   }
 
@@ -119,6 +125,25 @@ export function App() {
                 position={positions[selected]} apply={(position) => {
                   setPositions((current) => ({ ...current, [selected]: position }));
                 }} />
+              <fieldset className="radio-settings">
+                <legend>Transmitter settings</legend>
+                <label className="radio-row">
+                  <span>Frequency</span>
+                  <input type="number" aria-label="Carrier frequency (GHz)" min={0} step="any" required
+                    aria-invalid={!frequencyValid} aria-describedby={frequencyValid ? undefined : 'frequency-error'}
+                    value={frequency} onChange={(event) => setFrequency(event.target.value)} />
+                  <span className="unit">GHz</span>
+                </label>
+                <label className="radio-row">
+                  <span>TX power</span>
+                  <input type="number" aria-label="Transmit power (dBm)" step="any" required
+                    aria-invalid={!powerValid} aria-describedby={powerValid ? undefined : 'power-error'}
+                    value={power} onChange={(event) => setPower(event.target.value)} />
+                  <span className="unit">dBm</span>
+                </label>
+                {!frequencyValid && <p className="form-error" id="frequency-error">Enter a positive frequency.</p>}
+                {!powerValid && <p className="form-error" id="power-error">Enter a transmit power.</p>}
+              </fieldset>
             </div>
           </aside>
           <SceneViewport positions={positions} selected={selected}
@@ -155,7 +180,7 @@ export function App() {
           </header>
           <div className="propagation-body">
             <div className="propagation-icon"><Activity size={19} /></div>
-            <div><h3>No propagation results</h3><p>This release supports scene configuration. Free-space calculations are planned for v0.2.</p></div>
+            <div><h3>No propagation results</h3><p>Node and transmitter settings are stored for this session. Free-space calculations are planned for v0.2.</p></div>
           </div>
         </section>
       </main>

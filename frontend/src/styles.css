@@ -201,6 +201,31 @@ h1 { margin: 5px 0 7px; font-size: clamp(26px, 3vw, 35px); line-height: 1.12; le
 .form-error, .form-success { margin-top: 8px; font-size: 11px; line-height: 1.35; }
 .form-error { color: #ffb4ad; }
 .form-success { color: #a5e7c7; }
+.radio-settings { min-width: 0; margin: 17px 0 0; padding: 8px 0 0; border: 0; border-top: 1px solid var(--line); }
+.radio-settings legend { padding: 0 8px 0 0; font-size: 12px; font-weight: 650; }
+.radio-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) 25px;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.radio-row input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid #2a3a4a;
+  border-radius: 5px;
+  background: #0d1620;
+  color: #e7eef4;
+  font: 12px var(--mono);
+  appearance: textfield;
+}
+.radio-row input::-webkit-inner-spin-button,
+.radio-row input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.radio-row .unit { font: 10px var(--mono); }
 
 .viewport { display: flex; flex-direction: column; }
 .view-switch { display: flex; gap: 2px; padding: 2px; border-radius: 6px; background: #0c151f; border: 1px solid #243241; }
