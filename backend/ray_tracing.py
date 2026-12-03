@@ -52,16 +52,22 @@ def configure(scene: rt.Scene, tx: Point, rx: Point, frequency_hz: float,
     scene.add(rt.Receiver("rx", position=rx))
 
 
-def trace_paths(scene: rt.Scene, tx: Point, rx: Point) -> list[dict]:
-    rays = rt.PathSolver(deterministic=True)(
-        scene, samples_per_src=PATH_SAMPLES, max_num_paths_per_src=PATH_SAMPLES, **TRACE_OPTIONS,
+def solve_paths(scene: rt.Scene, *, synthetic_array: bool = True) -> rt.Paths:
+    return rt.PathSolver(deterministic=True)(
+        scene, samples_per_src=PATH_SAMPLES, max_num_paths_per_src=PATH_SAMPLES,
+        synthetic_array=synthetic_array, **TRACE_OPTIONS,
     )
+
+
+def trace_paths(scene: rt.Scene, tx: Point, rx: Point, *, include_doppler: bool = False) -> list[dict]:
+    rays = solve_paths(scene)
     valid = np.flatnonzero(rays.valid.numpy())
     if not valid.size:
         return []
     coefficients, delays = rays.cir(normalize_delays=False, out_type="numpy")
     interactions = rays.interactions.numpy().reshape(-1)
     vertices = rays.vertices.numpy().reshape(-1, 3)
+    doppler = rays.doppler.numpy().reshape(-1) if include_doppler else None
     paths = []
     for index in valid:
         kind = "Direct" if interactions[index] == InteractionType.NONE else "Reflection"
@@ -73,16 +79,18 @@ def trace_paths(scene: rt.Scene, tx: Point, rx: Point) -> list[dict]:
             "gain_db": 10 * math.log10(gain) if gain > 0 else None,
             "cir_real": coefficient.real, "cir_imag": coefficient.imag,
         })
+        if doppler is not None:
+            paths[-1]["doppler_hz"] = float(doppler[index])
     return sorted(paths, key=lambda path: (path["delay_ns"], path["vertices_m"][1]))
 
 
-def trace_coverage(scene: rt.Scene, tx: Point, rx: Point) -> dict | None:
+def trace_coverage(scene: rt.Scene, tx: Point, rx: Point, *, samples_per_tx: int = MAP_SAMPLES) -> dict | None:
     if abs(tx[2] - rx[2]) < 1e-4:
         return None
     radio_map = rt.RadioMapSolver()(
         scene, center=(0, 0, rx[2]), orientation=(0, 0, 0),
         size=(2 * SCENE_HALF_M, 2 * SCENE_HALF_M), cell_size=(GRID_STEP_M, GRID_STEP_M),
-        samples_per_tx=MAP_SAMPLES, **TRACE_OPTIONS,
+        samples_per_tx=samples_per_tx, **TRACE_OPTIONS,
     )
     # The solver starts at the southwest corner. The display starts at the northwest.
     rss = radio_map.rss.numpy()[0, ::-1]

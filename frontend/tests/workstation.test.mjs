@@ -853,3 +853,48 @@ test('offline review reads genuine sweeps without API and rejects inconsistent f
     await page.close();
   }
 });
+
+test('offline review reads matched road results and rejects inconsistent coordinates and counts', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const status = page.getByRole('status', { name: 'Record status' });
+  const picker = page.getByLabel('Open result JSON');
+  const document = await readFile(new URL('../../docs/research-v2.0-road-joint.json', import.meta.url), 'utf8');
+  const record = JSON.parse(document);
+  const api = [];
+  page.on('request', (request) => { if (request.url().includes('/api/')) api.push(request.url()); });
+  const open = (data) => picker.setInputFiles({ name: 'road.json', mimeType: 'application/json', buffer: Buffer.from(data) });
+  try {
+    await page.goto(`${url}?mode=offline`);
+    await status.waitFor();
+    await page.context().setOffline(true);
+    await open(document);
+    await status.filter({ hasText: /^Precomputed$/ }).waitFor();
+    const summary = page.getByRole('table', { name: 'Road site summary' });
+    for (const [option, label] of [['baseline', 'Baseline site'], ['comparison', 'Comparison site']]) {
+      const row = summary.getByRole('row', { name: new RegExp(label) });
+      assert.ok((await row.innerText()).includes(`${record[option].covered}/${record[option].samples}`));
+      assert.ok((await row.innerText()).includes(`${record[option].target_hits}/${record[option].target_trials}`));
+    }
+    await page.getByRole('slider', { name: 'Road sample' }).press('End');
+    await page.getByText(`Sample ${record.samples.length}/${record.samples.length}`, { exact: false }).waitFor();
+    assert.equal(await page.getByRole('table', { name: 'Paired road sample' }).locator('tbody tr').count(), 4);
+    assert.equal(await page.evaluate(() => window.document.documentElement.scrollWidth), 390);
+    await page.screenshot({ path: 'test-results/research-road-offline-mobile.png', fullPage: true });
+    for (const mutate of [
+      (data) => { data.schema_version = 2; },
+      (data) => { data.axes = 'north,east,up in centimetres'; },
+      (data) => { data.communication.carrier_hz = 3; },
+      (data) => { data.comparison.target_hits++; },
+      (data) => { delete data.samples[0].baseline.sensing.targets[0].range_m; },
+    ]) {
+      const invalid = structuredClone(record);
+      mutate(invalid);
+      await open(JSON.stringify(invalid));
+      await status.filter({ hasText: /^Record rejected$/ }).waitFor();
+      assert.equal(await page.getByRole('table', { name: 'Road site summary' }).count(), 0);
+    }
+    assert.deepEqual(api, []);
+  } finally {
+    await page.close();
+  }
+});

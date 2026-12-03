@@ -399,6 +399,7 @@ h1 { margin: 5px 0 7px; font-size: clamp(26px, 3vw, 35px); line-height: 1.12; le
 .ray-table thead th { color: var(--muted); }
 .ray-table th:first-child { text-align: left; }
 .ray-table td { font-family: var(--mono); }
+.road-review-table th, .road-review-table td { white-space: normal; }
 .vehicle-legend { color: var(--amber); }
 .traffic-body { padding: 16px; }
 .traffic-run, .traffic-playback { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }

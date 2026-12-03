@@ -1,5 +1,15 @@
 # 开发进度
 
+## 长期研究路线 · 2026-12-03
+
+按用户提供的长期路线第 11–13 节推进。阶段编号与发布软件 6.0.0 分别记载。V1.1–V2.0 已形成 `ready_for_review` 的本地证据，复核入口、实验哈希和运行方法见 [阶段复核指南](docs/research-review.md)。
+
+- V1.1 用 CUDA 重跑原解析和几何对照，并将覆盖预算从 100 万加到 200 万。共同有效格的 RSS 差值 P95 为 0.821 dB，有效比例变化 0.304 个百分点。五次热运行中位数为 63.53 ms，另保留冷启动和两种显存统计范围。[数值与性能记录](docs/research-v1.1-rt-baseline.md)
+- V1.2 导入可追溯的 West Oakland 历史地图，四个控制点的最大投影差值 0.000785 m，CUDA 直射状态与几何判断一致。V1.3 在程序化车道验证单程多普勒和 33 条路径的 1 ms CIR 短窗，最大相位误差 0.001733 rad。[地图](docs/research-v1.2-west-oakland.md) · [移动传播](docs/research-v1.3-motion.md)
+- V1.4 在同一轨迹保留同频双站的阴性结果，达标覆盖从 31/38 降到 19/38。V1.5 验证 2×2 复数信道、25° 控制波束及编组方式，V1.6 验证双目标分离与四分之一距离栅格的合峰。[部署](docs/research-v1.4-deployment.md) · [阵列](docs/research-v1.5-arrays.md) · [感知](docs/research-v1.6-sensing.md)
+- V2.0 在同一 West Oakland 轨迹时刻比较两处单站部署，覆盖为 31/38 与 38/38，目标检出为 50/76 与 72/76。从地图重新运行 CUDA 后生成的联合结果、干净 Windows CPU 环境复算的结果及归档 SHA-256 一致。标准库复核脚本从 CIR 和候选重算主要结果。生产构建、14 项 Python 单测、CPU 浏览器 10 项和 CUDA 浏览器 13 项通过。断网回读包括旧扫描和新轨迹，能够拒绝错误单位、计数和版本。[联合实验](docs/research-v2.0-road-joint.md)
+- 项目负责人选择先交付复核包，再安排复核资源。V3.0 及后续阶段保留待完成。独立复核者、后续道路留出、外部课题和维护接手证据尚待落实。当前证据适用于所列仿真场景。
+
 ## v6.0 · 2026-12-03
 
 状态为 `ready_for_review`。前端与 API 版本均为 6.0.0。ISAC 的 **Road sensing** 支持沿 23 点选取快照、切换三种同噪声条件和导出带几何来源的 JSON。[运行截图](docs/workstation-v6.0-road.png)
@@ -9,6 +19,9 @@
 - 范围为准静态直接回波与程序化静态散射点。现场校准、连续轨迹相位和项目负责人验收待完成。远端运行见 [CPU checks](https://github.com/Ryan-2727/RadioTwin-6G/actions/workflows/cpu-checks.yml)。
 - 项目负责人确认暂无实测记录。已整理 [实地采样与验收方案](docs/field-calibration-v6.0.md)，包含测量真值、拟合与留出、误差指标及数据交接格式。
 - V4.0 远端日志显示原工作流在 Ubuntu 软件源更新阶段达到作业时限。V6.0 CI 使用 GitHub 托管 runner 预装 Chrome，并保留 Playwright 工作站回归。
+- V6.0 发布提交 `319ebdf` 的 [GitHub Actions #5](https://github.com/Ryan-2727/RadioTwin-6G/actions/runs/47010109971) 已通过数值检查、生产构建、Chrome 工作台回归和离线回读。
+- 2026-12-03 按路线图复验发布提交。Python 3.11.8 / NumPy 2.4.6 环境中 14 项单测及 V2.0、V4.0、V6.0 数值验证通过，V6.0 复算 JSON 与归档 SHA-256 一致。生产构建通过。Chrome 158 生产预览的 CPU 回归为 9 项通过、3 项 CUDA 用例跳过。RTX 4060 Laptop GPU 的静态 RT、23 点轨迹、两组参数扫描和 CUDA 浏览器 12/12 均通过。Vite Dev 与 Uvicorn 在备用端口联调，核对 API 版本、界面单位、抑制切换、导出与响应一致及 390 px 布局。
+- `plan.md` 当前最后一个里程碑为 V6.0，所列工程验收项已复验，状态保留为 `ready_for_review`，等待项目负责人验收。实地校准待现场采样。
 
 ## v5.0 · 2026-12-03
 

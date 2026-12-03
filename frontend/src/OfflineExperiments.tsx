@@ -3,9 +3,10 @@ import { useRef, useState, type ChangeEvent } from 'react';
 import { type ExperimentResult } from './experiment';
 import { ExperimentResults } from './ExperimentResults';
 import { validExperimentResult } from './offlineExperiment';
+import { RoadJointReview, validRoadJointRecord, type RoadJointRecord } from './RoadJointReview';
 
 export function OfflineExperiments() {
-  const [record, setRecord] = useState<{ filename: string; result: ExperimentResult } | null>(null);
+  const [record, setRecord] = useState<{ filename: string; result: ExperimentResult | RoadJointRecord } | null>(null);
   const [error, setError] = useState('');
   const request = useRef(0);
   const result = record?.result;
@@ -20,7 +21,7 @@ export function OfflineExperiments() {
     try {
       if (file.size > 1_048_576) throw new Error('Choose an experiment result smaller than 1 MiB.');
       const data: unknown = JSON.parse(await file.text());
-      if (!validExperimentResult(data)) throw new Error('Incompatible or inconsistent experiment result (expected version 1).');
+      if (!validExperimentResult(data) && !validRoadJointRecord(data)) throw new Error('Incompatible or inconsistent experiment result (expected version 1).');
       if (current === request.current) setRecord({ filename: file.name, result: data });
     } catch (failure) {
       if (current === request.current) setError(failure instanceof SyntaxError ? 'This file is not valid JSON.'
@@ -42,8 +43,13 @@ export function OfflineExperiments() {
       </div>
       {error && <p className="propagation-error" role="alert">{error}</p>}
       {record && <>
-        <p className="model-note record-name">{record.filename} · Source mode <code>{record.result.mode}</code> · Scene <code>{record.result.configuration.scene}</code></p>
-        <ExperimentResults result={record.result} />
+        {record.result.kind === 'research_road_joint' ? <>
+          <p className="model-note record-name">{record.filename} · Scene <code>{record.result.scene_id}</code></p>
+          <RoadJointReview key={record.result.id} result={record.result} />
+        </> : <>
+          <p className="model-note record-name">{record.filename} · Source mode <code>{record.result.mode}</code> · Scene <code>{record.result.configuration.scene}</code></p>
+          <ExperimentResults result={record.result} />
+        </>}
       </>}
     </div>
   </section>;

@@ -98,6 +98,8 @@ The `POST /api/isac/ofdm/road` endpoint combines the procedural urban geometry w
 
 ## Reproduce the examples
 
+The [long-term research review guide](docs/research-review.md) includes a versioned West Oakland map, measured computational timings, CUDA reference runs and the independent recalculation commands for the development-route comparison.
+
 This command sends the [100 m baseline](examples/free-space-100m.json) from the repository root to the running CPU or CUDA API.
 
 ```powershell
