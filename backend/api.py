@@ -8,6 +8,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
+from .isac import OfdmConfig, run_ofdm
+from .ofdm_joint import JointConfig, PointTarget, run_joint
 from .propagation import GRID_STEP_M, MIN_DISTANCE_M, SCENE_HALF_M, LinkResult, coverage_grid, free_space_link
 
 HorizontalMeters = Annotated[FiniteFloat, Field(ge=-SCENE_HALF_M, le=SCENE_HALF_M)]
@@ -108,7 +110,37 @@ class TrafficResult(SolverResult):
     samples: list[TrafficSample]
 
 
-app = FastAPI(title="RadioTwin-6G", version="1.0.0")
+class OfdmRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    range_m: FiniteFloat
+    velocity_m_s: FiniteFloat
+    subcarriers: Literal[64, 128, 256]
+    symbols: Literal[64, 128, 256]
+    snr_db: FiniteFloat | None = None
+
+
+class OfdmTargetRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    range_m: Annotated[FiniteFloat, Field(ge=1, le=250)]
+    velocity_m_s: Annotated[FiniteFloat, Field(ge=-30, le=30)]
+    echo_db: Annotated[FiniteFloat, Field(ge=-30, le=0)] = 0
+
+
+class JointOfdmRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    targets: list[OfdmTargetRequest] = Field(max_length=4)
+    echo_snr_db: Annotated[FiniteFloat, Field(ge=-20, le=40)] = -12
+    eb_n0_db: Annotated[FiniteFloat, Field(ge=-4, le=10)] | None = 4
+    pfa: Annotated[FiniteFloat, Field(ge=0.0001, le=0.01)] = 0.001
+    subcarriers: Literal[64, 128, 256] = 128
+    symbols: Literal[64, 128, 256] = 256
+    seed: Annotated[int, Field(ge=0, le=4294967295)] = 20261203
+
+
+app = FastAPI(title="RadioTwin-6G", version="4.0.0")
 rt_lock = Lock()
 logger = logging.getLogger(__name__)
 
@@ -119,6 +151,20 @@ async def invalid_input(_request: Request, error: RequestValidationError) -> JSO
     first_error = error.errors()[0]
     field = ".".join(str(part) for part in first_error["loc"][1:]) or "Request body"
     return JSONResponse(status_code=422, content={"detail": f"{field}: {first_error['msg']}"})
+
+
+@app.post("/api/isac/ofdm")
+def estimate_ofdm(inputs: OfdmRequest) -> dict:
+    try:
+        return run_ofdm(OfdmConfig(**inputs.model_dump()))
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.post("/api/isac/ofdm/joint")
+def estimate_joint_ofdm(inputs: JointOfdmRequest) -> dict:
+    targets = tuple(PointTarget(**target.model_dump()) for target in inputs.targets)
+    return run_joint(JointConfig(targets, **inputs.model_dump(exclude={"targets"})))
 
 
 @app.post("/api/propagation")

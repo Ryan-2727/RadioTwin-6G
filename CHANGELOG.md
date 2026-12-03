@@ -1,5 +1,21 @@
 # Changelog
 
+## 4.0.0 — 2026-12-03
+
+- Added a shared-frame OFDM experiment with a time-domain BPSK AWGN link, communication BER and joint JSON export.
+- Verified noiseless recovery and simulated BER against the theoretical AWGN curve.
+
+## 3.0.0 — 2026-12-03
+
+- Added coherent point-target echoes, noise-only sensing and two-dimensional CA-CFAR.
+- Verified cell false-alarm rates and exact-bin target detection across echo SNR.
+
+## 2.0.0 — 2026-12-03
+
+- Added a CPU OFDM sensing workspace for a simulated monostatic point target, with a range–Doppler spectrum, signed estimates, FFT grid spacing and JSON export.
+- Added an independent OFDM baseline, four numerical checks and a reproducible two-factor experiment covering 192 target estimates.
+- Extended the browser suite and CPU workflow to verify sensing and the existing propagation workbench.
+
 ## 1.0.0 — 2026-12-02
 
 - First stable wireless propagation workstation. Includes free-space link and coverage analysis, CUDA ray tracing, quasi-static traffic snapshots, controlled link sweeps and offline review.

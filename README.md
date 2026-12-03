@@ -1,12 +1,12 @@
 # RadioTwin-6G
 
-**Interactive 3D Wireless Propagation Workstation**
+**Interactive 3D Wireless Propagation and OFDM Sensing Workstation**
 
 ![RadioTwin-6G 1.0 showing the 3D street scene and a live CUDA frequency sweep](docs/workstation-v1.0.png)
 
-How do carrier frequency, base-station height, and building obstruction change a wireless link? RadioTwin-6G 1.0 lets you vary one factor at a time in a procedural urban intersection. Compare free-space predictions with Sionna RT, follow a vehicle along a sampled route, or review a saved experiment offline. ISAC integration awaits independent algorithm validation.
+RadioTwin-6G 4.0 combines a 3D propagation workbench with a CPU joint OFDM experiment. Use one frame for multi-target range–Doppler sensing and uncoded BPSK communication, compare free space with Sionna RT, or review a saved propagation experiment offline.
 
-[Recorded demo](docs/radiotwin-v1.0-demo.mp4) · [Core results](docs/core-results.md) · [Version history](CHANGELOG.md)
+[Propagation demo](docs/radiotwin-v1.0-demo.mp4) · [Joint OFDM model and results](docs/ofdm-v4.0.md) · [Version history](CHANGELOG.md)
 
 ## Quick start
 
@@ -20,7 +20,7 @@ npm.cmd run dev
 
 **Offline review** needs only Vite. Open [the offline workspace](http://127.0.0.1:5173/?mode=offline) and choose **Open result JSON**. Load the repository's [frequency sweep](docs/experiments/frequency.json) or [height sweep](docs/experiments/height.json). Each file contains a recorded CUDA run. The review checks the file format and numerical consistency in the browser.
 
-**Free-space calculation** uses Python 3.11. In another terminal at the repository root, start the API using the CPU requirements:
+**Free-space calculation and OFDM sensing** use Python 3.11. In another terminal at the repository root, start the API using the CPU requirements:
 
 ```powershell
 python -m venv .venv
@@ -46,6 +46,8 @@ Open [the scene workspace](http://127.0.0.1:5173/) for live calculations. On POS
 - Choose **Traffic** → **Trace route**, then **Play route** or move the sample slider. The vehicle position, paths, profiles and sample table stay in sync. Apply a different TX position or radio setting and trace the route again to calculate a new set of samples.
 - Choose **Experiments**, select carrier frequency or TX height, and run a sweep with 2–12 points. The TX and RX positions and radio settings come from the stationary scene. Set the TX pattern in **Ray tracing**. Use **Save configuration** and **Load configuration** to rerun the setup, or export the completed run as JSON and CSV.
 - Choose **Offline** or start at `/?mode=offline` and open a result JSON. The workbench shows the original run metadata and marks it as **Precomputed**. Open a committed [frequency sweep](docs/experiments/frequency.json) or [height sweep](docs/experiments/height.json) to try it without the solver.
+- Choose [**ISAC**](http://127.0.0.1:5173/?mode=isac), enter target range and radial velocity, and choose **Run OFDM simulation**. The spectrum shows the peak relative to the other search bins. The results table reports the input, peak estimate, signed error and FFT bin spacing. **Export OFDM JSON** saves the spectrum and run settings.
+- In ISAC choose **Joint OFDM** to configure up to four targets, nominal CA-CFAR false-alarm probability, and independent communication and sensing noise settings. Export the spectrum, candidates and BER as one JSON result. [Open Joint OFDM](http://127.0.0.1:5173/?mode=isac&experiment=joint)
 - **Reset scene** restores the initial transmitter, receiver, radio settings, selection, grid, and camera.
 
 On touch screens drag with one finger to orbit, pinch with two fingers to zoom, and move both fingers together to pan. On the focused canvas, arrow keys pan and `+` / `-` zoom. Camera presets and reset are available as keyboard-focusable buttons.
@@ -64,6 +66,9 @@ flowchart LR
     Results --> View
     Results --> Export[Experiment JSON and CSV]
     Export --> Offline[Browser-only JSON review]
+    Sensing[OFDM sensing workspace] --> API
+    API --> OFDM[CPU monostatic OFDM model]
+    OFDM --> Sensing
 ```
 
 Vite serves the browser application and proxies local API calls. Traffic and experiments call the same ray tracer as the static scene, with controlled changes to input positions or radio parameters. RX and TX positions use meters along east, north and up. API frequencies use Hz, powers use dBm and absolute arrival delays use ns.
@@ -82,6 +87,12 @@ Link experiments compute direct and single-reflection paths at each sampled freq
 
 The local API documents `POST /api/propagation`, `POST /api/ray-tracing`, `POST /api/traffic/trace` and `POST /api/experiments/link` at **http://127.0.0.1:8000/docs**. Coordinates are in meters, frequency in Hz, and transmit power in dBm.
 
+## OFDM sensing
+
+The `POST /api/isac/ofdm` endpoint uses known OFDM data symbols to estimate range and radial velocity from a normalized point-target echo. The carrier is 24 GHz and positive velocity means approaching. The default input of 80 m and −12 m/s estimates 78.07 m and −11.71 m/s on the original FFT grid. [Example request](examples/ofdm-single-target.json) · [Model, limitations and two-factor experiment](docs/isac-v2.0.md)
+
+The `POST /api/isac/ofdm/joint` endpoint processes the same BPSK grid in a monostatic CA-CFAR receiver and a time-domain OFDM AWGN link. It returns detections, bit counts and simulated and theoretical BER. [Joint request](examples/ofdm-joint.json) · [Algorithms and simulation statistics](docs/ofdm-v4.0.md)
+
 ## Reproduce the examples
 
 This command sends the [100 m baseline](examples/free-space-100m.json) from the repository root to the running CPU or CUDA API.
@@ -95,11 +106,13 @@ With the CUDA API, open **Experiments** and choose **Load configuration**. Selec
 
 ## Verification
 
-For the CPU checks, use the environment from **Free-space calculation**. From the repository root:
+For the CPU checks, use the CPU API environment. From the repository root:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip check
 .\.venv\Scripts\python.exe -m unittest discover -s backend/tests -v
+.\.venv\Scripts\python.exe -m backend.verify_isac
+.\.venv\Scripts\python.exe -m backend.verify_joint
 cd frontend
 npm.cmd run build
 npx.cmd playwright install chromium
@@ -128,11 +141,11 @@ If Playwright Chromium is missing, run `npx.cmd playwright install chromium` in 
 
 The [three-minute walkthrough](docs/demo.md) covers the free-space baseline, the building-shadow transition and the offline replay. It includes a laptop-only fallback using the recorded CUDA outputs.
 
-The city and materials are procedural and uncalibrated. The RT solver uses idealized antennas, direct propagation and a single specular bounce. It omits diffraction, transmission through buildings and diffuse scattering. Grid coverage is a sampled estimate, and trajectory results are quasi-static snapshots. Received path powers are summed without phase interference. Field measurements, continuous time-varying channels and ISAC processing are outside this release scope.
+The city and materials are procedural and uncalibrated. The RT solver uses idealized antennas, direct propagation and a single specular bounce. Grid coverage is a sampled estimate, and trajectory results are quasi-static snapshots. The joint OFDM experiment assumes independent receiver noise, perfect synchronization, an ideal point-target scene and a unity-gain AWGN link. The archived statistics describe those simulation conditions.
 
 ## 中文说明
 
-**面向智能交通的交互式三维无线传播工作台。** V1.0 提供自由空间解析计算、Sionna RT、车辆轨迹、参数对照实验和离线复核。使用 X 东、Y 北、Z 向上的米制坐标。没有 CUDA 时仍可运行自由空间模式，或使用纯前端 **Offline** 回读已保存的实验结果。ISAC 集成等待独立算法验收。
+**面向智能交通的交互式三维无线传播和 OFDM 通感工作台。** V4.0 可在 **ISAC → Joint OFDM** 运行同一帧的多目标感知与通信链路，查看 CA-CFAR 候选、误码数和理论 BER。自由空间和 OFDM 模式可在 CPU 本地运行。Sionna RT 使用 CUDA，**Offline** 可在纯前端复核传播实验。
 
 射线追踪采用程序化混凝土场景，材料和几何未经实测校准。轨迹回放展示离散位置的传播结果，速度用于换算采样时间。详见 [路线图](plan.md) 和 [进度记录](PROGRESS.md)。
 

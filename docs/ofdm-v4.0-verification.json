@@ -1,0 +1,157 @@
+{
+  "source": "analytic simulation",
+  "seed": 40317,
+  "python": "3.11.8",
+  "numpy": "2.4.6",
+  "platform": "Windows-10-10.0.22631-SP0",
+  "symbols": 128,
+  "subcarriers": 128,
+  "waveform": {
+    "carrier_hz": 24000000000.0,
+    "subcarrier_spacing_hz": 120000.0,
+    "occupied_bandwidth_hz": 15360000.0,
+    "cyclic_prefix_s": 2.0833333333333334e-06,
+    "symbol_period_s": 1.0416666666666668e-05,
+    "observation_s": 0.0013333333333333335
+  },
+  "noise_only": {
+    "frames": 400,
+    "echo_snr_db": -12,
+    "cases": [
+      {
+        "nominal_pfa": 0.01,
+        "false_alarms": 1637,
+        "cells": 162000,
+        "rate": 0.010104938271604939
+      },
+      {
+        "nominal_pfa": 0.001,
+        "false_alarms": 152,
+        "cells": 162000,
+        "rate": 0.0009382716049382716
+      }
+    ]
+  },
+  "detection": {
+    "targets": [
+      {
+        "range_m": 78.07095260416666,
+        "velocity_m_s": -14.052771468749999,
+        "echo_db": 0
+      },
+      {
+        "range_m": 156.14190520833333,
+        "velocity_m_s": 18.737028624999997,
+        "echo_db": -16
+      }
+    ],
+    "pfa": 0.001,
+    "frames_per_case": 128,
+    "cases": [
+      {
+        "echo_snr_db": -20,
+        "hits": [
+          128,
+          29
+        ],
+        "rate": [
+          1.0,
+          0.2265625
+        ]
+      },
+      {
+        "echo_snr_db": -16,
+        "hits": [
+          128,
+          100
+        ],
+        "rate": [
+          1.0,
+          0.78125
+        ]
+      },
+      {
+        "echo_snr_db": -12,
+        "hits": [
+          128,
+          128
+        ],
+        "rate": [
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "echo_snr_db": -8,
+        "hits": [
+          128,
+          128
+        ],
+        "rate": [
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "communication": {
+    "frames_per_case": 32,
+    "cases": [
+      {
+        "eb_n0_db": null,
+        "bits": 524288,
+        "errors": 0,
+        "ber": 0.0,
+        "theoretical_ber": 0.0,
+        "wilson_99_9": [
+          0.0,
+          2.065151703833709e-05
+        ]
+      },
+      {
+        "eb_n0_db": 0,
+        "bits": 524288,
+        "errors": 40971,
+        "ber": 0.07814598083496094,
+        "theoretical_ber": 0.07864960352514255,
+        "wilson_99_9": [
+          0.07693494098839415,
+          0.07937444453245665
+        ]
+      },
+      {
+        "eb_n0_db": 2,
+        "bits": 524288,
+        "errors": 19510,
+        "ber": 0.037212371826171875,
+        "theoretical_ber": 0.03750612835892598,
+        "wilson_99_9": [
+          0.03636170478208585,
+          0.038082153403434627
+        ]
+      },
+      {
+        "eb_n0_db": 4,
+        "bits": 524288,
+        "errors": 6539,
+        "ber": 0.012472152709960938,
+        "theoretical_ber": 0.012500818040737556,
+        "wilson_99_9": [
+          0.011977782792099212,
+          0.01298665900711261
+        ]
+      },
+      {
+        "eb_n0_db": 6,
+        "bits": 524288,
+        "errors": 1223,
+        "ber": 0.0023326873779296875,
+        "theoretical_ber": 0.002388290780932807,
+        "wilson_99_9": [
+          0.0021234956299990503,
+          0.0025624342958324004
+        ]
+      }
+    ]
+  }
+}

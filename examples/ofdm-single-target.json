@@ -1,0 +1,7 @@
+{
+  "range_m": 80,
+  "velocity_m_s": -12,
+  "subcarriers": 128,
+  "symbols": 256,
+  "snr_db": null
+}

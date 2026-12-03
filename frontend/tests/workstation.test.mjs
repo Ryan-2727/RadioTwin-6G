@@ -79,6 +79,132 @@ function expectPressed(locator, expected) {
   return locator.and(locator.page().locator(`[aria-pressed="${expected}"]`)).waitFor();
 }
 
+test('joint OFDM shows shared-frame BER, repeatable CFAR peaks and noise-only results', async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+  const endpoint = '/api/isac/ofdm/joint';
+  const issues = [];
+  page.on('pageerror', (error) => issues.push(error.message));
+  try {
+    await page.goto(`${url}?mode=isac&experiment=joint`);
+    const run = page.getByRole('button', { name: 'Run joint experiment' });
+    const [response] = await Promise.all([
+      page.waitForResponse((reply) => reply.url().endsWith(endpoint)), run.click(),
+    ]);
+    assert.equal(response.status(), 200);
+    const result = await response.json();
+    assert.equal(result.configuration.targets.length, 2);
+    assert.equal(result.communication.bit_count, 128 * 256);
+    assert.equal(result.communication.ber, result.communication.bit_errors / result.communication.bit_count);
+    assert.match(result.metadata.frame_bits_sha256, /^[a-f0-9]{64}$/);
+    const stats = page.getByLabel('Communication link statistics');
+    await stats.waitFor();
+    assert.match(await stats.innerText(), /32,768/);
+    assert.ok((await stats.innerText()).includes(result.communication.ber.toExponential(3)));
+    const table = page.getByRole('table', { name: 'CA-CFAR detections' });
+    const values = await table.getByRole('cell').allInnerTexts();
+    assert.ok(values.includes('78.07') && values.includes('-11.71'));
+    assert.ok(values.includes('156.14') && values.includes('16.39'));
+    const [download] = await Promise.all([
+      page.waitForEvent('download'), page.getByRole('button', { name: 'Export joint JSON' }).click(),
+    ]);
+    assert.deepEqual(JSON.parse(await readFile(await download.path(), 'utf8')), result);
+    await page.screenshot({ path: 'test-results/ofdm-joint-desktop.png', fullPage: true });
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.screenshot({ path: 'test-results/ofdm-joint-mobile.png', fullPage: true });
+
+    await page.getByLabel('Targets', { exact: true }).selectOption('0');
+    await page.getByLabel('Communication Eb/N₀').selectOption('');
+    await stats.waitFor({ state: 'hidden' });
+    const [noiseResponse] = await Promise.all([
+      page.waitForResponse((reply) => reply.url().endsWith(endpoint)), run.click(),
+    ]);
+    const noise = await noiseResponse.json();
+    assert.deepEqual(noise.configuration.targets, []);
+    assert.equal(noise.communication.bit_errors, 0);
+    assert.equal(noise.metadata.frame_bits_sha256, result.metadata.frame_bits_sha256);
+    await stats.waitFor();
+    assert.match(await stats.innerText(), /0\.000e\+0/);
+    const invalid = await page.request.post(`${url}api/isac/ofdm/joint`, {
+      data: { targets: [{ range_m: 300, velocity_m_s: 0 }] },
+    });
+    assert.equal(invalid.status(), 422);
+    assert.deepEqual(issues, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('ISAC computes and exports a live range–Doppler spectrum', async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+  const problems = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  try {
+    await page.goto(`${url}?mode=isac`);
+    await page.getByRole('heading', { name: 'OFDM sensing' }).waitFor();
+    const solve = page.getByRole('button', { name: 'Run OFDM simulation' });
+    const [response] = await Promise.all([
+      page.waitForResponse((request) => request.url().endsWith('/api/isac/ofdm')),
+      solve.click(),
+    ]);
+    assert.equal(response.status(), 200);
+    const result = await response.json();
+    assert.equal(result.mode, 'analytic');
+    assert.equal(result.configuration.range_m, 80);
+    assert.equal(result.configuration.velocity_m_s, -12);
+    assert.equal(result.relative_power_db[result.peak.velocity_index][result.peak.range_index], 0);
+    const table = page.getByRole('table', { name: 'OFDM target and estimate' });
+    const rows = table.getByRole('row');
+    const rangeBin = 299792458 / (2 * 128 * 120000);
+    const speedBin = 299792458 / (2 * 24e9 * 256 * (1.25 / 120000));
+    assert.deepEqual(await rows.nth(1).getByRole('cell').allInnerTexts(),
+      [80, 8 * rangeBin, 8 * rangeBin - 80, rangeBin].map((value) => value.toFixed(2)));
+    assert.deepEqual(await rows.nth(2).getByRole('cell').allInnerTexts(),
+      [-12, -5 * speedBin, -5 * speedBin + 12, speedBin].map((value) => value.toFixed(2)));
+    const canvas = page.getByRole('img', { name: /Range–Doppler heatmap/ });
+    assert.ok(await canvas.evaluate((element, peak) => {
+      const context = element.getContext('2d');
+      const brightest = context.getImageData(peak.range_index, element.height - 1 - peak.velocity_index, 1, 1).data;
+      const corner = context.getImageData(0, 0, 1, 1).data;
+      return brightest[3] === 255 && brightest[0] > corner[0] && brightest[1] > corner[1];
+    }, result.peak));
+    await page.screenshot({ path: 'test-results/isac-desktop.png', fullPage: true });
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Export OFDM JSON' }).click(),
+    ]);
+    assert.deepEqual(JSON.parse(await readFile(await download.path(), 'utf8')), result);
+
+    const range = page.getByRole('spinbutton', { name: 'Target range (m)' });
+    await range.fill('251');
+    await table.waitFor({ state: 'hidden' });
+    assert.equal(await range.evaluate((element) => element.validity.rangeOverflow), true);
+    await page.getByText('Inputs changed', { exact: true }).waitFor();
+    const rejected = await page.request.post(`${url}api/isac/ofdm`, {
+      data: { ...result.configuration, range_m: 251 },
+    });
+    assert.equal(rejected.status(), 422);
+    assert.match((await rejected.json()).detail, /Target range/);
+    await range.fill('120');
+    await page.getByRole('combobox', { name: 'OFDM symbols' }).selectOption('128');
+    await page.route('**/api/isac/ofdm', (route) => route.fulfill({ status: 500 }), { times: 1 });
+    await solve.click();
+    await page.getByRole('alert').filter({ hasText: 'Could not run the OFDM simulation' }).waitFor();
+    await solve.click();
+    await table.waitFor();
+    assert.deepEqual(await rows.nth(1).getByRole('cell').allInnerTexts(),
+      [120, 12 * rangeBin, 12 * rangeBin - 120, rangeBin].map((value) => value.toFixed(2)));
+    assert.equal(await rows.nth(2).getByRole('cell').last().innerText(), (2 * speedBin).toFixed(2));
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.screenshot({ path: 'test-results/isac-mobile.png', fullPage: true });
+    assert.deepEqual(problems, []);
+  } finally {
+    await page.close();
+  }
+});
+
 async function markerMoves(page, marker, action) {
   const previous = await marker.getAttribute('style');
   await action();

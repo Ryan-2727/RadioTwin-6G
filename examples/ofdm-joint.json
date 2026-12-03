@@ -1,0 +1,12 @@
+{
+  "targets": [
+    { "range_m": 78.071, "velocity_m_s": -11.711, "echo_db": 0 },
+    { "range_m": 156.142, "velocity_m_s": 16.395, "echo_db": -12 }
+  ],
+  "echo_snr_db": -12,
+  "eb_n0_db": 4,
+  "pfa": 0.001,
+  "subcarriers": 128,
+  "symbols": 256,
+  "seed": 20261203
+}

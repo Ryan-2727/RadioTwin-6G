@@ -418,6 +418,36 @@ h1 { margin: 5px 0 7px; font-size: clamp(26px, 3vw, 35px); line-height: 1.12; le
 .traffic-samples { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 .traffic-samples summary { width: fit-content; cursor: pointer; font-size: 13px; color: #c6d7e4; }
 
+.ofdm-workbench { display: grid; grid-template-columns: 250px minmax(0, 1fr); align-items: start; gap: 14px; }
+.isac-view-switch { width: fit-content; max-width: 100%; margin-bottom: 14px; }
+.joint-target { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 6px; }
+.joint-target h3 { font-size: 13px; }
+.joint-readout { margin: 0 0 16px; }
+.joint-count { margin-top: 12px; }
+.ofdm-form, .ofdm-output { padding: 16px; }
+.ofdm-form fieldset { display: grid; gap: 12px; margin: 0 0 12px; padding: 0; border: 0; min-width: 0; }
+.ofdm-form label { display: grid; gap: 5px; color: var(--muted); font-size: 13px; }
+.ofdm-form input, .ofdm-form select { width: 100%; min-height: 38px; border: 1px solid var(--line); border-radius: 6px; padding: 0 9px; color: inherit; background: #141e28; }
+.ofdm-form .apply-button { margin: 2px 0 0; min-height: 44px; }
+.ofdm-hint { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.ofdm-form fieldset .ofdm-hint { margin-top: -6px; }
+.ofdm-figure { margin: 0; }
+.ofdm-figure figcaption { font-size: 14px; font-weight: 650; margin-bottom: 12px; }
+.ofdm-plot { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 6px 9px; padding-right: 8px; color: var(--muted); font: 12px var(--mono); }
+.ofdm-y-title { align-self: center; writing-mode: vertical-rl; transform: rotate(180deg); }
+.ofdm-y-ticks, .ofdm-x-ticks { position: relative; }
+.ofdm-y-ticks { min-width: 6ch; }
+.ofdm-y-ticks span { position: absolute; right: 0; transform: translateY(50%); }
+.ofdm-x-ticks { min-height: 1em; }
+.ofdm-x-ticks span { position: absolute; transform: translateX(-50%); }
+.ofdm-x-ticks, .ofdm-x-title { grid-column: 3; }
+.ofdm-x-title { text-align: center; }
+.ofdm-map { position: relative; border: 1px solid #435a6a; border-radius: 5px; }
+.ofdm-map canvas { display: block; width: 100%; height: clamp(220px, 35vw, 390px); image-rendering: pixelated; border-radius: 4px; }
+.ofdm-peak { position: absolute; transform: translate(-50%, 50%); color: #fff; filter: drop-shadow(0 0 2px #101923); }
+.ofdm-export { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.ofdm-empty { display: grid; align-content: center; justify-items: center; text-align: center; gap: 12px; min-height: 280px; padding: 16px; background: #131f2a; border: 1px dashed var(--line); border-radius: 7px; color: var(--muted); font-size: 14px; }
+
 @media (max-width: 1050px) {
   .workbench { grid-template-columns: 195px minmax(0, 1fr) 188px; gap: 10px; }
   main { padding-left: 16px; padding-right: 16px; }
@@ -429,12 +459,15 @@ h1 { margin: 5px 0 7px; font-size: clamp(26px, 3vw, 35px); line-height: 1.12; le
   .viewport-body { min-height: clamp(320px, 53vw, 470px); }
 }
 @media (max-width: 650px) {
+  .ofdm-workbench { grid-template-columns: minmax(0, 1fr); }
   .propagation-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .coverage { width: 100%; max-width: 320px; }
   .traffic-readout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .traffic-charts { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 520px) {
+  .joint-detections th { white-space: normal; vertical-align: bottom; }
+  .workspace-actions .view-switch { flex-wrap: wrap; }
   .app-header { padding: 0 12px; height: 52px; }
   .header-context { display: none; }
   main { padding: 18px 11px; }

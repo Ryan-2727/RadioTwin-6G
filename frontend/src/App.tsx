@@ -5,6 +5,8 @@ import {
 import { useState, type FormEvent } from 'react';
 import { version } from '../package.json';
 import { Experiments } from './Experiments';
+import { JointOfdm } from './JointOfdm';
+import { OfdmSensing } from './OfdmSensing';
 import { OfflineExperiments } from './OfflineExperiments';
 import { PropagationResults } from './PropagationResults';
 import { RayTracingResults } from './RayTracingResults';
@@ -76,9 +78,12 @@ export function App() {
   const [resetVersion, setResetVersion] = useState(0);
   const [frequency, setFrequency] = useState('3');
   const [power, setPower] = useState('30');
-  const [mode, setMode] = useState<'free' | 'ray' | 'traffic' | 'experiments' | 'offline'>(() =>
-    new URLSearchParams(window.location.search).get('mode') === 'offline' ? 'offline' : 'free');
+  const [mode, setMode] = useState<'free' | 'ray' | 'traffic' | 'experiments' | 'offline' | 'isac'>(() => {
+    const requested = new URLSearchParams(window.location.search).get('mode');
+    return requested === 'offline' || requested === 'isac' ? requested : 'free';
+  });
   const [trafficTx, setTrafficTx] = useState(trafficRoute.default_tx_m);
+  const [jointIsac, setJointIsac] = useState(() => new URLSearchParams(window.location.search).get('experiment') === 'joint');
   const [txPattern, setTxPattern] = useState<AntennaPattern>('iso');
   const [configurationVersion, setConfigurationVersion] = useState(0);
   const node = nodes[selected];
@@ -90,6 +95,7 @@ export function App() {
   const rayTracing = useRayTracing(positions, frequencyHz, powerValid ? txPowerDbm : null, txPattern, resetVersion);
   const traffic = useTraffic(trafficTx, frequencyHz, powerValid ? txPowerDbm : null, resetVersion);
   const isTraffic = mode === 'traffic';
+  const showScene = mode !== 'offline' && mode !== 'isac';
   const vehiclePosition = traffic.sample?.position_m;
   const visiblePositions = isTraffic ? {
     tx: trafficTx,
@@ -134,22 +140,24 @@ export function App() {
       <main>
         <div className="page-head">
           <div>
-            <p className="section-kicker"><span /> {mode === 'offline' ? 'RESULTS WORKSPACE' : 'SCENE WORKSPACE'}</p>
-            <h1>{mode === 'offline' ? 'Experiment records' : 'Urban intersection'}</h1>
-            {mode !== 'offline' && <p className="page-description">Configure radio nodes in a procedural 3D street environment.</p>}
+            <p className="section-kicker"><span /> {showScene ? 'SCENE WORKSPACE' : 'RESULTS WORKSPACE'}</p>
+            <h1>{mode === 'isac' ? 'OFDM sensing' : mode === 'offline' ? 'Experiment records' : 'Urban intersection'}</h1>
+            {showScene && <p className="page-description">Configure radio nodes in a procedural 3D street environment.</p>}
+            {mode === 'isac' && <p className="page-description">Estimate range and radial velocity from a simulated monostatic echo.</p>}
           </div>
           <div className="workspace-actions">
-            <div className="view-switch" role="group" aria-label="Propagation model">
+            <div className="view-switch" role="group" aria-label="Workbench mode">
               <button type="button" aria-pressed={mode === 'free'} onClick={() => switchMode('free')}>Free space</button>
               <button type="button" aria-pressed={mode === 'ray'} onClick={() => switchMode('ray')}>Ray tracing</button>
               <button type="button" aria-pressed={isTraffic} onClick={() => switchMode('traffic')}>Traffic</button>
               <button type="button" aria-pressed={mode === 'experiments'} onClick={() => switchMode('experiments')}>Experiments</button>
               <button type="button" aria-pressed={mode === 'offline'} onClick={() => switchMode('offline')}>Offline</button>
+              <button type="button" aria-pressed={mode === 'isac'} onClick={() => switchMode('isac')}>ISAC</button>
             </div>
-            {mode !== 'offline' && <button type="button" className="reset-button" onClick={reset}><RotateCcw size={15} /> Reset scene</button>}
+            {showScene && <button type="button" className="reset-button" onClick={reset}><RotateCcw size={15} /> Reset scene</button>}
           </div>
         </div>
-        {mode !== 'offline' && <div className="workbench">
+        {showScene && <div className="workbench">
           <aside className="panel objects-panel" aria-labelledby="objects-heading">
             <header className="panel-head"><h2 id="objects-heading"><Layers3 /> Scene objects</h2></header>
             <div className="objects-body">
@@ -238,6 +246,14 @@ export function App() {
             tx_pattern: txPattern }} loadBase={loadExperimentBase} />
         </div>
         <div hidden={mode !== 'offline'}><OfflineExperiments /></div>
+        <div hidden={mode !== 'isac'}>
+          <div className="view-switch isac-view-switch" role="group" aria-label="OFDM experiment">
+            <button type="button" aria-pressed={!jointIsac} onClick={() => setJointIsac(false)}>Single-target baseline</button>
+            <button type="button" aria-pressed={jointIsac} onClick={() => setJointIsac(true)}>Joint OFDM</button>
+          </div>
+          <div hidden={jointIsac}><OfdmSensing /></div>
+          <div hidden={!jointIsac}><JointOfdm /></div>
+        </div>
       </main>
     </>
   );
