@@ -4,7 +4,7 @@ import json
 from math import dist
 from pathlib import Path
 
-SCENE_FILES = Path(__file__).resolve().parents[1] / "frontend/src"
+SCENE_FILES = Path(__file__).resolve().parents[1] / "shared" / "scenes"
 URBAN = json.loads((SCENE_FILES / "urbanGeometry.json").read_text(encoding="utf-8"))
 ROUTE = json.loads((SCENE_FILES / "trafficRoute.json").read_text(encoding="utf-8"))
 BUILDINGS = [(x, y, width, depth, URBAN["building_base_m"], height)

@@ -5,7 +5,7 @@ import { useManualSolver } from './useManualSolver';
 
 export type AntennaPattern = 'iso' | 'dipole';
 export type RayPath = {
-  kind: 'Direct' | 'Reflection';
+  kind: 'Direct' | 'Reflection' | 'Diffraction';
   vertices_m: [number, number, number][];
   delay_ns: number;
   gain_db: number | null;

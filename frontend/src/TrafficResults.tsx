@@ -101,7 +101,7 @@ function stateOf(sample: TrafficSample) {
   return sample.has_los ? 'Direct' : sample.paths.length ? 'Reflected only' : 'No modeled path';
 }
 
-export function TrafficResults({ traffic }: { traffic: ReturnType<typeof useTraffic> }) {
+export function TrafficResults({ traffic, rtReady }: { traffic: ReturnType<typeof useTraffic>; rtReady: boolean }) {
   const { trace, pending, valid, stale, completed, error, sample, index, seek, playing, togglePlayback } = traffic;
   const result = completed?.result;
   const status = pending ? 'Tracing route…' : !valid ? 'Check inputs' : result ? 'Calculated'
@@ -121,7 +121,7 @@ export function TrafficResults({ traffic }: { traffic: ReturnType<typeof useTraf
             <p className="model-note">Eastbound lane · {trafficRoute.sample_spacing_m} m spacing · {trafficRoute.speed_m_s} m/s · Isotropic TX/RX</p>
             <p className="propagation-note">Quasi-static Sionna RT snapshots with direct paths and one specular bounce.</p>
           </div>
-          <button type="button" className="reset-button" disabled={!valid || pending} onClick={trace}>
+          <button type="button" className="reset-button" disabled={!valid || !rtReady || pending} onClick={trace}>
             {pending ? 'Tracing…' : 'Trace route'}
           </button>
         </div>

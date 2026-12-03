@@ -5,11 +5,12 @@ from dataclasses import asdict, dataclass
 from hashlib import sha256
 from math import dist, log10
 from time import perf_counter
+from typing import Literal
 
 import numpy as np
 
 from .isac import CARRIER_HZ, SEED, complex_noise, point_echo, range_doppler_power, search_grid, waveform_metadata
-from .ofdm_joint import analyze_spectrum
+from .ofdm_joint import analyze_spectrum, frequency_response
 from .propagation import C_M_S
 from .urban_geometry import BUILDINGS, ROUTE, SCENE_FILES, Point, intersects_building, point_from_record, route_samples
 
@@ -27,6 +28,8 @@ class RoadConfig:
     echo_snr_db: float = -16.0
     pfa: float = 0.001
     seed: int = SEED
+    include_mti: bool = False
+    clutter_source: Literal["analytic", "rt"] = "analytic"
 
 
 def describe_echo(position: Point, velocity: Point, strength_db: float = 0.0) -> dict:
@@ -48,13 +51,32 @@ def add_echo(tx, scatterer):
     return amplitude * point_echo(tx, scatterer["range_m"], scatterer["radial_velocity_m_s"])
 
 
-def run_road_sensing(config: RoadConfig) -> dict:
-    started = perf_counter()
+def vehicle_velocity() -> Point:
     first, last = VEHICLE_POSITIONS[0], VEHICLE_POSITIONS[-1]
-    velocity = tuple((end - start) * ROUTE["speed_m_s"] / dist(first, last)
-                     for start, end in zip(first, last))
+    return tuple((end - start) * ROUTE["speed_m_s"] / dist(first, last) for start, end in zip(first, last))
+
+
+def analytic_clutter():
+    return [describe_echo(position, (0, 0, 0), strength) for position, strength in CLUTTER_POINTS]
+
+
+def road_trajectory() -> dict:
+    velocity = vehicle_velocity()
+    _, speeds, _ = search_grid(*FRAME_SHAPE)
+    center = len(speeds) // 2
+    samples = []
+    for index, position in enumerate(VEHICLE_POSITIONS):
+        vehicle = describe_echo(position, velocity)
+        samples.append({"time_s": index * ROUTE["sample_spacing_m"] / ROUTE["speed_m_s"], "vehicle": vehicle,
+                        "zero_doppler_blind": bool(np.argmin(abs(speeds - vehicle["radial_velocity_m_s"])) == center)})
+    return {"mode": "analytic", "radar_position_m": RADAR, "samples": samples, "static_scatterers": analytic_clutter()}
+
+
+def run_road_sensing(config: RoadConfig, *, rt_clutter=None) -> dict:
+    started = perf_counter()
+    velocity = vehicle_velocity()
     vehicle = describe_echo(VEHICLE_POSITIONS[config.sample_index], velocity)
-    clutter = [describe_echo(position, (0, 0, 0), strength) for position, strength in CLUTTER_POINTS]
+    clutter = analytic_clutter() if rt_clutter is None else []
     frame_seed, noise_seed = np.random.SeedSequence(config.seed).spawn(2)
     tx = 1 - 2 * np.random.default_rng(frame_seed).integers(0, 2, FRAME_SHAPE, dtype=np.int8)
     clean_echo = complex_noise(np.random.default_rng(noise_seed), FRAME_SHAPE, config.echo_snr_db)
@@ -64,6 +86,10 @@ def run_road_sensing(config: RoadConfig) -> dict:
     for scatterer in clutter:
         if scatterer["direct_visible"]:
             clutter_echo += add_echo(tx, scatterer)
+    if rt_clutter is not None:
+        # Scale the exported physical coefficients to the relative vehicle-echo reference.
+        scale = rt_clutter["amplitude_scale"]
+        clutter_echo += tx * (scale * frequency_response(rt_clutter["paths"], tx.shape[1], synchronize=False))
 
     clean_power = range_doppler_power(clean_echo, tx)
     clutter_power = range_doppler_power(clutter_echo, tx)
@@ -75,8 +101,12 @@ def run_road_sensing(config: RoadConfig) -> dict:
     truth_bin = (int(np.argmin(abs(velocities - vehicle["radial_velocity_m_s"]))),
                  int(np.argmin(abs(ranges - vehicle["range_m"]))))
     comparisons = {}
-    for key, power, excluded in (("clean", clean_power, None), ("clutter", clutter_power, None),
-                                  ("suppressed", suppressed_power, zero_row)):
+    conditions = [("clean", clean_power, None), ("clutter", clutter_power, None),
+                  ("suppressed", suppressed_power, zero_row)]
+    if config.include_mti:
+        mti_power = range_doppler_power(clutter_echo, tx, subtract_dc=True)
+        conditions.append(("mti", mti_power, zero_row))
+    for key, power, excluded in conditions:
         spectrum = analyze_spectrum(power, config.pfa, excluded, reference)
         hit = vehicle["direct_visible"] and any(
             (peak["velocity_index"], peak["range_index"]) == truth_bin for peak in spectrum["detections"])
@@ -84,9 +114,16 @@ def run_road_sensing(config: RoadConfig) -> dict:
             **spectrum, "vehicle_truth_bin_hit": hit,
             "zero_doppler_power_fraction": float(power[zero_row, region[1]].sum() / power[region].sum()),
         }
+    settings = asdict(config)
+    if not settings["include_mti"]:
+        settings.pop("include_mti")
+    if settings["clutter_source"] == "analytic":
+        settings.pop("clutter_source")
     return {
-        "mode": "analytic", "model": "road-monostatic-static-clutter-v1",
-        "configuration": asdict(config),
+        "mode": "analytic" if rt_clutter is None else "ray_traced",
+        "model": "road-monostatic-static-clutter-v1" if not (config.include_mti or rt_clutter is not None)
+                 else "road-monostatic-static-clutter-v7",
+        "configuration": settings,
         "metadata": {"python": platform.python_version(), "numpy": np.__version__,
                      "geometry_sha256": sha256((SCENE_FILES / "urbanGeometry.json").read_bytes()).hexdigest(),
                      "elapsed_ms": (perf_counter() - started) * 1e3},
@@ -95,4 +132,5 @@ def run_road_sensing(config: RoadConfig) -> dict:
         "vehicle_velocity_m_s": velocity, "vehicle": vehicle, "static_scatterers": clutter,
         "reference_range_m": REFERENCE_RANGE_M, "waveform": waveform_metadata(*FRAME_SHAPE),
         "comparisons": comparisons,
+        **({"rt_clutter": rt_clutter} if rt_clutter is not None else {}),
     }

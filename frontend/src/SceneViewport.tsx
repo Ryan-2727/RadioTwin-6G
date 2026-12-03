@@ -1,6 +1,6 @@
 import { Box, Crosshair, Grid2X2, Maximize, Square } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { nodes, type NodeId, type Position, type Positions, type View } from './sceneModel';
+import { nodes, type NodeId, type Position, type Positions, type RoadScene, type View } from './sceneModel';
 import { type RayPath } from './rayTracing';
 import { createSceneRenderer } from './sceneRenderer';
 
@@ -15,9 +15,10 @@ type Props = {
   resetVersion: number;
   paths?: RayPath[];
   lane?: [Position, Position];
+  road?: RoadScene;
 };
 
-export function SceneViewport({ positions, selected, select, grid, setGrid, view, setView, resetVersion, paths, lane }: Props) {
+export function SceneViewport({ positions, selected, select, grid, setGrid, view, setView, resetVersion, paths, lane, road }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const txLabel = useRef<HTMLButtonElement>(null);
   const rxLabel = useRef<HTMLButtonElement>(null);
@@ -43,6 +44,7 @@ export function SceneViewport({ positions, selected, select, grid, setGrid, view
   useEffect(() => { renderer.current?.setGrid(grid); }, [grid]);
   useEffect(() => { renderer.current?.setPaths(paths); }, [paths]);
   useEffect(() => { renderer.current?.setLane(lane); }, [lane]);
+  useEffect(() => { renderer.current?.setRoad(road); }, [road]);
   useEffect(() => {
     renderer.current?.setView(view);
   }, [view, resetVersion]);
@@ -67,6 +69,10 @@ export function SceneViewport({ positions, selected, select, grid, setGrid, view
               <div className="path-legend" aria-label="Path legend">
                 {lane && <span className="vehicle-legend">Vehicle route</span>}
                 {!!paths?.length && <><span className="ray-direct">Direct</span><span className="ray-reflection">Reflection</span></>}
+                {paths?.some((path) => path.kind === 'Diffraction') && <span className="vehicle-legend">Diffraction</span>}
+                {road?.visible !== undefined && <span className={road.visible ? 'ray-direct' : 'road-blocked'}>
+                  {road.visible ? 'Direct line of sight' : 'Blocked line of sight'}</span>}
+                {!!road?.scatterers.length && <span className="ray-reflection">Static clutter</span>}
               </div>
             )}
             <div className="viewport-tools" role="group" aria-label="Viewport tools">
@@ -77,14 +83,17 @@ export function SceneViewport({ positions, selected, select, grid, setGrid, view
             </div>
           </>
         )}
-        {(['tx', 'rx'] as const).map((id) => (
-          <button key={id} ref={id === 'tx' ? txLabel : rxLabel} type="button"
-            className="node-label" style={{ '--node-color': nodes[id].color } as CSSProperties}
-            aria-label={`Select ${nodes[id].id} in viewport`} aria-pressed={selected === id}
-            hidden={ready !== true} onClick={() => select(id)}>
-            <span />{nodes[id].id}
-          </button>
-        ))}
+        {(['tx', 'rx'] as const).map((id) => {
+          const label = road ? (id === 'tx' ? 'Radar' : 'Vehicle') : nodes[id].id;
+          return (
+            <button key={id} ref={id === 'tx' ? txLabel : rxLabel} type="button"
+              className="node-label" style={{ '--node-color': nodes[id].color } as CSSProperties}
+              aria-label={`Select ${label} in viewport`} aria-pressed={selected === id}
+              hidden={ready !== true} onClick={() => select(id)}>
+              <span />{label}
+            </button>
+          );
+        })}
         {ready === false && (
           <div className="scene-error" role="alert">
             <Box size={25} />

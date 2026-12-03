@@ -1,4 +1,4 @@
-import urbanGeometry from './urbanGeometry.json';
+import urbanGeometry from '@scenes/urbanGeometry.json';
 
 export const sceneSize = 144;
 export const gridDivisions = 24;
@@ -10,6 +10,11 @@ export type Position = Record<Axis, number>;
 export type NodeId = 'tx' | 'rx';
 export type Positions = Record<NodeId, Position>;
 export type View = 'perspective' | 'top';
+export type RoadScene = { positions: Positions; visible?: boolean; scatterers: Position[] };
+
+export function fromTuple([x, y, z]: [number, number, number]): Position {
+  return { x, y, z };
+}
 
 export const nodes = {
   tx: { id: 'TX-01', name: 'Base station', role: 'Transmitter', color: '#58dbe9' },

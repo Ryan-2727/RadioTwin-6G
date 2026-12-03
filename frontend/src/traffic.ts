@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { type RayPath } from './rayTracing';
 import { type Position } from './sceneModel';
-import trafficRoute from './trafficRoute.json';
+import trafficRoute from '@scenes/trafficRoute.json';
 import { useManualSolver } from './useManualSolver';
 
 export { trafficRoute };

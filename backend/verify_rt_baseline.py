@@ -115,8 +115,12 @@ def run_benchmark():
     evidence["versions"] = reference["versions"]
     evidence["tolerances"] = reference["tolerances"]
     evidence["input_sha256"] = {
-        name: sha256((ROOT / name).read_bytes()).hexdigest()
-        for name in ("frontend/src/urbanGeometry.json", "backend/requirements-rt.txt", "backend/requirements.txt")
+        name: sha256((ROOT / inputs).read_bytes()).hexdigest()
+        for name, inputs in (
+            ("frontend/src/urbanGeometry.json", "shared/scenes/urbanGeometry.json"),
+            ("backend/requirements-rt.txt", "backend/requirements-rt.txt"),
+            ("backend/requirements.txt", "backend/requirements.txt"),
+        )
     }
     return evidence
 

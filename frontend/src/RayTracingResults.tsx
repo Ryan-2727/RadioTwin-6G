@@ -2,10 +2,11 @@ import { Activity, Download } from 'lucide-react';
 import { CoverageMap } from './PropagationResults';
 import { type AntennaPattern, type useRayTracing } from './rayTracing';
 
-export function RayTracingResults({ solve, pattern, setPattern }: {
+export function RayTracingResults({ solve, pattern, setPattern, rtReady }: {
   solve: ReturnType<typeof useRayTracing>;
   pattern: AntennaPattern;
   setPattern: (pattern: AntennaPattern) => void;
+  rtReady: boolean;
 }) {
   const { trace, pending, valid, stale, completed, error } = solve;
   const result = completed?.result;
@@ -39,10 +40,11 @@ export function RayTracingResults({ solve, pattern, setPattern }: {
                 <option value="dipole">Vertical dipole</option>
               </select>
             </label>
-            <button type="button" className="reset-button" disabled={!valid || pending} onClick={trace}>Trace paths</button>
+            <button type="button" className="reset-button" disabled={!valid || !rtReady || pending} onClick={trace}>Trace paths</button>
             {completed && <button type="button" className="reset-button" onClick={download}><Download size={15} /> Download JSON</button>}
           </div>
           {!valid && <p className="propagation-note">Ray tracing accepts 1–100 GHz and −120 to 100 dBm.</p>}
+          {!rtReady && <p className="propagation-note">Tracing paths requires an RT-capable backend.</p>}
           {error && <p className="propagation-error" role="alert">{error}</p>}
           {completed && result && (
             <>

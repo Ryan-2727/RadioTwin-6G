@@ -2,7 +2,7 @@ import {
   ArrowUpRight, Box, ClipboardList, Crosshair, Layers3, MapPin,
   Radio, RadioTower, RotateCcw,
 } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { version } from '../package.json';
 import { Experiments } from './Experiments';
 import { JointOfdm } from './JointOfdm';
@@ -16,7 +16,12 @@ import { SceneViewport } from './SceneViewport';
 import { TrafficResults } from './TrafficResults';
 import { trafficLane, trafficRoute, useTraffic } from './traffic';
 import { axes, buildings, gridDivisions, heightLimit, initialPositions, nodes, sceneSize,
-  type NodeId, type Position, type View } from './sceneModel';
+  type NodeId, type Position, type RoadScene, type View } from './sceneModel';
+
+type Capabilities = {
+  version: string; cpu_ready: boolean; rt_available: boolean;
+  sionna_version: string | null; mitsuba_variant: string | null;
+};
 
 function PositionEditor({ id, position, apply }: {
   id: NodeId;
@@ -90,6 +95,29 @@ export function App() {
   });
   const [txPattern, setTxPattern] = useState<AntennaPattern>('iso');
   const [configurationVersion, setConfigurationVersion] = useState(0);
+  const [caps, setCaps] = useState<Capabilities | null | undefined>(undefined);
+  const [roadScene, setRoadScene] = useState<RoadScene>();
+  const isOffline = mode === 'offline';
+  const isRoad = mode === 'isac' && isacExperiment === 'road';
+  const showScene = !isOffline && mode !== 'isac';
+  const [sceneMounted, setSceneMounted] = useState(showScene || isRoad);
+  const rtReady = Boolean(caps?.rt_available);
+  const capabilityText = isOffline ? 'Offline review' : caps === undefined ? 'Checking backend' :
+    !caps?.cpu_ready ? 'Backend unavailable' : !rtReady ? 'CPU mode' :
+      caps.mitsuba_variant?.startsWith('cuda_') ? 'CUDA RT mode' : 'RT mode';
+
+  useEffect(() => {
+    if (isOffline) return;
+    const controller = new AbortController();
+    void fetch('/api/capabilities', { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]) })
+      .then(async (response) => {
+        if (!response.ok) throw new Error();
+        setCaps(await response.json());
+      })
+      .catch(() => { if (!controller.signal.aborted) setCaps(null); });
+    return () => controller.abort();
+  }, [isOffline]);
+
   const node = nodes[selected];
   const NodeIcon = selected === 'tx' ? RadioTower : Radio;
   const frequencyHz = Number(frequency) * 1e9;
@@ -99,16 +127,19 @@ export function App() {
   const rayTracing = useRayTracing(positions, frequencyHz, powerValid ? txPowerDbm : null, txPattern, resetVersion);
   const traffic = useTraffic(trafficTx, frequencyHz, powerValid ? txPowerDbm : null, resetVersion);
   const isTraffic = mode === 'traffic';
-  const showScene = mode !== 'offline' && mode !== 'isac';
   const vehiclePosition = traffic.sample?.position_m;
-  const visiblePositions = isTraffic ? {
+  const sceneRoad = isRoad ? roadScene ?? {
+    positions: { tx: trafficRoute.default_tx_m, rx: trafficRoute.start_m }, scatterers: [],
+  } : undefined;
+  const visiblePositions = sceneRoad?.positions ?? (isTraffic ? {
     tx: trafficTx,
     rx: vehiclePosition ? { x: vehiclePosition[0], y: vehiclePosition[1], z: vehiclePosition[2] } : trafficRoute.start_m,
-  } : positions;
+  } : positions);
 
   function switchMode(next: typeof mode) {
     setMode(next);
     traffic.pause();
+    if (next !== 'offline' && (next !== 'isac' || isacExperiment === 'road')) setSceneMounted(true);
   }
 
   function loadExperimentBase({ tx, rx, frequency_hz, tx_power_dbm, tx_pattern }: RayTracingRequest) {
@@ -139,6 +170,11 @@ export function App() {
           <span>RadioTwin<span className="brand-accent">-6G</span></span>
         </div>
         <div className="header-context"><span /> Research workstation</div>
+        <span className="backend-status" role="status" aria-label="Backend capability"
+          data-rt={rtReady && !isOffline} title={!isOffline && caps ? [caps.mitsuba_variant,
+            caps.sionna_version ? `Sionna RT ${caps.sionna_version}` : null, `API v${caps.version}`].filter(Boolean).join(' · ') : undefined}>
+          {capabilityText}
+        </span>
         <div className="header-version">v{version}</div>
       </header>
       <main>
@@ -161,8 +197,16 @@ export function App() {
             {showScene && <button type="button" className="reset-button" onClick={reset}><RotateCcw size={15} /> Reset scene</button>}
           </div>
         </div>
-        {showScene && <div className="workbench">
-          <aside className="panel objects-panel" aria-labelledby="objects-heading">
+        {mode === 'isac' && <div className="view-switch isac-view-switch" role="group" aria-label="OFDM experiment">
+          <button type="button" aria-pressed={isacExperiment === 'single'} onClick={() => setIsacExperiment('single')}>Single-target baseline</button>
+          <button type="button" aria-pressed={isacExperiment === 'joint'} onClick={() => setIsacExperiment('joint')}>Joint OFDM</button>
+          <button type="button" aria-pressed={isacExperiment === 'road'} onClick={() => {
+            setIsacExperiment('road');
+            setSceneMounted(true);
+          }}>Road sensing</button>
+        </div>}
+        <div className={`workbench${isRoad ? ' road-scene' : ''}`} hidden={!showScene && !isRoad}>
+          <aside className="panel objects-panel" aria-labelledby="objects-heading" hidden={!showScene}>
             <header className="panel-head"><h2 id="objects-heading"><Layers3 /> Scene objects</h2></header>
             <div className="objects-body">
               <div className="environment"><Box size={17} /><div>
@@ -211,12 +255,12 @@ export function App() {
               </fieldset>
             </div>
           </aside>
-          <SceneViewport positions={visiblePositions} selected={selected}
+          {sceneMounted && <SceneViewport positions={visiblePositions} selected={selected}
             select={setSelected} grid={grid} setGrid={setGrid}
             view={view} setView={setView} resetVersion={resetVersion}
-            lane={isTraffic ? trafficLane : undefined}
-            paths={isTraffic ? traffic.sample?.paths : mode === 'ray' ? rayTracing.completed?.result.paths : undefined} />
-          <aside className="panel inspector" aria-labelledby="inspector-heading">
+            lane={isTraffic || isRoad ? trafficLane : undefined} road={sceneRoad}
+            paths={isTraffic ? traffic.sample?.paths : mode === 'ray' ? rayTracing.completed?.result.paths : undefined} />}
+          <aside className="panel inspector" aria-labelledby="inspector-heading" hidden={!showScene}>
             <header className="panel-head"><h2 id="inspector-heading"><ClipboardList /> Inspector</h2></header>
             <div className="inspector-body">
               <div className="inspector-title"><h3>Selected node</h3><MapPin size={14} /></div>
@@ -240,25 +284,20 @@ export function App() {
               </div>
             </div>
           </aside>
-        </div>}
-        {isTraffic && <TrafficResults traffic={traffic} />}
-        {mode === 'ray' && <RayTracingResults solve={rayTracing} pattern={txPattern} setPattern={setTxPattern} />}
+        </div>
+        {isTraffic && <TrafficResults traffic={traffic} rtReady={rtReady} />}
+        {mode === 'ray' && <RayTracingResults solve={rayTracing} pattern={txPattern} setPattern={setTxPattern} rtReady={rtReady} />}
         {mode === 'free' && <PropagationResults positions={positions} frequencyHz={frequencyValid ? frequencyHz : null}
           txPowerDbm={powerValid ? txPowerDbm : null} />}
         <div hidden={mode !== 'experiments'}>
           <Experiments base={{ ...positions, frequency_hz: frequencyHz, tx_power_dbm: powerValid ? txPowerDbm : NaN,
-            tx_pattern: txPattern }} loadBase={loadExperimentBase} />
+            tx_pattern: txPattern }} loadBase={loadExperimentBase} rtReady={rtReady} />
         </div>
         <div hidden={mode !== 'offline'}><OfflineExperiments /></div>
         <div hidden={mode !== 'isac'}>
-          <div className="view-switch isac-view-switch" role="group" aria-label="OFDM experiment">
-              <button type="button" aria-pressed={isacExperiment === 'single'} onClick={() => setIsacExperiment('single')}>Single-target baseline</button>
-              <button type="button" aria-pressed={isacExperiment === 'joint'} onClick={() => setIsacExperiment('joint')}>Joint OFDM</button>
-              <button type="button" aria-pressed={isacExperiment === 'road'} onClick={() => setIsacExperiment('road')}>Road sensing</button>
-          </div>
           <div hidden={isacExperiment !== 'single'}><OfdmSensing /></div>
-          <div hidden={isacExperiment !== 'joint'}><JointOfdm /></div>
-          <div hidden={isacExperiment !== 'road'}><RoadSensing /></div>
+          <div hidden={isacExperiment !== 'joint'}><JointOfdm positions={positions} pattern={txPattern} rtReady={rtReady} /></div>
+          <div hidden={isacExperiment !== 'road'}><RoadSensing active={isRoad} rtReady={rtReady} onScene={setRoadScene} /></div>
         </div>
       </main>
     </>

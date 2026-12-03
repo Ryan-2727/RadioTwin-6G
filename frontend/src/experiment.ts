@@ -88,7 +88,7 @@ export function displayValue(value: number, axis: ScanAxis) {
   return axis === 'frequency_hz' ? value / 1e9 : value;
 }
 
-export function downloadFile(filename: string, content: string, type: string) {
+export function downloadFile(filename: string, content: string | Blob, type: string) {
   const url = URL.createObjectURL(new Blob([content], { type }));
   const link = document.createElement('a');
   link.href = url;

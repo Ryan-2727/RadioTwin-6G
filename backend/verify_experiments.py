@@ -30,7 +30,7 @@ def run_comparison(axis: str, start: float, end: float) -> dict:
         request = ({**base, "frequency_hz": value} if axis == "frequency_hz"
                    else {**base, "tx": {**base["tx"], "z": value}})
         result = ExperimentPoint.model_validate(experiment_link(RayTracingRequest.model_validate(request)))
-        point = result.model_dump(mode="json")
+        point = result.model_dump(mode="json", exclude_unset=True)
         tx = tuple(request["tx"].values())
         rx = tuple(request["rx"].values())
         distance = math.dist(tx, rx)

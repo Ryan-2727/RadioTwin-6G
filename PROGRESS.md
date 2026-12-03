@@ -1,5 +1,31 @@
 # 开发进度
 
+## v7.0 Phase 3 · 2026-12-03
+
+状态为 `ready_for_review`。前端和 API 版本 7.0.0。工作台显示 CPU/CUDA RT 能力，支持扫描取消和重跑，复用 WebGL 视口与相机姿态。道路 23 点回放展示雷达、车辆、静态杂波和 LoS 状态，沿线摘要标出遮挡及零多普勒盲区。频谱支持指针和键盘单元读数、三档色标以及带坐标和图例的 PNG。增强处理与 RT 耦合可从界面选择。
+
+- 在 `frontend` 执行 `npm.cmd run build`，TypeScript 与生产构建通过。Chrome 158 的 `npm.cmd test` 在 CPU 环境 11 项通过、3 项 CUDA 用例跳过，在 `RADIO_TEST_RT=1` 的 CUDA 环境 14/14 通过。覆盖扫描中止后重跑、390 px 页面、跨模式画布复用、路段盲区、可交互谱图、PNG 和两类断网归档。新增窄屏用例未记录页面或控制台错误。
+- 最终 CPU `unittest` 23/23、Ruff、两套环境 `pip check` 通过。复跑三份历史 ISAC 报告、West Oakland 联合实验和道路移动研究，与原归档逐字节一致。原 CUDA 静态、交通、扫频和 v7.0 真实 CIR 验证全部通过。迁移后的几何输入哈希及三个 RT 科研参考场景与归档一致。
+- 修正无噪声 OS-CFAR 零门限的序列化边界，未定义的 dB 裕量返回 `null`，并补充独立单测。浏览器取消测试等待被拦截请求清理完毕后再验证重跑。执行命令、耗时、文件清单及证据链接见 [v7.0 本地交付报告](docs/v7.0-verification.md)。
+- GitHub 提交前按批准范围拆分科研复核与 v7.0。自独立检出的科研提交复算联合实验与移动传播，两份 JSON 与归档逐字节一致，14 项单测、生产构建和两项离线回读通过。v7.0 复跑 23 项单测、CPU/CUDA 数值验证与两轮浏览器测试，通过计数同上。现场测量和 LLVM RT 待复核，托管 CI 以推送后的实跑记录为准。
+
+## v7.0 Phase 2 · 2026-12-03
+
+状态为 `ready_for_review`。新增双轴窗、抛物线峰值估计、CA/OS/GO/SO、BPSK/QPSK/16-QAM、ZF/MF、道路复域 MTI 和两条 RT–ISAC 耦合分支。默认请求保持旧字段和算法。通信耦合用单程 CIR、全带宽 LS 导频与等化，静态杂波用同址雷达双程径与可复现的相对功率归一化。三种来源与适用条件见 [v7.0 方法及结果](docs/isac-v7.0.md)。
+
+- `python -m unittest discover -s backend/tests -v` 22/22 通过，Ruff 通过。`python -m backend.verify_isac_v7 --output artifacts/v7-phase2/cpu.json` 通过。四种 CFAR 在 327,680 个单位指数噪声单元上的虚警率为 0.000934–0.001041。近零径向速度的 MTI 命中 0/32，−5.942 m/s 为 32/32。
+- `python -m backend.verify_isac_v7 --rt --output artifacts/v7-phase2/cuda.json` 通过。三阶、绕射、多段路径长度、相干功率、时延扩展、带噪与无噪 LS 和单站杂波均用真实 CUDA 数据复核。RT 耦合无噪 16-QAM 为 0/131,072 误码。实际启动 Uvicorn 并检查单目标、联合、道路、链路四种增强响应均返回 HTTP 200，数据符合各自契约。
+- `backend.verify_isac`、`backend.verify_joint`、`backend.verify_road_sensing` 输出与 v2/v4/v6 归档逐字节相同。原 CUDA 静态、交通、扫频复算通过，另跑了 `backend.verify_traffic_motion` 归档检查，未匹配路径为 0。证据在 `artifacts/v7-phase2/`。未做实测外场校准，LLVM 仍不可用。
+
+## v7.0 Phase 1 · 2026-12-03
+
+状态为 `ready_for_review`。场景文件迁至 `shared/scenes`，与 Git 基线内容相同。API 增加能力探测和三份 ISAC 响应 Schema。闭锁保护下的固定城市场景在链路、覆盖、交通与扫频之间复用，科研脚本仍可使用原有的独立场景入口。Windows 双服务入口为 `.\scripts\dev.ps1 -Mode cpu` 或 `-Mode rt`。
+
+- CPU 环境 Python 3.11.8 / NumPy 2.4.6。执行 `python -m unittest discover -s backend/tests -v`，14/14 通过。`python -m backend.verify_isac`、`backend.verify_joint`、`backend.verify_road_sensing` 带 `--output` 通过，三份输出与对应 v2.0/v4.0/v6.0 归档逐字节一致。通过 `python -m ruff check --select E4,E7,E9,F backend`。默认样例经新响应 Schema 序列化后除实际耗时外保持一致。
+- CUDA 环境 Sionna RT 2.2.1 / Mitsuba 3.9.1 / RTX 4060 Laptop，`cuda_ad_mono_polarized`。执行 `python -m backend.verify_rt`、`backend.verify_traffic`、`backend.verify_experiments` 全部通过。CPU 重算 West Oakland 联合实验并用 `tools/review_research_result.py` 核验，文件 SHA-256 与归档相同。
+- 前端 Node 24.15.0，`npm run build` 通过。Chrome 生产预览 `npm test` 的 CPU 模式 10 项通过、3 项 CUDA 用例跳过，CUDA 模式 13/13 通过。实际启动脚本的两个模式，核验 Vite 代理、共享场景引用及能力响应。终止一个本地服务后脚本清理了配对服务。托管 CI 待远端触发，LLVM 初始化失败，CUDA 验证完成。
+- 固定 TX `(-7,35,13)` m、RX `(18,3,2)` m、3 GHz、30 dBm、各向同性天线，交通使用默认 23 点。每场景连续 8 次，首个样本排除在热运行中位数之外。无覆盖链路 50.43 → 22.51 ms，含覆盖链路 52.17 → 30.82 ms，交通轨迹 514.47 → 426.25 ms。计时包含求解和结果整理，使用两个进程先后运行，冷启动受 JIT 与驱动缓存影响。原始计时、基线 API 样例和复算输出在 `artifacts/v7-phase1/`。
+
 ## 长期研究路线 · 2026-12-03
 
 按用户提供的长期路线第 11–13 节推进。阶段编号与发布软件 6.0.0 分别记载。V1.1–V2.0 已形成 `ready_for_review` 的本地证据，复核入口、实验哈希和运行方法见 [阶段复核指南](docs/research-review.md)。

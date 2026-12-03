@@ -1,13 +1,14 @@
-import { Activity, Download, MapPin } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Activity, Download, MapPin, Pause, Play, RotateCcw } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { downloadFile } from './experiment';
 import { RangeDoppler, type Spectrum } from './OfdmSensing';
-import { buildings, sceneSize, type Position } from './sceneModel';
-import route from './trafficRoute.json';
+import { fromTuple, type RoadScene } from './sceneModel';
+import type { RayPath } from './rayTracing';
+import route from '@scenes/trafficRoute.json';
 import { useManualSolver } from './useManualSolver';
 
 const conditions = [
-  ['clean', 'No clutter'], ['clutter', 'Static clutter'], ['suppressed', 'Zero-Doppler suppression'],
+  ['clean', 'No clutter'], ['clutter', 'Static clutter'], ['suppressed', 'Zero-Doppler suppression'], ['mti', 'Complex MTI'],
 ] as const;
 type Condition = typeof conditions[number][0];
 type Comparison = Spectrum & {
@@ -15,15 +16,23 @@ type Comparison = Spectrum & {
   vehicle_truth_bin_hit: boolean;
   zero_doppler_power_fraction: number;
 };
-type Inputs = { sample_index: number; echo_snr_db: number };
+type Inputs = { sample_index: number; echo_snr_db: number; include_mti: true; clutter_source: 'analytic' | 'rt' };
+type RoadEcho = {
+  position_m: [number, number, number]; range_m: number; radial_velocity_m_s: number; round_trip_delay_s: number;
+  direct_visible: boolean; intersected_building: number | null; echo_power_db_re_reference: number | null;
+};
+type Trajectory = {
+  mode: 'analytic';
+  samples: { time_s: number; vehicle: RoadEcho; zero_doppler_blind: boolean }[];
+  static_scatterers: RoadEcho[];
+};
 type RoadResult = {
+  mode: 'analytic' | 'ray_traced';
   time_s: number;
-  vehicle: {
-    range_m: number; radial_velocity_m_s: number; round_trip_delay_s: number;
-    direct_visible: boolean; intersected_building: number | null; echo_power_db_re_reference: number | null;
-  };
-  static_scatterers: { position_m: [number, number, number]; direct_visible: boolean }[];
+  vehicle: RoadEcho;
+  static_scatterers: RoadEcho[];
   comparisons: Record<Condition, Comparison>;
+  rt_clutter?: { paths: RayPath[] };
 };
 
 const { start_m: start, end_m: end, default_tx_m: radar, sample_spacing_m: spacing, speed_m_s: speed } = route;
@@ -31,85 +40,123 @@ const distance = Math.hypot(end.x - start.x, end.y - start.y, end.z - start.z);
 const lastIndex = Math.floor(distance / spacing);
 const format = (value: number) => value.toFixed(2);
 
-function RoadMap({ position, visible, scatterers }: {
-  position: Position; visible: boolean | undefined; scatterers?: RoadResult['static_scatterers'];
+function RouteSummary({ trajectory, index, seek }: {
+  trajectory: Trajectory; index: number; seek: (index: number) => void;
 }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const context = canvas.current?.getContext('2d');
-    if (!context) return;
-    const width = context.canvas.width;
-    const scale = width / sceneSize;
-    const x = (value: number) => width / 2 + value * scale;
-    const y = (value: number) => width / 2 - value * scale;
-    context.fillStyle = '#0e1722';
-    context.fillRect(0, 0, width, width);
-    context.fillStyle = '#2b4051';
-    for (const [cx, cy, w, h] of buildings) {
-      context.fillRect(x(cx - w / 2), y(cy + h / 2), w * scale, h * scale);
-    }
-    function line(from: Position, to: Position, color: string, dash: number[]) {
-      context!.strokeStyle = color;
-      context!.setLineDash(dash);
-      context!.lineWidth = 2;
-      context!.beginPath();
-      context!.moveTo(x(from.x), y(from.y));
-      context!.lineTo(x(to.x), y(to.y));
-      context!.stroke();
-    }
-    line(start, end, '#728998', [6, 5]);
-    if (visible !== undefined) line(radar, position, visible ? '#58dbe9' : '#ed8b81', visible ? [] : [4, 4]);
-    context.fillStyle = '#d4b5ee';
-    for (const { position_m: [xM, yM], direct_visible } of scatterers ?? []) {
-      if (direct_visible) context.fillRect(x(xM) - 3, y(yM) - 3, 6, 6);
-    }
-    for (const [point, color] of [[radar, '#58dbe9'], [position, '#ffbb73']] as const) {
-      context.beginPath();
-      context.fillStyle = color;
-      context.arc(x(point.x), y(point.y), 5, 0, 2 * Math.PI);
-      context.fill();
-    }
-  }, [position, visible, scatterers]);
-
-  return <figure className="road-map">
-    <canvas ref={canvas} width={300} height={300} role="img"
-      aria-label={`Top-down road geometry. Radar at X ${radar.x}, Y ${radar.y} m. Vehicle at X ${position.x}, Y ${position.y} m.`} />
-    <figcaption><span className="road-map-radar">Radar</span><span className="vehicle-legend">Vehicle</span>
-      {scatterers && <span className="road-map-clutter">Clutter</span>}<span>↑ North</span></figcaption>
-  </figure>;
+  const sample = trajectory.samples[index];
+  const blocked = trajectory.samples.filter(({ vehicle }) => !vehicle.direct_visible).length;
+  const blind = trajectory.samples.filter(({ zero_doppler_blind }) => zero_doppler_blind).length;
+  return <section className="road-summary" aria-label="Road trajectory summary">
+    <h3>Route visibility and zero-Doppler bins</h3>
+    <div className="road-tracks" role="group" aria-label="Select route sample">
+      {trajectory.samples.map(({ vehicle, zero_doppler_blind }, item) => (
+        <button key={item} type="button" aria-current={item === index ? 'step' : undefined}
+          aria-label={`Sample ${item + 1}, X ${vehicle.position_m[0]} m, ${vehicle.direct_visible ? 'visible' : 'blocked'}${zero_doppler_blind ? ', zero-Doppler bin' : ''}`}
+          title={`X ${vehicle.position_m[0]} m · ${format(vehicle.radial_velocity_m_s)} m/s`}
+          onClick={() => seek(item)}>
+          <span className={vehicle.direct_visible ? 'visible-track' : 'blocked-track'} />
+          <span className={zero_doppler_blind ? 'blind-track' : ''} />
+        </button>
+      ))}
+    </div>
+    <p className="road-track-key"><span className="road-blocked">{blocked} blocked</span>
+      <span className="vehicle-legend">{blind} in zero-Doppler bin</span>
+      <span>{trajectory.samples.length} samples · Analytic geometry</span></p>
+    {sample && <p className="ofdm-hint">Current sample · {format(sample.vehicle.range_m)} m ·
+      {' '}{format(sample.vehicle.radial_velocity_m_s)} m/s · {sample.vehicle.direct_visible ? 'LoS' : 'Occluded'}
+      {sample.zero_doppler_blind && ' · Zero-Doppler blind bin'}</p>}
+  </section>;
 }
 
-export function RoadSensing() {
+export function RoadSensing({ active, rtReady, onScene }: {
+  active: boolean; rtReady: boolean; onScene: (scene: RoadScene) => void;
+}) {
   const [index, setIndex] = useState(14);
   const [snr, setSnr] = useState('-16');
   const [condition, setCondition] = useState<Condition>('clutter');
+  const [clutterSource, setClutterSource] = useState<Inputs['clutter_source']>('analytic');
+  const [trajectory, setTrajectory] = useState<Trajectory | null>(null);
+  const [trajectoryError, setTrajectoryError] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const fraction = index * spacing / distance;
-  const position = useMemo(() => ({
+  const sample = trajectory?.samples[index];
+  const position = useMemo(() => sample ? fromTuple(sample.vehicle.position_m) : ({
     x: start.x + (end.x - start.x) * fraction, y: start.y + (end.y - start.y) * fraction,
     z: start.z + (end.z - start.z) * fraction,
-  }), [fraction]);
-  const inputs = useMemo(() => ({ sample_index: index, echo_snr_db: Number(snr) }), [index, snr]);
+  }), [fraction, sample]);
+  const inputs = useMemo<Inputs>(() => ({ sample_index: index, echo_snr_db: Number(snr),
+    include_mti: true, clutter_source: clutterSource }), [index, snr, clutterSource]);
   const solve = useManualSolver<Inputs, RoadResult>('/api/isac/ofdm/road', inputs, 'Could not run road sensing. Check the local API and retry.');
   const result = solve.completed?.result;
   const comparison = result?.comparisons[condition];
   const vehicle = result?.vehicle;
 
+  useEffect(() => {
+    if (!active || trajectory || trajectoryError) return;
+    const controller = new AbortController();
+    void fetch('/api/isac/ofdm/road/trajectory', { signal: controller.signal }).then(async (response) => {
+      if (!response.ok) throw new Error();
+      setTrajectory(await response.json());
+    }).catch(() => { if (!controller.signal.aborted) setTrajectoryError(true); });
+    return () => controller.abort();
+  }, [active, trajectory, trajectoryError]);
+
+  useEffect(() => {
+    if (!active) return;
+    const scatterers = clutterSource === 'rt'
+      ? (result?.rt_clutter?.paths ?? []).flatMap((path) => path.vertices_m.slice(1, -1)).map(fromTuple)
+      : (trajectory?.static_scatterers ?? []).filter((echo) => echo.direct_visible).map((echo) => fromTuple(echo.position_m));
+    onScene({ positions: { tx: radar, rx: position }, visible: sample?.vehicle.direct_visible, scatterers });
+  }, [active, clutterSource, onScene, position, result, sample, trajectory]);
+
+  useEffect(() => {
+    if (!active) {
+      if (playing) setPlaying(false);
+      return;
+    }
+    if (!playing || !trajectory || index >= lastIndex) return;
+    const timer = window.setTimeout(() => {
+      setIndex(index + 1);
+      if (index + 1 === lastIndex) setPlaying(false);
+    }, 1000 * spacing / speed);
+    return () => window.clearTimeout(timer);
+  }, [active, index, playing, trajectory]);
+
+  function seek(next: number) {
+    setPlaying(false);
+    setIndex(next);
+  }
+
   return <div className="ofdm-workbench road-workbench">
     <section className="panel" aria-labelledby="road-settings-title">
       <header className="panel-head"><h2 id="road-settings-title"><MapPin /> Road snapshot</h2></header>
-      <form className="ofdm-form" onSubmit={(event) => { event.preventDefault(); void solve.trace(); }}>
+      <form className="ofdm-form" onSubmit={(event) => { event.preventDefault(); setPlaying(false); void solve.trace(); }}>
         <fieldset disabled={solve.pending}>
           <label>Vehicle sample
             <input type="range" aria-label="Vehicle sample" min={0} max={lastIndex} step={1} value={index}
-              onChange={(event) => setIndex(Number(event.target.value))} />
+              onChange={(event) => seek(Number(event.target.value))} />
           </label>
-          <p className="ofdm-hint">Sample {index + 1} / {lastIndex + 1} · {format(index * spacing / speed)} s · X {position.x} m</p>
+          <p className="ofdm-hint" data-testid="road-sample-label">Sample {index + 1} / {lastIndex + 1} · {format(index * spacing / speed)} s · X {position.x} m</p>
+          <div className="road-playback">
+            <button type="button" className="reset-button" disabled={!trajectory} onClick={() => {
+              if (index === lastIndex) setIndex(0);
+              setPlaying(!playing);
+            }}>{playing ? <Pause size={15} /> : <Play size={15} />}{playing ? 'Pause route' : 'Play route'}</button>
+            <button type="button" className="reset-button" onClick={() => seek(0)}><RotateCcw size={15} /> Route start</button>
+          </div>
           <label>Echo SNR at 40 m (dB)<input type="number" min={-20} max={40} step="any" required
             value={snr} onChange={(event) => setSnr(event.target.value)} /></label>
-          <button className="apply-button" type="submit">{solve.pending ? 'Running…' : 'Compare clutter conditions'}</button>
+          <label>Clutter source<select value={clutterSource}
+            onChange={(event) => setClutterSource(event.target.value as Inputs['clutter_source'])}>
+            <option value="analytic">Analytic point scatterers</option>
+            <option value="rt" disabled={!rtReady}>RT static reflections</option>
+          </select></label>
+          <button className="apply-button" type="submit" disabled={clutterSource === 'rt' && !rtReady}>
+            {solve.pending ? 'Running…' : 'Compare clutter conditions'}</button>
         </fieldset>
-        <RoadMap position={position} visible={vehicle?.direct_visible} scatterers={result?.static_scatterers} />
-        <p className="propagation-note">Eastbound at {speed} m/s. Building visibility is evaluated in 3D.</p>
+        <p className="propagation-note">Eastbound at {speed} m/s. Playback previews the geometry at each sample.</p>
+        {trajectoryError && <button className="reset-button" type="button" onClick={() => setTrajectoryError(false)}>
+          Retry loading route</button>}
       </form>
     </section>
 
@@ -117,11 +164,13 @@ export function RoadSensing() {
       <header className="panel-head">
         <h2 id="road-results-title"><Activity /> Road sensing comparison</h2>
         <span role="status" className="solver-status" data-ready={Boolean(result)}>
-          {solve.pending ? 'Computing' : result ? 'Simulated' : solve.stale ? 'Inputs changed' : solve.error ? 'Failed' : 'Ready'}
+          {solve.pending ? 'Computing' : result ? (result.mode === 'ray_traced' ? 'RT clutter' : 'Simulated')
+            : solve.stale ? 'Inputs changed' : solve.error ? 'Failed' : 'Ready'}
         </span>
       </header>
       <div className="ofdm-output">
         {solve.error && <p className="form-error" role="alert">{solve.error}</p>}
+        {trajectory && <RouteSummary trajectory={trajectory} index={index} seek={seek} />}
         {result && comparison && vehicle ? <>
           <dl className="traffic-readout joint-readout" aria-label="Vehicle geometry">
             <div><dt>True range</dt><dd>{format(vehicle.range_m)} m</dd></div>

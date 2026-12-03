@@ -4,6 +4,7 @@ import platform
 from dataclasses import asdict, dataclass
 from math import ceil, isfinite
 from time import perf_counter
+from typing import Literal
 
 import numpy as np
 
@@ -16,6 +17,12 @@ SYMBOL_PERIOD_S = 1 / SUBCARRIER_SPACING_HZ + CYCLIC_PREFIX_S
 MAX_RANGE_M = 250
 MAX_SPEED_M_S = 30
 SEED = 20261203
+Window = Literal["rect", "hann", "hamming"]
+CfarMode = Literal["ca", "os", "go", "so"]
+Modulation = Literal["bpsk", "qpsk", "16qam"]
+ReceiverMode = Literal["zf", "mf"]
+PROCESSING_DEFAULTS = {"window": "rect", "interpolate": False, "cfar_mode": "ca",
+                       "modulation": "bpsk", "receiver_mode": "zf", "cfar_enabled": False}
 
 
 @dataclass(frozen=True)
@@ -25,6 +32,43 @@ class OfdmConfig:
     subcarriers: int = 128
     symbols: int = 256
     snr_db: float | None = None
+    window: Window = "rect"
+    interpolate: bool = False
+    cfar_mode: CfarMode = "ca"
+    modulation: Modulation = "bpsk"
+    receiver_mode: ReceiverMode = "zf"
+    cfar_enabled: bool = False
+
+
+def processing_configuration(config):
+    values = asdict(config)
+    return {key: value for key, value in values.items()
+            if key not in PROCESSING_DEFAULTS or value != PROCESSING_DEFAULTS[key]}
+
+
+BITS_PER_SYMBOL = {"bpsk": 1, "qpsk": 2, "16qam": 4}
+
+
+def modulate(bits, modulation: Modulation):
+    if modulation == "bpsk":
+        return 1 - 2 * bits
+    i, q = 1 - 2 * bits[..., 0], 1 - 2 * bits[..., 1]
+    if modulation == "qpsk":
+        return (i + 1j * q) / np.sqrt(2)
+    return (i * (3 - 2 * bits[..., 2]) + 1j * q * (3 - 2 * bits[..., 3])) / np.sqrt(10)
+
+
+def demodulate(received, modulation: Modulation):
+    if modulation == "bpsk":
+        return received.real < 0
+    bits = [received.real < 0, received.imag < 0]
+    if modulation == "16qam":
+        bits.extend((abs(received.real) < 2 / np.sqrt(10), abs(received.imag) < 2 / np.sqrt(10)))
+    return np.stack(bits, axis=-1)
+
+
+def bit_shape(shape, modulation: Modulation):
+    return shape if modulation == "bpsk" else (*shape, BITS_PER_SYMBOL[modulation])
 
 
 def point_echo(tx, range_m, velocity_m_s):
@@ -42,10 +86,34 @@ def complex_noise(rng, shape, ratio_db):
     return sigma * (rng.standard_normal(shape) + 1j * rng.standard_normal(shape))
 
 
-def range_doppler_power(echo, tx):
-    delay_profile = np.fft.ifft(echo / tx, axis=1)
+def range_doppler_power(echo, tx, *, window: Window = "rect", receiver_mode: ReceiverMode = "zf",
+                        subtract_dc: bool = False):
+    channel = echo / tx if receiver_mode == "zf" else echo * np.conj(tx)
+    if subtract_dc:
+        channel = channel - channel.mean(axis=0, keepdims=True)
+    if window != "rect":
+        taper = np.hanning if window == "hann" else np.hamming
+        slow, fast = (taper(length + 1)[:-1] for length in channel.shape)
+        channel = channel * (slow / slow.mean())[:, None] * (fast / fast.mean())[None, :]
+    delay_profile = np.fft.ifft(channel, axis=1)
     spectrum = np.fft.fftshift(np.fft.fft(delay_profile, axis=0) / tx.shape[0], axes=0)
     return np.abs(spectrum) ** 2
+
+
+def interpolate_peak(power, row, column, ranges, velocities):
+    def offset(samples, center):
+        if center == 0 or center == len(samples) - 1:
+            return 0.0
+        left, peak, right = np.log(np.maximum(samples[center - 1:center + 2], np.finfo(float).tiny))
+        curvature = left - 2 * peak + right
+        if curvature >= 0 or peak < max(left, right):
+            return 0.0
+        return float(np.clip(0.5 * (left - right) / curvature, -0.5, 0.5))
+
+    return {
+        "range_m": float(ranges[column] + offset(power[row, :], column) * (ranges[1] - ranges[0])),
+        "velocity_m_s": float(velocities[row] + offset(power[:, column], row) * (velocities[1] - velocities[0])),
+    }
 
 
 def search_grid(m, n):
@@ -82,21 +150,22 @@ def run_ofdm(config: OfdmConfig) -> dict:
 
     n, m = config.subcarriers, config.symbols
     rng = np.random.default_rng(SEED)
-    tx = 1 - 2 * rng.integers(0, 2, size=(m, n))
+    tx = modulate(rng.integers(0, 2, size=bit_shape((m, n), config.modulation)), config.modulation)
     # Rows are OFDM symbols in slow time. Columns are consecutive occupied subcarriers.
     echo = point_echo(tx, config.range_m, config.velocity_m_s)
     if config.snr_db is not None:
         echo += complex_noise(rng, tx.shape, config.snr_db)
     ranges, velocities, region = search_grid(m, n)
-    power = range_doppler_power(echo, tx)[region]
+    full_power = range_doppler_power(echo, tx, window=config.window, receiver_mode=config.receiver_mode)
+    power = full_power[region]
     row, column = np.unravel_index(power.argmax(), power.shape)
     peak_range, peak_velocity = float(ranges[column]), float(velocities[row])
     relative_db = 10 * np.log10(np.maximum(power / power[row, column], 1e-12))
 
-    return {
+    result = {
         "mode": "analytic",
         "model": "ofdm-monostatic-point-target-v1",
-        "configuration": asdict(config),
+        "configuration": processing_configuration(config),
         "metadata": {
             "python": platform.python_version(),
             "numpy": np.__version__,
@@ -118,3 +187,12 @@ def run_ofdm(config: OfdmConfig) -> dict:
             "velocity_error_m_s": peak_velocity - config.velocity_m_s,
         },
     }
+    if config.interpolate:
+        result["peak"]["interpolated"] = interpolate_peak(power, row, column, ranges, velocities)
+    if config.cfar_enabled or config.cfar_mode != "ca":
+        from .ofdm_joint import analyze_spectrum
+
+        detected = analyze_spectrum(full_power, 0.001, cfar_mode=config.cfar_mode, interpolate=config.interpolate)
+        detected["cfar"]["nominal_pfa"] = 0.001
+        result.update(cfar=detected["cfar"], detections=detected["detections"])
+    return result

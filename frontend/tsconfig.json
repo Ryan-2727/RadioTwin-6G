@@ -4,6 +4,8 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
+    "resolveJsonModule": true,
+    "paths": { "@scenes/*": ["../shared/scenes/*"] },
     "jsx": "react-jsx",
     "strict": true,
     "noUnusedLocals": true,

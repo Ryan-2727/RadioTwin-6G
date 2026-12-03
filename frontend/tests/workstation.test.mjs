@@ -99,6 +99,7 @@ test('road sensing compares matched clutter conditions and updates visibility by
     await table.waitFor();
     assert.match(await table.getByRole('row', { name: /Static clutter/ }).innerText(), /Miss/);
     assert.match(await table.getByRole('row', { name: /Zero-Doppler suppression/ }).innerText(), /Hit/);
+    assert.match(await table.getByRole('row', { name: /Complex MTI/ }).innerText(), /Hit/);
     let roadRequests = 0;
     page.on('request', (request) => { if (request.url().endsWith(endpoint)) roadRequests++; });
     await page.getByRole('button', { name: 'Zero-Doppler suppression' }).click();
@@ -119,6 +120,16 @@ test('road sensing compares matched clutter conditions and updates visibility by
     await run.click();
     await page.getByText('Blocked · B9', { exact: true }).waitFor();
     assert.match(await table.innerText(), /Blocked/);
+    if (process.env.RADIO_TEST_RT === '1') {
+      await page.getByLabel('Clutter source').selectOption('rt');
+      await table.waitFor({ state: 'hidden' });
+      const [rtResponse] = await Promise.all([
+        page.waitForResponse((reply) => reply.url().endsWith(endpoint)), run.click(),
+      ]);
+      const coupled = await rtResponse.json();
+      assert.equal(coupled.mode, 'ray_traced');
+      assert.ok(coupled.rt_clutter.paths.length > 0);
+    }
     const invalid = await page.request.post(`${url}api/isac/ofdm/road`, { data: { sample_index: 23 } });
     assert.equal(invalid.status(), 422);
     assert.deepEqual(issues, []);
@@ -173,11 +184,130 @@ test('joint OFDM shows shared-frame BER, repeatable CFAR peaks and noise-only re
     assert.equal(noise.metadata.frame_bits_sha256, result.metadata.frame_bits_sha256);
     await stats.waitFor();
     assert.match(await stats.innerText(), /0\.000e\+0/);
+    const processing = page.getByRole('region', { name: 'Joint experiment setup' });
+    await processing.getByText('Signal processing', { exact: true }).click();
+    await processing.getByLabel('Window function').selectOption('hamming');
+    await processing.getByLabel('CFAR mode').selectOption('so');
+    await processing.getByLabel('Modulation').selectOption('16qam');
+    await processing.getByLabel('Sensing receiver').selectOption('mf');
+    await processing.getByLabel('Sub-bin interpolation').check();
+    await stats.waitFor({ state: 'hidden' });
+    if (process.env.RADIO_TEST_RT === '1') {
+      await page.getByLabel('Communication channel').selectOption('rt');
+      await page.getByLabel('RT maximum depth').selectOption('3');
+    }
+    const [enhancedResponse] = await Promise.all([
+      page.waitForResponse((reply) => reply.url().endsWith(endpoint)), run.click(),
+    ]);
+    assert.equal(enhancedResponse.status(), 200);
+    const enhanced = await enhancedResponse.json();
+    assert.equal(enhanced.configuration.window, 'hamming');
+    assert.equal(enhanced.configuration.receiver_mode, 'mf');
+    assert.equal(enhanced.cfar.mode, 'so');
+    assert.equal(enhanced.communication.bit_count, 131072);
+    assert.equal(enhanced.communication.bit_errors, 0);
+    if (process.env.RADIO_TEST_RT === '1') {
+      assert.equal(enhanced.mode, 'ray_traced');
+      assert.equal(enhanced.rt_channel.max_depth, 3);
+    }
     const invalid = await page.request.post(`${url}api/isac/ofdm/joint`, {
       data: { targets: [{ range_m: 300, velocity_m_s: 0 }] },
     });
     assert.equal(invalid.status(), 422);
     assert.deepEqual(issues, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('v7 shared viewport, road replay, CPU or CUDA capability, and spectrum export at 390 px', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const problems = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') problems.push(message.text()); });
+  try {
+    const [capResponse] = await Promise.all([
+      page.waitForResponse((reply) => reply.url().endsWith('/api/capabilities')), page.goto(url),
+    ]);
+    const cap = await capResponse.json();
+    const cuda = process.env.RADIO_TEST_RT === '1';
+    assert.equal(cap.version, '7.0.0');
+    assert.equal(cap.cpu_ready, true);
+    assert.equal(cap.rt_available, cuda);
+    if (cuda) assert.match(cap.mitsuba_variant, /^cuda_/);
+    await page.getByRole('status', { name: 'Backend capability' })
+      .filter({ hasText: cuda ? 'CUDA RT mode' : 'CPU mode' }).waitFor();
+    const viewport = page.locator('[data-testid="viewport"]');
+    const scene = viewport.locator('canvas');
+    await scene.waitFor();
+    const first = await scene.elementHandle();
+    await page.getByRole('button', { name: 'Top', exact: true }).click();
+    await page.getByRole('button', { name: 'ISAC', exact: true }).click();
+    await scene.waitFor({ state: 'hidden' });
+    const [routeResponse] = await Promise.all([
+      page.waitForResponse((reply) => reply.url().endsWith('/api/isac/ofdm/road/trajectory')),
+      page.getByRole('button', { name: 'Road sensing', exact: true }).click(),
+    ]);
+    const trajectory = await routeResponse.json();
+    assert.equal(trajectory.mode, 'analytic');
+    assert.equal(trajectory.samples.length, 23);
+    assert.equal(trajectory.samples[10].zero_doppler_blind, true);
+    assert.equal(trajectory.samples[15].vehicle.intersected_building, 9);
+    await scene.waitFor();
+    assert.equal(await first.evaluate((element) => element === document.querySelector('[data-testid="viewport"] canvas')), true);
+    assert.equal(await page.getByRole('button', { name: 'Top', exact: true }).getAttribute('aria-pressed'), 'true');
+    const summary = page.getByRole('region', { name: 'Road trajectory summary' });
+    await summary.getByRole('button', { name: /^Sample 11,/ }).click();
+    await summary.getByText(/Zero-Doppler blind bin/).waitFor();
+    await summary.getByRole('button', { name: /^Sample 16,/ }).click();
+    await page.getByText('Blocked line of sight', { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Play route' }).click();
+    const label = page.getByTestId('road-sample-label');
+    await label.filter({ hasText: 'Sample 17 / 23' }).waitFor();
+    await page.getByRole('button', { name: 'Pause route' }).click();
+    assert.match(await label.innerText(), /Sample 17 \/ 23/);
+    await page.getByRole('button', { name: 'Route start' }).click();
+    assert.match(await label.innerText(), /Sample 1 \/ 23/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.screenshot({ path: 'test-results/v7-road-playback-mobile.png', fullPage: true });
+
+    await page.getByRole('button', { name: 'Single-target baseline' }).click();
+    const processing = page.getByRole('region', { name: 'Simulation setup' });
+    await processing.getByText('Signal processing', { exact: true }).click();
+    await processing.getByLabel('Window function').selectOption('hann');
+    await processing.getByLabel('CFAR mode').selectOption('os');
+    await processing.getByLabel('Sub-bin interpolation').check();
+    const [sensingResponse] = await Promise.all([
+      page.waitForResponse((reply) => reply.url().endsWith('/api/isac/ofdm')),
+      page.getByRole('button', { name: 'Run OFDM simulation' }).click(),
+    ]);
+    const spectrum = await sensingResponse.json();
+    assert.equal(spectrum.cfar.mode, 'os');
+    assert.ok(spectrum.peak.interpolated);
+    const heatmap = page.getByRole('img', { name: /Range–Doppler heatmap/ });
+    const { range_index: x, velocity_index: y } = spectrum.peak;
+    const box = await heatmap.boundingBox();
+    const width = spectrum.range_m.length;
+    const height = spectrum.velocity_m_s.length;
+    await heatmap.hover({ position: { x: (x + 0.5) * box.width / width, y: (height - y - 0.5) * box.height / height } });
+    const readout = page.getByLabel('Spectrum cell');
+    assert.equal(await readout.innerText(), `${spectrum.range_m[x]} m · ${spectrum.velocity_m_s[y]} m/s · 0 dB`);
+    assert.equal(await page.locator('.spectrum-cursor').count(), 1);
+    await heatmap.press('ArrowRight');
+    assert.match(await readout.innerText(), new RegExp(`^${spectrum.range_m[x + 1]} m`));
+    await page.getByLabel('Color floor').selectOption('-60');
+    await page.getByText('≤ -60 dB', { exact: true }).waitFor();
+    const [png] = await Promise.all([
+      page.waitForEvent('download'), page.getByRole('button', { name: 'Export spectrum PNG' }).click(),
+    ]);
+    const bytes = await readFile(await png.path());
+    assert.equal(png.suggestedFilename(), 'radiotwin-range-doppler.png');
+    assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+    assert.equal(bytes.readUInt32BE(16), 1024);
+    assert.equal(bytes.readUInt32BE(20), 630);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.screenshot({ path: 'test-results/v7-spectrum-mobile.png', fullPage: true });
+    assert.deepEqual(problems, []);
   } finally {
     await page.close();
   }
@@ -716,7 +846,8 @@ test('experiments sweep both axes, export consistent data and rerun a loaded con
 
   async function calculate() {
     await run.click();
-    await status.filter({ hasText: /^Calculated$/ }).waitFor({ timeout: 65000 });
+    await status.filter({ hasText: /^(Calculated|Check experiment)$/ }).waitFor({ timeout: 65000 });
+    assert.equal(await status.innerText(), 'Calculated', await pane.getByRole('alert').allInnerTexts());
     const result = JSON.parse(await download('Export result JSON'));
     const table = pane.getByRole('table', { name: 'Experiment data' });
     assert.equal(await table.locator('tbody tr').count(), result.points.length);
@@ -773,6 +904,34 @@ test('experiments sweep both axes, export consistent data and rerun a loaded con
       assert.equal(point.value, frequency.points[index].value);
       assert.ok(Math.abs(point.incoherent_power_dbm - frequency.points[index].incoherent_power_dbm) < 0.02);
     });
+    const beforeCancel = requests.length;
+    let confirmInterception;
+    const intercepted = new Promise((resolve) => { confirmInterception = resolve; });
+    const delaySecondPoint = async (intercept) => {
+      if (intercept.request().postDataJSON().frequency_hz !== 4e9) return intercept.continue();
+      confirmInterception(intercept);
+    };
+    const endpoint = '**/api/experiments/link';
+    await page.route(endpoint, delaySecondPoint);
+    let heldRequest;
+    try {
+      await Promise.all([
+        page.waitForRequest((request) => request.url().endsWith('/api/experiments/link')
+          && request.postDataJSON().frequency_hz === 4e9),
+        run.click(),
+      ]);
+      heldRequest = await intercepted;
+      await status.filter({ hasText: 'Calculated 1 / 4' }).waitFor();
+      await pane.getByRole('button', { name: 'Cancel scan' }).click();
+      await pane.getByText('Scan canceled after 1 / 4 points.', { exact: true }).waitFor();
+      assert.equal(await run.isEnabled(), true);
+      assert.equal(await pane.getByRole('button', { name: 'Export result JSON' }).count(), 0);
+      assert.equal(requests.length - beforeCancel, 2);
+    } finally {
+      await heldRequest?.abort().catch(() => {});
+      await page.unroute(endpoint, delaySecondPoint);
+    }
+    assert.equal((await calculate()).points.length, 4);
     await page.getByRole('spinbutton', { name: 'X coordinate (m)' }).fill('-57');
     await page.getByRole('spinbutton', { name: 'Y coordinate (m)' }).fill('-20');
     await page.getByRole('spinbutton', { name: 'Z coordinate (m)' }).fill('2');

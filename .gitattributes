@@ -1,7 +1,7 @@
 # Research evidence records SHA-256 of these exact bytes.
 examples/west-oakland/source.json -text whitespace=cr-at-eol
 docs/research-*.json -text whitespace=cr-at-eol
-frontend/src/urbanGeometry.json -text
-frontend/src/trafficRoute.json -text
+shared/scenes/urbanGeometry.json -text
+shared/scenes/trafficRoute.json -text
 backend/requirements.txt -text
 backend/requirements-rt.txt -text

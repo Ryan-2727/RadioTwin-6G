@@ -4,9 +4,9 @@
 
 ![RadioTwin-6G 1.0 showing the 3D street scene and a live CUDA frequency sweep](docs/workstation-v1.0.png)
 
-RadioTwin-6G 6.0 combines a 3D propagation workbench with CPU OFDM experiments. Explore multi-target sensing and BPSK communication from one frame, or follow a vehicle along a modeled road and compare stationary clutter with zero-Doppler suppression.
+RadioTwin-6G 7.0 combines a 3D propagation workbench with CPU OFDM experiments and optional CUDA RT coupling. Compare processing and receiver choices on one OFDM frame, or replay a modeled road and compare four matched-noise sensing conditions.
 
-[Propagation demo](docs/radiotwin-v1.0-demo.mp4) · [Road sensing and clutter results](docs/road-sensing-v6.0.md) · [Version history](CHANGELOG.md)
+[Propagation demo](docs/radiotwin-v1.0-demo.mp4) · [v7.0 models and numerical results](docs/isac-v7.0.md) · [Version history](CHANGELOG.md)
 
 ## Quick start
 
@@ -38,17 +38,19 @@ python -m venv .venv-rt
 
 Open [the scene workspace](http://127.0.0.1:5173/) for live calculations. On POSIX shells, use the virtual environment's `bin/python` and `npm` instead of `npm.cmd`.
 
+After installing dependencies on Windows, run `.\scripts\dev.ps1 -Mode cpu` or `.\scripts\dev.ps1 -Mode rt` to start both services from the repository root. The header reports the active backend capability.
+
 - Left-drag to orbit, scroll to zoom, or right-drag to pan.
 - Use the viewport buttons for a top view, a perspective view, the ground grid, or camera framing.
 - Select TX-01 or RX-01 in the object list or directly in the viewport. Edit X, Y and Z, then choose **Apply position** or press Enter.
 - Set the transmitter frequency in GHz and power in dBm. **Free space** recalculates automatically.
 - Choose **Ray tracing**, select the TX antenna and click **Trace paths**. The solver traces direct and single-reflection paths with an isotropic RX. Run a new trace after applying a position or radio setting. **Download JSON** saves the inputs, path vertices, CIR, coverage and solver metadata.
 - Choose **Traffic** → **Trace route**, then **Play route** or move the sample slider. The vehicle position, paths, profiles and sample table stay in sync. Apply a different TX position or radio setting and trace the route again to calculate a new set of samples.
-- Choose **Experiments**, select carrier frequency or TX height, and run a sweep with 2–12 points. The TX and RX positions and radio settings come from the stationary scene. Set the TX pattern in **Ray tracing**. Use **Save configuration** and **Load configuration** to rerun the setup, or export the completed run as JSON and CSV.
+- Choose **Experiments**, select carrier frequency or TX height, and run a sweep with 2–12 points. The TX and RX positions and radio settings come from the stationary scene. Set the TX pattern in **Ray tracing**. Use **Cancel scan** to stop scheduling further points. Save or load the configuration and export a completed run as JSON and CSV.
 - Choose **Offline** or start at `/?mode=offline` and open a result JSON. The workbench shows the original run metadata and marks it as **Precomputed**. Open a committed [frequency sweep](docs/experiments/frequency.json) or [height sweep](docs/experiments/height.json) to try it without the solver.
 - Choose [**ISAC**](http://127.0.0.1:5173/?mode=isac), enter target range and radial velocity, and choose **Run OFDM simulation**. The spectrum shows the peak relative to the other search bins. The results table reports the input, peak estimate, signed error and FFT bin spacing. **Export OFDM JSON** saves the spectrum and run settings.
-- In ISAC choose **Joint OFDM** to configure up to four targets, nominal CA-CFAR false-alarm probability, and independent communication and sensing noise settings. Export the spectrum, candidates and BER as one JSON result. [Open Joint OFDM](http://127.0.0.1:5173/?mode=isac&experiment=joint)
-- In ISAC choose **Road sensing**, select a vehicle sample and run **Compare clutter conditions**. Inspect line of sight, round-trip delay and all three matched-noise spectra. [Open Road sensing](http://127.0.0.1:5173/?mode=isac&experiment=road)
+- In ISAC choose **Joint OFDM** to configure up to four targets, the CFAR algorithm and its nominal false-alarm probability. **Signal processing** exposes tapering, modulation, receiver processing and sub-bin fitting. With CUDA RT, the communication channel can use the CIR of the current scene link. Hover over the spectrum or use its arrow keys to inspect bins, adjust the color floor and export a labeled PNG. [Open Joint OFDM](http://127.0.0.1:5173/?mode=isac&experiment=joint)
+- In ISAC choose **Road sensing** to replay all 23 samples in the 3D scene, inspect blockage and zero-Doppler bins, and compare four spectra at a selected sample. Choose analytic scatterers or CUDA RT static paths as the clutter source. [Open Road sensing](http://127.0.0.1:5173/?mode=isac&experiment=road)
 - **Reset scene** restores the initial transmitter, receiver, radio settings, selection, grid, and camera.
 
 On touch screens drag with one finger to orbit, pinch with two fingers to zoom, and move both fingers together to pan. On the focused canvas, arrow keys pan and `+` / `-` zoom. Camera presets and reset are available as keyboard-focusable buttons.

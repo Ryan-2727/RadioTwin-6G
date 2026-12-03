@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createCity, createSceneNode } from './city';
-import { nodes, toThree, type NodeId, type Position, type Positions, type View } from './sceneModel';
+import { nodes, toThree, type NodeId, type Position, type Positions, type RoadScene, type View } from './sceneModel';
 import { type RayPath } from './rayTracing';
 
 export type Markers = Record<NodeId, HTMLButtonElement>;
@@ -57,8 +57,16 @@ export function createSceneRenderer(
   const pathMaterials = {
     Direct: new THREE.MeshBasicMaterial({ color: '#58dbe9' }),
     Reflection: new THREE.MeshBasicMaterial({ color: '#c198ff' }),
+    Diffraction: new THREE.MeshBasicMaterial({ color: '#ffbb73' }),
   };
   scene.add(pathGroup);
+  const roadRay = new THREE.Line(new THREE.BufferGeometry(),
+    new THREE.LineDashedMaterial({ color: '#ed8b81', dashSize: 1.8, gapSize: 1.2, depthTest: false }));
+  const staticReturns = new THREE.Points(new THREE.BufferGeometry(),
+    new THREE.PointsMaterial({ color: '#d4b5ee', size: 3, sizeAttenuation: true }));
+  roadRay.visible = staticReturns.visible = false;
+  roadRay.renderOrder = 1;
+  scene.add(roadRay, staticReturns);
 
   const nodeIds = ['tx', 'rx'] as const;
   const projected = new THREE.Vector3();
@@ -151,6 +159,24 @@ export function createSceneRenderer(
     requestDraw();
   }
 
+  function setRoad(road?: RoadScene) {
+    roadRay.visible = road?.visible !== undefined;
+    staticReturns.visible = Boolean(road?.scatterers.length);
+    if (road) {
+      roadRay.geometry.dispose();
+      roadRay.geometry = new THREE.BufferGeometry().setFromPoints(
+        [road.positions.tx, road.positions.rx].map((point) => new THREE.Vector3(...toThree(point))));
+      roadRay.computeLineDistances();
+      roadRay.material.color.set(road.visible ? '#58dbe9' : '#ed8b81');
+      roadRay.material.gapSize = road.visible ? 0 : 1.2;
+      roadRay.material.depthTest = Boolean(road.visible);
+      staticReturns.geometry.dispose();
+      staticReturns.geometry = new THREE.BufferGeometry().setFromPoints(
+        road.scatterers.map((point) => new THREE.Vector3(...toThree(point))));
+    }
+    requestDraw();
+  }
+
   function keyboardZoom(event: KeyboardEvent) {
     if (event.key !== '+' && event.key !== '=' && event.key !== '-') return;
     event.preventDefault();
@@ -190,6 +216,7 @@ export function createSceneRenderer(
     setPositions,
     setPaths,
     setLane,
+    setRoad,
     setGrid(visible: boolean) {
       grid.visible = visible;
       requestDraw();
@@ -204,7 +231,7 @@ export function createSceneRenderer(
       clearPaths();
       for (const material of Object.values(pathMaterials)) material.dispose();
       scene.traverse((object) => {
-        if (object instanceof THREE.Mesh || object instanceof THREE.LineSegments) {
+        if (object instanceof THREE.Mesh || object instanceof THREE.Line || object instanceof THREE.Points) {
           object.geometry.dispose();
           const materials = Array.isArray(object.material) ? object.material : [object.material];
           for (const material of materials) material.dispose();

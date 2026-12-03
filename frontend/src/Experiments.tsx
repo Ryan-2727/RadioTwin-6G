@@ -1,5 +1,5 @@
 import { FlaskConical } from 'lucide-react';
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { displayValue, downloadFile, makeConfig, resultCsv, scanInputs, scanTitle, scanUnit, scanValues,
   validConfig, type ExperimentConfig, type ExperimentResult, type LinkPoint, type ScanAxis } from './experiment';
 import { ExperimentResults } from './ExperimentResults';
@@ -7,9 +7,10 @@ import type { RayTracingRequest } from './rayTracing';
 
 const initialRange = { frequency_hz: ['3', '6'], tx_height_m: ['12', '24'] };
 
-export function Experiments({ base, loadBase }: {
+export function Experiments({ base, loadBase, rtReady }: {
   base: RayTracingRequest;
   loadBase: (base: RayTracingRequest) => void;
+  rtReady: boolean;
 }) {
   const [axis, setAxis] = useState<ScanAxis>('frequency_hz');
   const [[start, end], setRange] = useState(initialRange.frequency_hz);
@@ -18,6 +19,7 @@ export function Experiments({ base, loadBase }: {
   const [completed, setCompleted] = useState<ExperimentResult | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const scanController = useRef<AbortController | null>(null);
   const factor = axis === 'frequency_hz' ? 1e9 : 1;
   const unit = scanUnit[axis];
   const config = makeConfig(base, { axis, start: Number(start) * factor, end: Number(end) * factor, points: Number(count) });
@@ -29,7 +31,9 @@ export function Experiments({ base, loadBase }: {
 
   async function run(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!valid || pending) return;
+    if (!valid || !rtReady || scanController.current) return;
+    const controller = new AbortController();
+    scanController.current = controller;
     const points: ExperimentResult['points'] = [];
     const started_at = new Date().toISOString();
     const startTime = performance.now();
@@ -40,25 +44,32 @@ export function Experiments({ base, loadBase }: {
     setNotice('');
     try {
       for (const value of scanValues(config.scan)) {
+        controller.signal.throwIfAborted();
         const response = await fetch('/api/experiments/link', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(scanInputs(config, value)), signal: AbortSignal.timeout(60000),
+          body: JSON.stringify(scanInputs(config, value)),
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(60000)]),
         });
         if (!response.ok) {
           const detail = await response.json().catch(() => null);
           throw new Error(typeof detail?.detail === 'string' ? detail.detail : 'The local API could not calculate this point.');
         }
         const point: LinkPoint = await response.json();
+        controller.signal.throwIfAborted();
         points.push({ ...point, value });
         setProgress(points.length);
       }
       setCompleted({ schema_version: 1, kind: 'experiment_result', mode: 'ray_traced', id, started_at,
         elapsed_ms: Math.round(performance.now() - startTime), configuration: config, points });
     } catch (failure) {
-      const point = points.length + 1;
-      const reason = failure instanceof Error ? failure.message : 'Check the local API and retry.';
-      setError(`Point ${point} of ${config.scan.points} failed. ${reason}`);
+      if (controller.signal.aborted) {
+        setNotice(`Scan canceled after ${points.length} / ${config.scan.points} points.`);
+      } else {
+        const reason = failure instanceof Error ? failure.message : 'Check the local API and retry.';
+        setError(`Point ${points.length + 1} of ${config.scan.points} failed. ${reason}`);
+      }
     } finally {
+      scanController.current = null;
       setProgress(null);
     }
   }
@@ -114,11 +125,13 @@ export function Experiments({ base, loadBase }: {
           onChange={(event) => setRange([start, event.target.value])} /></label>
         <label>Points<input type="number" min={2} max={12} step={1} value={count} disabled={pending}
           onChange={(event) => setCount(event.target.value)} /></label>
-        <button className="reset-button" type="submit" disabled={!valid || pending}>Run scan</button>
+        <button className="reset-button" type="submit" disabled={!valid || !rtReady || pending}>Run scan</button>
+        {pending && <button className="reset-button" type="button" onClick={() => scanController.current?.abort()}>Cancel scan</button>}
         <button className="reset-button" type="button" disabled={!valid || pending} onClick={() => saveConfig(config)}>Save configuration</button>
         <label>Load configuration<input type="file" accept=".json,application/json" onChange={importConfig} disabled={pending} /></label>
       </form>
       {!valid && <p className="propagation-note">Use 2–12 points, start below end, 1–100 GHz or 0 &lt; height ≤ 60 m, and valid base settings.</p>}
+      {!rtReady && <p className="propagation-note">Running a scan requires an RT-capable backend.</p>}
       {notice && <p className="form-success" role="status">{notice}</p>}
       {error && <p className="propagation-error" role="alert">{error}</p>}
       {result && <>
