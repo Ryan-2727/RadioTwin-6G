@@ -4,9 +4,9 @@
 
 ![RadioTwin-6G 1.0 showing the 3D street scene and a live CUDA frequency sweep](docs/workstation-v1.0.png)
 
-RadioTwin-6G 4.0 combines a 3D propagation workbench with a CPU joint OFDM experiment. Use one frame for multi-target range–Doppler sensing and uncoded BPSK communication, compare free space with Sionna RT, or review a saved propagation experiment offline.
+RadioTwin-6G 6.0 combines a 3D propagation workbench with CPU OFDM experiments. Explore multi-target sensing and BPSK communication from one frame, or follow a vehicle along a modeled road and compare stationary clutter with zero-Doppler suppression.
 
-[Propagation demo](docs/radiotwin-v1.0-demo.mp4) · [Joint OFDM model and results](docs/ofdm-v4.0.md) · [Version history](CHANGELOG.md)
+[Propagation demo](docs/radiotwin-v1.0-demo.mp4) · [Road sensing and clutter results](docs/road-sensing-v6.0.md) · [Version history](CHANGELOG.md)
 
 ## Quick start
 
@@ -48,6 +48,7 @@ Open [the scene workspace](http://127.0.0.1:5173/) for live calculations. On POS
 - Choose **Offline** or start at `/?mode=offline` and open a result JSON. The workbench shows the original run metadata and marks it as **Precomputed**. Open a committed [frequency sweep](docs/experiments/frequency.json) or [height sweep](docs/experiments/height.json) to try it without the solver.
 - Choose [**ISAC**](http://127.0.0.1:5173/?mode=isac), enter target range and radial velocity, and choose **Run OFDM simulation**. The spectrum shows the peak relative to the other search bins. The results table reports the input, peak estimate, signed error and FFT bin spacing. **Export OFDM JSON** saves the spectrum and run settings.
 - In ISAC choose **Joint OFDM** to configure up to four targets, nominal CA-CFAR false-alarm probability, and independent communication and sensing noise settings. Export the spectrum, candidates and BER as one JSON result. [Open Joint OFDM](http://127.0.0.1:5173/?mode=isac&experiment=joint)
+- In ISAC choose **Road sensing**, select a vehicle sample and run **Compare clutter conditions**. Inspect line of sight, round-trip delay and all three matched-noise spectra. [Open Road sensing](http://127.0.0.1:5173/?mode=isac&experiment=road)
 - **Reset scene** restores the initial transmitter, receiver, radio settings, selection, grid, and camera.
 
 On touch screens drag with one finger to orbit, pinch with two fingers to zoom, and move both fingers together to pan. On the focused canvas, arrow keys pan and `+` / `-` zoom. Camera presets and reset are available as keyboard-focusable buttons.
@@ -93,6 +94,8 @@ The `POST /api/isac/ofdm` endpoint uses known OFDM data symbols to estimate rang
 
 The `POST /api/isac/ofdm/joint` endpoint processes the same BPSK grid in a monostatic CA-CFAR receiver and a time-domain OFDM AWGN link. It returns detections, bit counts and simulated and theoretical BER. [Joint request](examples/ofdm-joint.json) · [Algorithms and simulation statistics](docs/ofdm-v4.0.md)
 
+The `POST /api/isac/ofdm/road` endpoint combines the procedural urban geometry with the sampled vehicle trajectory. It reports direct visibility and compares clean, static-clutter and zero-Doppler-suppressed spectra using the same receiver noise. [Road request](examples/ofdm-road.json) · [Geometry, clutter and verification](docs/road-sensing-v6.0.md)
+
 ## Reproduce the examples
 
 This command sends the [100 m baseline](examples/free-space-100m.json) from the repository root to the running CPU or CUDA API.
@@ -113,6 +116,7 @@ For the CPU checks, use the CPU API environment. From the repository root:
 .\.venv\Scripts\python.exe -m unittest discover -s backend/tests -v
 .\.venv\Scripts\python.exe -m backend.verify_isac
 .\.venv\Scripts\python.exe -m backend.verify_joint
+.\.venv\Scripts\python.exe -m backend.verify_road_sensing
 cd frontend
 npm.cmd run build
 npx.cmd playwright install chromium
@@ -145,7 +149,7 @@ The city and materials are procedural and uncalibrated. The RT solver uses ideal
 
 ## 中文说明
 
-**面向智能交通的交互式三维无线传播和 OFDM 通感工作台。** V4.0 可在 **ISAC → Joint OFDM** 运行同一帧的多目标感知与通信链路，查看 CA-CFAR 候选、误码数和理论 BER。自由空间和 OFDM 模式可在 CPU 本地运行。Sionna RT 使用 CUDA，**Offline** 可在纯前端复核传播实验。
+**面向智能交通的交互式三维无线传播和 OFDM 通感工作台。** V6.0 可在 **ISAC → Road sensing** 查看车辆真值、建筑遮挡及静态杂波抑制对照。**Joint OFDM** 继续提供同帧的多目标感知与通信 BER。自由空间和 OFDM 模式可在 CPU 本地运行，Sionna RT 加速射线追踪使用 CUDA。
 
 射线追踪采用程序化混凝土场景，材料和几何未经实测校准。轨迹回放展示离散位置的传播结果，速度用于换算采样时间。详见 [路线图](plan.md) 和 [进度记录](PROGRESS.md)。
 

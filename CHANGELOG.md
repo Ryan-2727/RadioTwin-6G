@@ -1,5 +1,15 @@
 # Changelog
 
+## 6.0.0 — 2026-12-03
+
+- Added matched-noise comparisons of clean, stationary-clutter and zero-Doppler-suppressed road sensing.
+- Verified restored moving-target detections and the loss of vehicles in the zero-Doppler bin.
+
+## 5.0.0 — 2026-12-03
+
+- Linked OFDM sensing to the shared urban buildings and eastbound route.
+- Added geometric visibility, signed radial velocity, two-way delay and relative direct echo power.
+
 ## 4.0.0 — 2026-12-03
 
 - Added a shared-frame OFDM experiment with a time-domain BPSK AWGN link, communication BER and joint JSON export.

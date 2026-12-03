@@ -1,9 +1,7 @@
 """SISO line-of-sight and first-order specular tracing for the urban scene."""
 
-import json
 import math
 from importlib.metadata import version
-from pathlib import Path
 
 import mitsuba as mi
 import numpy as np
@@ -11,11 +9,8 @@ import sionna.rt as rt
 from sionna.rt.constants import InteractionType
 
 from .propagation import GRID_STEP_M, MIN_DISTANCE_M, SCENE_HALF_M
+from .urban_geometry import BUILDINGS, Box, Point, check_outdoor
 
-SOURCE = Path(__file__).resolve().parents[1] / "frontend/src/urbanGeometry.json"
-URBAN = json.loads(SOURCE.read_text(encoding="utf-8"))
-BUILDINGS = [(x, y, width, depth, URBAN["building_base_m"], height)
-             for x, y, width, depth, height in URBAN["buildings"]]
 MATERIAL_THICKNESS_M = 0.25
 PATH_SAMPLES = 32_768
 MAP_SAMPLES = 1_000_000
@@ -23,8 +18,6 @@ TRACE_OPTIONS = dict(
     max_depth=1, seed=42, los=True, specular_reflection=True,
     diffuse_reflection=False, refraction=False, diffraction=False, edge_diffraction=False,
 )
-Box = tuple[float, float, float, float, float, float]
-Point = tuple[float, float, float]
 
 
 def box_scene(boxes: list[Box]) -> rt.Scene:
@@ -101,15 +94,6 @@ def trace_coverage(scene: rt.Scene, tx: Point, rx: Point) -> dict | None:
         "height_m": rx[2], "half_extent_m": SCENE_HALF_M, "cell_size_m": GRID_STEP_M,
         "received_power_dbm": rows.tolist(),
     }
-
-
-def check_outdoor(point: Point, name: str) -> None:
-    px, py, pz = point
-    if pz <= 0:
-        raise ValueError(f"{name} must be above the ground (Z > 0 m).")
-    if any(abs(px - x) <= w / 2 and abs(py - y) <= d / 2 and bottom <= pz <= bottom + h
-           for x, y, w, d, bottom, h in BUILDINGS):
-        raise ValueError(f"{name} must be outside the buildings.")
 
 
 def urban_scene() -> rt.Scene:

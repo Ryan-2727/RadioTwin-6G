@@ -1,0 +1,251 @@
+{
+  "mode": "analytic",
+  "model": "road-monostatic-static-clutter-v1",
+  "python": "3.11.8",
+  "numpy": "2.4.6",
+  "platform": "Windows-10-10.0.22631-SP0",
+  "geometry_sha256": "2a80ce46137295ce8c916585c4dd0dd99e1165798e814de50956b455fd896e02",
+  "route": {
+    "id": "urban-eastbound",
+    "start_m": {
+      "x": -66,
+      "y": 3,
+      "z": 2
+    },
+    "end_m": {
+      "x": 66,
+      "y": 3,
+      "z": 2
+    },
+    "default_tx_m": {
+      "x": -7,
+      "y": 35,
+      "z": 13
+    },
+    "sample_spacing_m": 6,
+    "speed_m_s": 10
+  },
+  "radar_position_m": [
+    -7,
+    35,
+    13
+  ],
+  "waveform": {
+    "carrier_hz": 24000000000.0,
+    "subcarrier_spacing_hz": 120000.0,
+    "occupied_bandwidth_hz": 15360000.0,
+    "cyclic_prefix_s": 2.0833333333333334e-06,
+    "symbol_period_s": 1.0416666666666668e-05,
+    "observation_s": 0.002666666666666667
+  },
+  "common_configuration": {
+    "echo_snr_db": -16.0,
+    "pfa": 0.001,
+    "seed": 20261203
+  },
+  "reference_range_m": 40.0,
+  "static_scatterers": [
+    {
+      "position_m": [
+        -7.0,
+        8.0,
+        2.0
+      ],
+      "range_m": 29.154759474226502,
+      "radial_velocity_m_s": 0.0,
+      "round_trip_delay_s": 1.944996192948023e-07,
+      "doppler_hz": 0.0,
+      "direct_visible": true,
+      "intersected_building": null,
+      "reflectivity_db": 9.0,
+      "echo_power_db_re_reference": 14.49402113883264
+    },
+    {
+      "position_m": [
+        4.0,
+        7.0,
+        2.0
+      ],
+      "range_m": 32.03123475609393,
+      "radial_velocity_m_s": 0.0,
+      "round_trip_delay_s": 2.1368939678992144e-07,
+      "doppler_hz": 0.0,
+      "direct_visible": true,
+      "intersected_building": null,
+      "reflectivity_db": 12.0,
+      "echo_power_db_re_reference": 15.859452437602549
+    },
+    {
+      "position_m": [
+        17.0,
+        7.0,
+        3.0
+      ],
+      "range_m": 38.2099463490856,
+      "radial_velocity_m_s": 0.0,
+      "round_trip_delay_s": 2.549093236300534e-07,
+      "doppler_hz": 0.0,
+      "direct_visible": false,
+      "intersected_building": 9,
+      "reflectivity_db": 18.0,
+      "echo_power_db_re_reference": null
+    }
+  ],
+  "trial_seeds": [
+    9901,
+    9902,
+    9903,
+    9904,
+    9905,
+    9906,
+    9907,
+    9908,
+    9909,
+    9910,
+    9911,
+    9912,
+    9913,
+    9914,
+    9915,
+    9916,
+    9917,
+    9918,
+    9919,
+    9920,
+    9921,
+    9922,
+    9923,
+    9924,
+    9925,
+    9926,
+    9927,
+    9928,
+    9929,
+    9930,
+    9931,
+    9932
+  ],
+  "cuda_reference": "docs/traffic-v0.4-verification.json",
+  "matching_los_samples": 23,
+  "radial_finite_difference_step_s": 0.0001,
+  "max_radial_difference_m_s": 1.2603784682596597e-09,
+  "cases": [
+    {
+      "sample_index": 10,
+      "time_s": 6.0,
+      "vehicle": {
+        "position_m": [
+          -6.0,
+          3.0,
+          2.0
+        ],
+        "range_m": 33.85262175962151,
+        "radial_velocity_m_s": -0.29539809563369557,
+        "round_trip_delay_s": 2.2584038294666848e-07,
+        "doppler_hz": -47.296415276789205,
+        "direct_visible": true,
+        "intersected_building": null,
+        "reflectivity_db": 0.0,
+        "echo_power_db_re_reference": 2.898707300491072
+      },
+      "conditions": {
+        "clean": {
+          "truth_bin_hits": 32,
+          "average_candidates": 1.59375,
+          "default_zero_doppler_power_fraction": 0.6621104038722802,
+          "default_candidate_count": 1
+        },
+        "clutter": {
+          "truth_bin_hits": 32,
+          "average_candidates": 3.53125,
+          "default_zero_doppler_power_fraction": 0.9914459245587243,
+          "default_candidate_count": 3
+        },
+        "suppressed": {
+          "truth_bin_hits": 0,
+          "average_candidates": 1.4375,
+          "default_zero_doppler_power_fraction": 0.0,
+          "default_candidate_count": 1
+        }
+      }
+    },
+    {
+      "sample_index": 14,
+      "time_s": 8.4,
+      "vehicle": {
+        "position_m": [
+          18.0,
+          3.0,
+          2.0
+        ],
+        "range_m": 42.07136793592526,
+        "radial_velocity_m_s": -5.942283606769104,
+        "round_trip_delay_s": 2.806699555859091e-07,
+        "doppler_hz": -951.4235782573189,
+        "direct_visible": true,
+        "intersected_building": null,
+        "reflectivity_db": 0.0,
+        "echo_power_db_re_reference": -0.8770656741176377
+      },
+      "conditions": {
+        "clean": {
+          "truth_bin_hits": 31,
+          "average_candidates": 1.625,
+          "default_zero_doppler_power_fraction": 0.033127806537474214,
+          "default_candidate_count": 1
+        },
+        "clutter": {
+          "truth_bin_hits": 0,
+          "average_candidates": 3.0625,
+          "default_zero_doppler_power_fraction": 0.9843365122793155,
+          "default_candidate_count": 3
+        },
+        "suppressed": {
+          "truth_bin_hits": 31,
+          "average_candidates": 1.625,
+          "default_zero_doppler_power_fraction": 0.0,
+          "default_candidate_count": 1
+        }
+      }
+    },
+    {
+      "sample_index": 15,
+      "time_s": 9.0,
+      "vehicle": {
+        "position_m": [
+          24.0,
+          3.0,
+          2.0
+        ],
+        "range_m": 45.89117562233506,
+        "radial_velocity_m_s": -6.755111321426339,
+        "round_trip_delay_s": 3.0615296948087373e-07,
+        "doppler_hz": -1081.5660460292977,
+        "direct_visible": false,
+        "intersected_building": 9,
+        "reflectivity_db": 0.0,
+        "echo_power_db_re_reference": null
+      },
+      "conditions": {
+        "clean": {
+          "truth_bin_hits": 0,
+          "average_candidates": 0.71875,
+          "default_zero_doppler_power_fraction": 0.036516782237135094,
+          "default_candidate_count": 0
+        },
+        "clutter": {
+          "truth_bin_hits": 0,
+          "average_candidates": 3.28125,
+          "default_zero_doppler_power_fraction": 0.9917914241174518,
+          "default_candidate_count": 3
+        },
+        "suppressed": {
+          "truth_bin_hits": 0,
+          "average_candidates": 0.6875,
+          "default_zero_doppler_power_fraction": 0.0,
+          "default_candidate_count": 0
+        }
+      }
+    }
+  ]
+}

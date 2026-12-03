@@ -79,6 +79,54 @@ function expectPressed(locator, expected) {
   return locator.and(locator.page().locator(`[aria-pressed="${expected}"]`)).waitFor();
 }
 
+test('road sensing compares matched clutter conditions and updates visibility by sample', async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+  const endpoint = '/api/isac/ofdm/road';
+  const issues = [];
+  page.on('pageerror', (error) => issues.push(error.message));
+  try {
+    await page.goto(`${url}?mode=isac&experiment=road`);
+    const run = page.getByRole('button', { name: 'Compare clutter conditions' });
+    const [response] = await Promise.all([
+      page.waitForResponse((reply) => reply.url().endsWith(endpoint)), run.click(),
+    ]);
+    assert.equal(response.status(), 200);
+    const result = await response.json();
+    assert.equal(result.configuration.sample_index, 14);
+    assert.deepEqual(result.vehicle.position_m, [18, 3, 2]);
+    assert.equal(result.vehicle.direct_visible, true);
+    const table = page.getByRole('table', { name: 'Clutter comparison' });
+    await table.waitFor();
+    assert.match(await table.getByRole('row', { name: /Static clutter/ }).innerText(), /Miss/);
+    assert.match(await table.getByRole('row', { name: /Zero-Doppler suppression/ }).innerText(), /Hit/);
+    let roadRequests = 0;
+    page.on('request', (request) => { if (request.url().endsWith(endpoint)) roadRequests++; });
+    await page.getByRole('button', { name: 'Zero-Doppler suppression' }).click();
+    await page.getByRole('img', { name: /1 detector candidates/ }).waitFor();
+    assert.equal(roadRequests, 0);
+    const [download] = await Promise.all([
+      page.waitForEvent('download'), page.getByRole('button', { name: 'Export road JSON' }).click(),
+    ]);
+    assert.deepEqual(JSON.parse(await readFile(await download.path(), 'utf8')), result);
+    await page.screenshot({ path: 'test-results/road-sensing-desktop.png', fullPage: true });
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.screenshot({ path: 'test-results/road-sensing-mobile.png', fullPage: true });
+
+    await page.getByRole('slider', { name: 'Vehicle sample' }).press('ArrowRight');
+    await table.waitFor({ state: 'hidden' });
+    await page.getByText('Inputs changed', { exact: true }).waitFor();
+    await run.click();
+    await page.getByText('Blocked · B9', { exact: true }).waitFor();
+    assert.match(await table.innerText(), /Blocked/);
+    const invalid = await page.request.post(`${url}api/isac/ofdm/road`, { data: { sample_index: 23 } });
+    assert.equal(invalid.status(), 422);
+    assert.deepEqual(issues, []);
+  } finally {
+    await page.close();
+  }
+});
+
 test('joint OFDM shows shared-frame BER, repeatable CFAR peaks and noise-only results', async () => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
   const endpoint = '/api/isac/ofdm/joint';

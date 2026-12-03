@@ -22,7 +22,9 @@ const palette = ['#151c35', '#254675', '#268092', '#6fc5a0', '#f8e28b'];
 const scaleFloor = -45;
 const number = (value: number) => value.toFixed(2);
 
-export function RangeDoppler({ result, peaks, description }: { result: Spectrum; peaks: Peak[]; description: string }) {
+export function RangeDoppler({ result, peaks, description, referenceLabel = 'Peak' }: {
+  result: Spectrum; peaks: Peak[]; description: string; referenceLabel?: string;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const titleId = useId();
   const { range_m: ranges, velocity_m_s: velocities, relative_power_db: rows } = result;
@@ -77,9 +79,9 @@ export function RangeDoppler({ result, peaks, description }: { result: Spectrum;
         </div>
         <span className="ofdm-x-title">Range (m)</span>
       </div>
-      <div className="coverage-scale" aria-label="Color scale, power relative to the peak">
+      <div className="coverage-scale" aria-label={`Color scale, power relative to ${referenceLabel.toLowerCase()}`}>
         <div className="coverage-gradient" style={{ background: `linear-gradient(to right, ${palette.join(', ')})` }} />
-        <div><span>≤ −45 dB</span><span>Relative power</span><span>0 dB · Peak</span></div>
+        <div><span>≤ −45 dB</span><span>Relative power</span><span>0 dB · {referenceLabel}</span></div>
       </div>
     </figure>
   );

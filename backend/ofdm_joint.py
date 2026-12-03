@@ -39,14 +39,20 @@ def sensing_power(tx, targets, echo_snr_db, rng):
     return range_doppler_power(echo, tx)
 
 
-def ca_cfar(power, pfa):
+def ca_cfar(power, pfa, excluded_row=None):
     """Estimate linear thresholds on the periodic, unpadded FFT grid."""
     count = len(TRAINING_OFFSETS)
-    scale = count * expm1(-log(pfa) / count)
     training = np.zeros_like(power)
     for offset in TRAINING_OFFSETS:
         training += np.roll(power, offset, axis=(0, 1))
-    return training * (scale / count)
+    if excluded_row is None:
+        scale = count * expm1(-log(pfa) / count)
+        return training * (scale / count)
+    # The caller zeroes the excluded row, so it contributes neither power nor cells.
+    row_counts = np.full(power.shape[0], count)
+    for row_offset, _ in TRAINING_OFFSETS:
+        row_counts[(excluded_row + row_offset) % power.shape[0]] -= 1
+    return training * np.expm1(-log(pfa) / row_counts[:, None])
 
 
 def peak_mask(power, threshold):
@@ -75,17 +81,14 @@ def communication_link(tx, eb_n0_db, rng):
     }
 
 
-def run_joint(config: JointConfig) -> dict:
-    started = perf_counter()
-    frame_seed, echo_seed, link_seed = np.random.SeedSequence(config.seed).spawn(3)
-    bits = np.random.default_rng(frame_seed).integers(0, 2, (config.symbols, config.subcarriers), dtype=np.int8)
-    tx = 1 - 2 * bits
-    power = sensing_power(tx, config.targets, config.echo_snr_db, np.random.default_rng(echo_seed))
-    threshold = ca_cfar(power, config.pfa)
-    ranges, velocities, region = search_grid(*tx.shape)
+def analyze_spectrum(power, pfa, excluded_row=None, reference=None):
+    threshold = ca_cfar(power, pfa, excluded_row)
+    ranges, velocities, region = search_grid(*power.shape)
     candidates = peak_mask(power, threshold)[region]
     search_power, search_threshold = power[region], threshold[region]
-    normalized_db = 10 * np.log10(np.maximum(search_power / search_power.max(), 1e-12))
+    if reference is None:
+        reference = search_power.max()
+    normalized_db = 10 * np.log10(np.maximum(search_power / reference, 1e-12))
     detections = [
         {
             "range_index": int(column), "velocity_index": int(row),
@@ -96,6 +99,22 @@ def run_joint(config: JointConfig) -> dict:
         for row, column in np.argwhere(candidates)
     ]
     detections.sort(key=lambda peak: peak["relative_power_db"], reverse=True)
+    return {
+        "range_m": ranges.tolist(), "velocity_m_s": velocities.tolist(),
+        "relative_power_db": normalized_db.tolist(),
+        "cfar": {"training_cells": len(TRAINING_OFFSETS), "guard_half_width_bins": 1,
+                 "threshold_crossings": int(np.count_nonzero(search_power > search_threshold))},
+        "detections": detections,
+    }
+
+
+def run_joint(config: JointConfig) -> dict:
+    started = perf_counter()
+    frame_seed, echo_seed, link_seed = np.random.SeedSequence(config.seed).spawn(3)
+    bits = np.random.default_rng(frame_seed).integers(0, 2, (config.symbols, config.subcarriers), dtype=np.int8)
+    tx = 1 - 2 * bits
+    power = sensing_power(tx, config.targets, config.echo_snr_db, np.random.default_rng(echo_seed))
+    sensing = analyze_spectrum(power, config.pfa)
     communication = communication_link(tx, config.eb_n0_db, np.random.default_rng(link_seed))
     return {
         "mode": "analytic", "model": "ofdm-joint-ca-cfar-bpsk-v1",
@@ -103,10 +122,6 @@ def run_joint(config: JointConfig) -> dict:
         "metadata": {"python": platform.python_version(), "numpy": np.__version__, "seed": config.seed,
                      "frame_bits_sha256": sha256(bits.tobytes()).hexdigest(), "elapsed_ms": (perf_counter() - started) * 1e3},
         "waveform": waveform_metadata(*tx.shape),
-        "range_m": ranges.tolist(), "velocity_m_s": velocities.tolist(),
-        "relative_power_db": normalized_db.tolist(),
-        "cfar": {"training_cells": len(TRAINING_OFFSETS), "guard_half_width_bins": 1,
-                 "threshold_crossings": int(np.count_nonzero(search_power > search_threshold))},
-        "detections": detections,
+        **sensing,
         "communication": communication,
     }

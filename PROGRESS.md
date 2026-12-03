@@ -1,5 +1,19 @@
 # 开发进度
 
+## v6.0 · 2026-12-03
+
+状态为 `ready_for_review`。前端与 API 版本均为 6.0.0。ISAC 的 **Road sensing** 支持沿 23 点选取快照、切换三种同噪声条件和导出带几何来源的 JSON。[运行截图](docs/workstation-v6.0-road.png)
+
+- 同一场景分别计算无杂波、有静态杂波、零多普勒抑制。X = 18 m 处，32 个种子下车辆真值栅格命中数依次为 31、0、31。X = −6 m 处，抑制将零多普勒车辆真值栅格一并去掉，命中数由 32 降至 0。三条件按同一峰值归一化，抑制后 CFAR 门限按有效训练单元数重算。复算 JSON 与归档逐字节一致。[方法与实验记录](docs/road-sensing-v6.0.md)
+- Windows 项目环境的 Python 单测 14/14 通过。生产构建通过，CPU 浏览器测试 9 项通过、3 项 CUDA 用例按设计跳过，CUDA 全量浏览器测试 12/12 通过。静态 RT、车辆轨迹、参数扫描三项验证复跑通过。实际启动 Uvicorn、Vite Dev 与 Vite Preview，核对 API、条件切换、JSON 导出、错误输入和 390 px 布局。
+- 范围为准静态直接回波与程序化静态散射点。现场校准、连续轨迹相位和项目负责人验收待完成。远端运行见 [CPU checks](https://github.com/Ryan-2727/RadioTwin-6G/actions/workflows/cpu-checks.yml)。
+- 项目负责人确认暂无实测记录。已整理 [实地采样与验收方案](docs/field-calibration-v6.0.md)，包含测量真值、拟合与留出、误差指标及数据交接格式。
+- V4.0 远端日志显示原工作流在 Ubuntu 软件源更新阶段达到作业时限。V6.0 CI 使用 GitHub 托管 runner 预装 Chrome，并保留 Playwright 工作站回归。
+
+## v5.0 · 2026-12-03
+
+状态为 `ready_for_review`，由 V6.0 工作台交付。共享原有道路与建筑坐标，计算径向速度、往返时延、直接可见性和相对 R⁻⁴ 衰减。23 点可见性均与归档的 CUDA Sionna RT 直射状态一致。与独立中心差分的最大速度差为 1.26 × 10⁻⁹ m/s。X = 18 m 时距离 42.071 m、径向速度 −5.942 m/s，X = 24 m 时直射被第 9 栋建筑遮挡。
+
 ## v4.0 · 2026-12-03
 
 状态为 `ready_for_review`。前端和 API 版本均为 4.0.0。将通信 BER 安排在 V3.0 多目标感知之后，通过同一 BPSK 数据栅格驱动两个接收分支。ISAC 中的 **Joint OFDM** 支持 0–4 个目标、独立噪声设置、CA-CFAR 候选、通信误码统计和联合 JSON 导出。默认工作台在 4 dB 下得到 391/32,768 个误码，同时报告两个目标候选。[运行截图](docs/workstation-v4.0-joint.png)
@@ -8,6 +22,7 @@
 - Windows 项目环境 `pip check`、Python 单测 11/11、生产构建通过。CPU 浏览器 8 项通过、3 项 CUDA 用例按设计跳过，CUDA 全量浏览器回归 11/11 通过。静态 RT、车辆轨迹、参数扫描三组 CUDA 数值验证均通过，LLVM 初始化仍不可用。实际启动 Uvicorn、Vite Dev 和 Vite Preview，核对示例请求、UI、导出、格式拒绝和 390 px 表格显示。
 - 仿真采用单位增益 AWGN 通信链路及独立单站点目标回波。现场校准、道路几何耦合和非均匀杂波待验证。GitHub Actions 配置包含新增数值实验，远端 CI 和项目负责人验收待完成。
 - GitHub 发布前核对默认分支为 `main`，本地与远端基线一致。复跑 Python 11 项测试、V2.0 与 V4.0 数值实验、生产构建和 CUDA 浏览器 11 项回归，均通过。
+- 提交 `3c4e23d` 已推送到 GitHub `main`。该次 GitHub Actions 的数值验证与生产构建通过，Chromium 安装步骤取消，远端浏览器回归跳过。
 
 ## v3.0 · 2026-12-03
 

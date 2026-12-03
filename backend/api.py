@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
 from .isac import OfdmConfig, run_ofdm
 from .ofdm_joint import JointConfig, PointTarget, run_joint
+from .road_sensing import RoadConfig, VEHICLE_POSITIONS, run_road_sensing
 from .propagation import GRID_STEP_M, MIN_DISTANCE_M, SCENE_HALF_M, LinkResult, coverage_grid, free_space_link
 
 HorizontalMeters = Annotated[FiniteFloat, Field(ge=-SCENE_HALF_M, le=SCENE_HALF_M)]
@@ -140,7 +141,16 @@ class JointOfdmRequest(BaseModel):
     seed: Annotated[int, Field(ge=0, le=4294967295)] = 20261203
 
 
-app = FastAPI(title="RadioTwin-6G", version="4.0.0")
+class RoadSensingRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    sample_index: Annotated[int, Field(ge=0, lt=len(VEHICLE_POSITIONS))] = 14
+    echo_snr_db: Annotated[FiniteFloat, Field(ge=-20, le=40)] = -16
+    pfa: Annotated[FiniteFloat, Field(ge=0.0001, le=0.01)] = 0.001
+    seed: Annotated[int, Field(ge=0, le=4294967295)] = 20261203
+
+
+app = FastAPI(title="RadioTwin-6G", version="6.0.0")
 rt_lock = Lock()
 logger = logging.getLogger(__name__)
 
@@ -165,6 +175,11 @@ def estimate_ofdm(inputs: OfdmRequest) -> dict:
 def estimate_joint_ofdm(inputs: JointOfdmRequest) -> dict:
     targets = tuple(PointTarget(**target.model_dump()) for target in inputs.targets)
     return run_joint(JointConfig(targets, **inputs.model_dump(exclude={"targets"})))
+
+
+@app.post("/api/isac/ofdm/road")
+def estimate_road_ofdm(inputs: RoadSensingRequest) -> dict:
+    return run_road_sensing(RoadConfig(**inputs.model_dump()))
 
 
 @app.post("/api/propagation")

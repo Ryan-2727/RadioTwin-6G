@@ -1,25 +1,16 @@
 """Quasi-static radio snapshots along the fixed urban eastbound lane."""
 
-import json
 import math
-from pathlib import Path
 
 from .propagation import MIN_DISTANCE_M
-from .ray_tracing import Point, check_outdoor, configure, incoherent_power_dbm, solver_metadata, trace_paths, urban_scene
-
-ROUTE = json.loads((Path(__file__).resolve().parents[1] / "frontend/src/trafficRoute.json").read_text(encoding="utf-8"))
+from .ray_tracing import configure, incoherent_power_dbm, solver_metadata, trace_paths, urban_scene
+from .urban_geometry import ROUTE, Point, check_outdoor, route_samples
 
 
 def trace_traffic(tx: Point, frequency_hz: float, tx_power_dbm: float, tx_pattern: str) -> dict:
     check_outdoor(tx, "TX")
-    start = tuple(ROUTE["start_m"][axis] for axis in ("x", "y", "z"))
-    end = tuple(ROUTE["end_m"][axis] for axis in ("x", "y", "z"))
     spacing = ROUTE["sample_spacing_m"]
-    length = math.dist(start, end)
-    positions = [
-        tuple(a + (b - a) * (distance / length) for a, b in zip(start, end, strict=True))
-        for distance in range(0, int(length) + 1, spacing)
-    ]
+    positions = route_samples()
     for index, rx in enumerate(positions):
         check_outdoor(rx, f"Vehicle sample {index + 1}")
         if math.dist(tx, rx) < MIN_DISTANCE_M:

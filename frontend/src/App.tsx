@@ -10,6 +10,7 @@ import { OfdmSensing } from './OfdmSensing';
 import { OfflineExperiments } from './OfflineExperiments';
 import { PropagationResults } from './PropagationResults';
 import { RayTracingResults } from './RayTracingResults';
+import { RoadSensing } from './RoadSensing';
 import { useRayTracing, type AntennaPattern, type RayTracingRequest } from './rayTracing';
 import { SceneViewport } from './SceneViewport';
 import { TrafficResults } from './TrafficResults';
@@ -83,7 +84,10 @@ export function App() {
     return requested === 'offline' || requested === 'isac' ? requested : 'free';
   });
   const [trafficTx, setTrafficTx] = useState(trafficRoute.default_tx_m);
-  const [jointIsac, setJointIsac] = useState(() => new URLSearchParams(window.location.search).get('experiment') === 'joint');
+  const [isacExperiment, setIsacExperiment] = useState<'single' | 'joint' | 'road'>(() => {
+    const requested = new URLSearchParams(window.location.search).get('experiment');
+    return requested === 'joint' || requested === 'road' ? requested : 'single';
+  });
   const [txPattern, setTxPattern] = useState<AntennaPattern>('iso');
   const [configurationVersion, setConfigurationVersion] = useState(0);
   const node = nodes[selected];
@@ -248,11 +252,13 @@ export function App() {
         <div hidden={mode !== 'offline'}><OfflineExperiments /></div>
         <div hidden={mode !== 'isac'}>
           <div className="view-switch isac-view-switch" role="group" aria-label="OFDM experiment">
-            <button type="button" aria-pressed={!jointIsac} onClick={() => setJointIsac(false)}>Single-target baseline</button>
-            <button type="button" aria-pressed={jointIsac} onClick={() => setJointIsac(true)}>Joint OFDM</button>
+              <button type="button" aria-pressed={isacExperiment === 'single'} onClick={() => setIsacExperiment('single')}>Single-target baseline</button>
+              <button type="button" aria-pressed={isacExperiment === 'joint'} onClick={() => setIsacExperiment('joint')}>Joint OFDM</button>
+              <button type="button" aria-pressed={isacExperiment === 'road'} onClick={() => setIsacExperiment('road')}>Road sensing</button>
           </div>
-          <div hidden={jointIsac}><OfdmSensing /></div>
-          <div hidden={!jointIsac}><JointOfdm /></div>
+          <div hidden={isacExperiment !== 'single'}><OfdmSensing /></div>
+          <div hidden={isacExperiment !== 'joint'}><JointOfdm /></div>
+          <div hidden={isacExperiment !== 'road'}><RoadSensing /></div>
         </div>
       </main>
     </>

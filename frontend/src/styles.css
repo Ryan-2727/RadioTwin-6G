@@ -424,6 +424,14 @@ h1 { margin: 5px 0 7px; font-size: clamp(26px, 3vw, 35px); line-height: 1.12; le
 .joint-target h3 { font-size: 13px; }
 .joint-readout { margin: 0 0 16px; }
 .joint-count { margin-top: 12px; }
+.road-workbench { grid-template-columns: 290px minmax(0, 1fr); }
+.road-map { margin: 12px 0 0; }
+.road-map canvas { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+.road-map figcaption { display: flex; justify-content: space-between; gap: 6px; margin-top: 6px; color: var(--muted); font: 11px var(--mono); }
+.road-map-radar { color: var(--accent); }
+.road-map-clutter { color: #d4b5ee; }
+.road-switch { width: fit-content; max-width: 100%; flex-wrap: wrap; margin-bottom: 12px; }
+.road-workbench input[type="range"] { accent-color: var(--accent); padding: 0; }
 .ofdm-form, .ofdm-output { padding: 16px; }
 .ofdm-form fieldset { display: grid; gap: 12px; margin: 0 0 12px; padding: 0; border: 0; min-width: 0; }
 .ofdm-form label { display: grid; gap: 5px; color: var(--muted); font-size: 13px; }
@@ -467,6 +475,7 @@ h1 { margin: 5px 0 7px; font-size: clamp(26px, 3vw, 35px); line-height: 1.12; le
 }
 @media (max-width: 520px) {
   .joint-detections th { white-space: normal; vertical-align: bottom; }
+  .isac-view-switch { flex-wrap: wrap; }
   .workspace-actions .view-switch { flex-wrap: wrap; }
   .app-header { padding: 0 12px; height: 52px; }
   .header-context { display: none; }
