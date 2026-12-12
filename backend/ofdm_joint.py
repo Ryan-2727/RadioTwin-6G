@@ -15,7 +15,9 @@ from .isac import (
     range_doppler_power, search_grid, waveform_metadata,
 )
 
-TRAINING_OFFSETS = [(y, x) for y in range(-3, 4) for x in range(-3, 4) if max(abs(y), abs(x)) > 1]
+TRAINING_HALF_WIDTH = 3
+TRAINING_OFFSETS = [(y, x) for y in range(-TRAINING_HALF_WIDTH, TRAINING_HALF_WIDTH + 1)
+                    for x in range(-TRAINING_HALF_WIDTH, TRAINING_HALF_WIDTH + 1) if max(abs(y), abs(x)) > 1]
 NEIGHBORS = [(y, x) for y in (-1, 0, 1) for x in (-1, 0, 1) if (y, x) != (0, 0)]
 
 
@@ -101,8 +103,15 @@ def cfar_threshold(power, pfa, mode, excluded_row=None):
     scale = cfar_scale(mode, pfa)
     if mode == "os":
         index = 3 * len(TRAINING_OFFSETS) // 4 - 1
-        training = np.stack([np.roll(power, offset, axis=(0, 1)) for offset in TRAINING_OFFSETS])
-        return scale * np.partition(training, index, axis=0)[index]
+        rows, columns = power.shape
+        padded = np.pad(power, TRAINING_HALF_WIDTH, mode="wrap")
+        # Partition each cell's contiguous training vector in place.
+        training = np.empty((*power.shape, len(TRAINING_OFFSETS)), dtype=power.dtype)
+        for slot, (dy, dx) in enumerate(TRAINING_OFFSETS):
+            row, column = TRAINING_HALF_WIDTH - dy, TRAINING_HALF_WIDTH - dx
+            training[..., slot] = padded[row:row + rows, column:column + columns]
+        training.partition(index, axis=-1)
+        return scale * training[..., index]
     first, second = np.zeros_like(power), np.zeros_like(power)
     for offset in TRAINING_OFFSETS:
         group = first if offset < (0, 0) else second

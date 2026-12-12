@@ -1,5 +1,14 @@
 # 开发进度
 
+## v7.0 性能复核 · 2026-12-12
+
+状态为 `ready_for_review`。只优化 OS-CFAR 的训练样本布局。周期扩展后的输入窗口写入连续的训练向量，并在同一缓冲区中选取第 30 个顺序统计量。保留 7×7 窗口、3×3 保护区、周期边界、Pfa 标定及 API 输出。
+
+- Windows、i7-13650HX、Python 3.11.8、NumPy 2.4.6。对每种尺寸用相同的 18 张种子 173 指数噪声栅格交替计时。256×128 的门限计算中位数为 17.36 → 10.59 ms，256×256 为 37.09 → 22.81 ms。在独立的 `tracemalloc` 测量中，256×256 的峰值分配为 40.50 → 21.03 MiB。统计范围为 OS-CFAR 门限函数，原始数据及对照脚本在 `artifacts/v7-os-cfar/`。
+- `python -m ruff check --select E4,E7,E9,F backend` 与 `python -m unittest discover -s backend/tests -v` 通过，单测 24/24。9 个尺寸上的单目标与 Joint OFDM 共 18 个响应逐项相同，`elapsed_ms` 单独排除。新增测试用直接排序核对全部周期边界和并列功率。
+- `python -m backend.verify_isac`、`backend.verify_joint`、`backend.verify_road_sensing`、`backend.verify_road_joint` 输出与四份归档逐字节相同。`python -m backend.verify_isac_v7` 和 `.venv-rt` 的 `python -m backend.verify_isac_v7 --rt` 均通过。
+- `npm.cmd run build` 和 Chrome CPU 环境 `npm.cmd test` 通过，11 项通过、3 个 CUDA 浏览器用例按设计跳过。本轮进度限于软件 v7.0，科研 V3.0 仍待 V2.0 独立复核及第二个真实使用需求。
+
 ## v7.0 Phase 3 · 2026-12-03
 
 状态为 `ready_for_review`。前端和 API 版本 7.0.0。工作台显示 CPU/CUDA RT 能力，支持扫描取消和重跑，复用 WebGL 视口与相机姿态。道路 23 点回放展示雷达、车辆、静态杂波和 LoS 状态，沿线摘要标出遮挡及零多普勒盲区。频谱支持指针和键盘单元读数、三档色标以及带坐标和图例的 PNG。增强处理与 RT 耦合可从界面选择。

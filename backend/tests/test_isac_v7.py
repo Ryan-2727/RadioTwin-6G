@@ -9,7 +9,7 @@ from backend.isac import (
     OfdmConfig, demodulate, modulate, point_echo, range_doppler_power, run_ofdm, search_grid,
 )
 from backend.ofdm_joint import (
-    JointConfig, PointTarget, cfar_threshold, communication_link, frequency_response, peak_mask, run_joint,
+    JointConfig, PointTarget, cfar_scale, cfar_threshold, communication_link, frequency_response, peak_mask, run_joint,
 )
 from backend.road_sensing import RoadConfig, run_road_sensing
 
@@ -86,6 +86,20 @@ class ProcessingTests(unittest.TestCase):
         result = run_ofdm(OfdmConfig(range_m=8 * ranges[1], velocity_m_s=0, cfar_mode="os"))
         self.assertTrue(result["detections"])
         self.assertIsNone(result["detections"][0]["above_threshold_db"])
+
+    def test_os_cfar_matches_sorted_training_ring_at_all_periodic_boundaries(self):
+        rng = np.random.default_rng(173)
+        scale = cfar_scale("os", 0.001)
+        for power in (rng.exponential(size=(9, 13)), rng.integers(0, 4, size=(4, 5)).astype(float)):
+            rows, columns = power.shape
+            expected = np.empty_like(power)
+            original = power.copy()
+            for row, column in np.ndindex(power.shape):
+                ring = sorted(power[(row + dy) % rows, (column + dx) % columns]
+                              for dy in range(-3, 4) for dx in range(-3, 4) if max(abs(dy), abs(dx)) > 1)
+                expected[row, column] = scale * ring[29]
+            np.testing.assert_array_equal(cfar_threshold(power, 0.001, "os"), expected)
+            np.testing.assert_array_equal(power, original)
 
     def test_independent_exponential_noise_false_alarm_rates(self):
         rng = np.random.default_rng(173)
