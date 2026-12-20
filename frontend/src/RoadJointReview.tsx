@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { isRecord } from './experiment';
 
 const options = ['baseline', 'comparison'] as const;
+const roadScenes = ['west-oakland-osm-2016', 'urban-eastbound', 'free-space-road', 'osm-road-corridor'] as const;
 type Option = typeof options[number];
+type RoadScene = typeof roadScenes[number];
 type Summary = { covered: number; samples: number; target_hits: number; target_trials: number; total_outage_s: number };
 type Candidate = { range_m: number; velocity_m_s: number };
 type Target = { name: string; range_m: number; radial_velocity_m_s: number; direct_visible: boolean;
@@ -10,8 +12,8 @@ type Target = { name: string; range_m: number; radial_velocity_m_s: number; dire
 type Snapshot = { snr_db: number | null; sensing: { targets: Target[]; detections: Candidate[] } };
 type Sample = Record<Option, Snapshot> & { time_s: number; vehicle_position_m: [number, number, number] };
 export type RoadJointRecord = Record<Option, Summary> & {
-  kind: 'research_road_joint'; id: string; scene_id: string;
-  communication: { coverage_threshold_db: number; carrier_hz: number; backend: string };
+  kind: 'research_road_joint'; id: string; scene_id: RoadScene;
+  communication: { mode: 'analytic' | 'ray_traced'; coverage_threshold_db: number; carrier_hz: number; backend: string };
   sensing: { waveform: { carrier_hz: number } }; samples: Sample[];
 };
 
@@ -42,9 +44,12 @@ function validSnapshot(value: unknown): value is Snapshot {
 
 export function validRoadJointRecord(value: unknown): value is RoadJointRecord {
   if (!isRecord(value) || value.kind !== 'research_road_joint' || value.schema_version !== 1 || !hash(value.id)
-    || value.axes !== 'east,north,up in metres' || value.scene_id !== 'west-oakland-osm-2016'
+    || value.axes !== 'east,north,up in metres' || !roadScenes.some((id) => id === value.scene_id)
+    || !isRecord(value.configuration) || value.configuration.scene_id !== value.scene_id
+    || (value.scene_id === 'osm-road-corridor' && typeof value.configuration.dataset_id !== 'string')
     || !hash(value.source_sha256) || !hash(value.deployment_sha256)
-    || !isRecord(value.communication) || value.communication.mode !== 'ray_traced'
+    || !isRecord(value.communication)
+    || value.communication.mode !== (value.scene_id === 'free-space-road' ? 'analytic' : 'ray_traced')
     || value.communication.carrier_hz !== 3e9 || !finite(value.communication.coverage_threshold_db)
     || typeof value.communication.backend !== 'string' || !isRecord(value.sensing) || value.sensing.mode !== 'analytic'
     || !isRecord(value.sensing.waveform) || value.sensing.waveform.carrier_hz !== 24e9
@@ -76,10 +81,16 @@ export function RoadJointReview({ result }: { result: RoadJointRecord }) {
   const [index, setIndex] = useState(0);
   const sample = result.samples[index];
   const labels = { baseline: 'Baseline site', comparison: 'Comparison site' };
+  const freeSpace = result.communication.mode === 'analytic';
   const number = (value: number | null) => value === null ? '—' : value.toFixed(2);
   return <>
-    <p className="model-note">Historical West Oakland map · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></p>
-    <p className="model-note">{result.communication.carrier_hz / 1e9} GHz ray-traced communication · {result.sensing.waveform.carrier_hz / 1e9} GHz analytic sensing</p>
+    <p className="model-note">{result.scene_id === 'west-oakland-osm-2016'
+      ? <>Historical West Oakland map · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></>
+      : result.scene_id === 'osm-road-corridor'
+      ? <>Mapped road corridor · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></>
+      : freeSpace ? 'Analytic free-space case'
+      : 'RadioTwin-6G procedural intersection'}</p>
+    <p className="model-note">{result.communication.carrier_hz / 1e9} GHz {freeSpace ? 'free-space' : 'ray-traced'} communication · {result.sensing.waveform.carrier_hz / 1e9} GHz analytic sensing</p>
     <div className="ray-table-scroll" tabIndex={0} aria-label="Scrollable site summary">
       <table className="ray-table road-review-table" aria-label="Road site summary">
         <thead><tr><th scope="col">Site</th><th scope="col">Covered samples</th><th scope="col">Target hits</th><th scope="col">Outage (s)</th></tr></thead>

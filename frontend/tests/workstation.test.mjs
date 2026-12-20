@@ -1013,11 +1013,18 @@ test('offline review reads genuine sweeps without API and rejects inconsistent f
   }
 });
 
-test('offline review reads matched road results and rejects inconsistent coordinates and counts', async () => {
+test('offline review reads matched road results for all research scenes', async () => {
+  await reviewRoadRecord('research-v2.0-road-joint.json', 'Historical West Oakland map');
+  await reviewRoadRecord('research-v3.0-urban-joint.json', 'RadioTwin-6G procedural intersection');
+  await reviewRoadRecord('research-v3.1-free-space-joint.json', 'Analytic free-space case');
+  await reviewRoadRecord('research-v4.0-bern-joint.json', 'Mapped road corridor');
+});
+
+async function reviewRoadRecord(filename, sceneLabel) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const status = page.getByRole('status', { name: 'Record status' });
   const picker = page.getByLabel('Open result JSON');
-  const document = await readFile(new URL('../../docs/research-v2.0-road-joint.json', import.meta.url), 'utf8');
+  const document = await readFile(new URL(`../../docs/${filename}`, import.meta.url), 'utf8');
   const record = JSON.parse(document);
   const api = [];
   page.on('request', (request) => { if (request.url().includes('/api/')) api.push(request.url()); });
@@ -1028,21 +1035,26 @@ test('offline review reads matched road results and rejects inconsistent coordin
     await page.context().setOffline(true);
     await open(document);
     await status.filter({ hasText: /^Precomputed$/ }).waitFor();
+    await page.getByText(sceneLabel, { exact: false }).waitFor();
     const summary = page.getByRole('table', { name: 'Road site summary' });
     for (const [option, label] of [['baseline', 'Baseline site'], ['comparison', 'Comparison site']]) {
       const row = summary.getByRole('row', { name: new RegExp(label) });
       assert.ok((await row.innerText()).includes(`${record[option].covered}/${record[option].samples}`));
       assert.ok((await row.innerText()).includes(`${record[option].target_hits}/${record[option].target_trials}`));
+      assert.equal(await row.locator('td').last().innerText(), record[option].total_outage_s.toFixed(2));
     }
     await page.getByRole('slider', { name: 'Road sample' }).press('End');
     await page.getByText(`Sample ${record.samples.length}/${record.samples.length}`, { exact: false }).waitFor();
     assert.equal(await page.getByRole('table', { name: 'Paired road sample' }).locator('tbody tr').count(), 4);
     assert.equal(await page.evaluate(() => window.document.documentElement.scrollWidth), 390);
-    await page.screenshot({ path: 'test-results/research-road-offline-mobile.png', fullPage: true });
+    const screenshot = `research-${record.scene_id}-offline-mobile.png`;
+    await page.screenshot({ path: `test-results/${screenshot}`, fullPage: true });
     for (const mutate of [
       (data) => { data.schema_version = 2; },
       (data) => { data.axes = 'north,east,up in centimetres'; },
+      (data) => { data.scene_id = data.scene_id === 'west-oakland-osm-2016' ? 'urban-eastbound' : 'west-oakland-osm-2016'; },
       (data) => { data.communication.carrier_hz = 3; },
+      (data) => { data.communication.mode = data.communication.mode === 'analytic' ? 'ray_traced' : 'analytic'; },
       (data) => { data.comparison.target_hits++; },
       (data) => { delete data.samples[0].baseline.sensing.targets[0].range_m; },
     ]) {
@@ -1056,4 +1068,4 @@ test('offline review reads matched road results and rejects inconsistent coordin
   } finally {
     await page.close();
   }
-});
+}

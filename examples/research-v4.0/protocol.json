@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "fixed-corridor-sites-v1",
+  "route_length_m": 108,
+  "sample_spacing_m": 3,
+  "vehicle_height_m": 2,
+  "speed_m_s": 10,
+  "station_height_m": 6,
+  "station_along_fractions": [0.2, 0.5],
+  "station_sides": [1, -1],
+  "station_offsets_m_in_preference_order": [12, 10, 8],
+  "parked_along_fraction": 0.75,
+  "parked_offset_m": 2,
+  "coverage_threshold_db": 5,
+  "coverage_minimum_improvement_pp": 5,
+  "detection_maximum_loss_pp": 5,
+  "seed": 20261203
+}

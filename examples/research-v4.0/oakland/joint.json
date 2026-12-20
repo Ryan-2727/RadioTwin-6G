@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "scene_id": "osm-road-corridor",
+  "dataset_id": "oakland",
+  "axes": "east,north,up in metres",
+  "map_path": "examples/research-v4.0/oakland/map.json",
+  "map_sha256": "a7a3af5d4ffe58b1eb6b44e8b061766099d0a2552ec0b42d89585992669a5b97",
+  "stations_m": [
+    [
+      24.708872,
+      -0.177948,
+      6
+    ],
+    [
+      45.654199,
+      -33.453459,
+      6
+    ]
+  ],
+  "baseline_site_index": 0,
+  "comparison_site_index": 1,
+  "reference_range_m": 40,
+  "reference_echo_snr_db": 0,
+  "pfa": 0.001,
+  "coverage_minimum_improvement_pp": 5,
+  "detection_maximum_loss_pp": 5,
+  "seed": 20261203
+}

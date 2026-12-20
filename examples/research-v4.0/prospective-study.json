@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "protocol": "examples/research-v4.0/protocol.json",
+  "minimum_origin_separation_m": 1000,
+  "sensitivity_blocks": 3,
+  "scenes": [
+    {"id": "oakland", "role": "development", "case": "examples/research-v4.0/oakland/joint.json"},
+    {"id": "bern", "role": "previous_holdout", "case": "examples/research-v4.0/bern/joint.json"},
+    {"id": "zurich-west", "role": "previous_holdout", "case": "examples/research-v4.0/zurich-west/joint.json"},
+    {"id": "martigny", "role": "holdout", "case": "examples/research-v4.0/martigny/joint.json"}
+  ]
+}
