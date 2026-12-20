@@ -4,7 +4,18 @@
 
 ## 先复算开发路段
 
-解压后在包含 `backend` 的目录执行以下命令。第一条指标命令只需 Python 标准库。它从归档的逐径复数 CIR、原始候选和真值重算 SNR、覆盖、感知命中及 MAE，同时输出一个指定频偏下的复数信道值。
+用 `Get-FileHash -Algorithm SHA256` 检查 `RadioTwin-6G-research-review-V2.0.zip`。当前分发包的 SHA-256 为 `7eb05a40b99917b89bf6234f258efc7afa51be32d3ec8cf98b6a6543b0b21499`。解压到干净目录后，在包含 `backend` 的目录核对清单内的文件并保留终端记录。
+
+```powershell
+Get-Content SHA256SUMS.txt | ForEach-Object {
+    $expected, $file = $_ -split '  ', 2
+    if ((Get-FileHash -Algorithm SHA256 -LiteralPath $file -ErrorAction Stop).Hash -ne $expected) {
+        throw "SHA-256 mismatch for $file"
+    }
+}
+```
+
+下面的第一条指标命令只需 Python 标准库。它从归档的逐径复数 CIR、原始候选和真值重算 SNR、覆盖、中断时长、感知命中及 MAE，同时输出一个指定频偏下的复数信道值。如果 `py -3.11` 无法发现本机解释器，可以用明确的 Python 3.11 可执行文件路径运行前两条命令。
 
 ```powershell
 py -3.11 -I tools/review_research_result.py docs/research-v2.0-road-joint.json docs/research-v1.4-deployment.json
@@ -36,7 +47,20 @@ py -3.11 -m venv .venv-rt
 py -3.11 -I tools/review_research_result.py review-output/road-joint-from-rt.json review-output/deployment.json
 ```
 
-使用 Node.js 24，在 `frontend` 运行 `npm.cmd ci` 和 `npm.cmd run dev`，打开 `http://127.0.0.1:5173/?mode=offline`，选择 `docs/research-v2.0-road-joint.json`。核对覆盖计数、目标命中与末尾样本。旧版本的覆盖扫描 JSON 仍使用同一入口。地图预览位于 `frontend/public/research/west-oakland-v1.2.svg`。
+## 核对导出和离线回读
+
+使用 Node.js 24，在 `frontend` 执行以下构建和浏览器回归命令。已有 Chrome 时可选择下面的浏览器渠道。
+
+```powershell
+npm.cmd ci
+npm.cmd run build
+$env:RADIO_BROWSER_CHANNEL = 'chrome'
+$env:RADIO_TEST_RT = '0'
+$env:RADIO_PYTHON = (Resolve-Path ../.venv/Scripts/python.exe).Path
+npm.cmd test
+```
+
+用 `npm.cmd run dev` 打开 `http://127.0.0.1:5173/?mode=offline`，待页面加载后断网。依次导入 `review-output/road-joint.json` 和 `review-output/road-joint-from-rt.json`（如执行了 CUDA 复算）。核对两站覆盖、目标检出、中断时长及首末采样点的时间、E/N/U 坐标和目标读数。查看网络日志中的 `/api/` 请求数。旧版本的覆盖扫描 JSON 仍使用同一入口。地图预览位于 `frontend/public/research/west-oakland-v1.2.svg`。
 
 ## 阶段证据
 
@@ -50,12 +74,20 @@ py -3.11 -I tools/review_research_result.py review-output/road-joint-from-rt.jso
 | V1.6 感知 | [双目标分离与近邻合峰](research-v1.6-sensing.md) |
 | V2.0 联合对照 | [同一历史地图、轨迹和时刻上的通信与感知](research-v2.0-road-joint.md) |
 
-## 请复核者记录
+## 复核和签收记录
 
-- 角色、复核日期、是否参加过核心实现、操作系统和硬件、Python/Node/Sionna 版本及实际后端。
-- 输出文件和哈希、执行命令、覆盖和检测结果、逐径时延与档案的比较、非确定性差异及影响、遇到的问题和所需帮助。
-- 结论适用的地图、载频、单径或反射设置、数据许可和模型假设。West Oakland 输入为 OpenStreetMap 历史数据，原始建筑高度和业务测量未经现场校准。 [输入及许可](../examples/west-oakland/README.md)
+独立复核者提交下表及对应文件。负责人在收到回执后记录验收结论，双方填写实际日期。各指标的归档参考和适用范围见 [V2.0 联合实验](research-v2.0-road-joint.md)。West Oakland 输入为 OpenStreetMap 历史数据，原始建筑高度和业务测量未经现场校准。 [输入及许可](../examples/west-oakland/README.md)
+
+| 待填写项 | 返回内容 |
+| --- | --- |
+| 复核人和日期 | 姓名或可追溯标识、角色、日期、是否参加核心实现 |
+| 输入和环境 | ZIP 与配置 SHA-256，操作系统、硬件、Python、NumPy、Node、浏览器和所用 RT 后端及版本 |
+| 指标复算 | 两站覆盖、累计中断时长、目标检出、距离与径向速度 MAE，附命令、输出及 SHA-256 |
+| 实际 CUDA 证据 | 新求解的逐径时延与归档比较，或核验过的既有 CUDA 记录链接；注明复核环境是否实际重跑 |
+| 构建和回读 | CPU 回归结果、离线读入的导出文件、检查过的图表及样本、`/api/` 请求数和截图 |
+| 差异和复核结论 | 逐项填写通过、失败或未验证，记录差异对结论的影响与所需帮助 |
+| 负责人验收 | 负责人及日期、引用的复核回执、通过或退回及理由 |
 
 ## 通往 V10.0 的待验收条件
 
-V3.0 需要第二案例共用实验入口及独立复核。V4.0–V6.0 需要更多有可追溯许可的道路、按整场景留出以及独立复算。V7.0 需要冻结策略、候选和判据后再取得新评价输入。当前标准库工具已对开发样例做本地预验，V8.0 还需复核正式 V7.0 记录。V9.0 需要外部团队独立提出并完成实验，V9.1 需要接手人实际演练升级与回退。V10.0 需审查上述记录并由项目负责人确认。现场、硬件及 AI 分支以附件列明的条件启动。
+V3.0 的两案例共用入口见[双案例复算](research-v3.0-two-case.md)，阶段独立复核待完成。V4.0–V6.0 需要更多有可追溯许可的道路、按整场景留出以及独立复算。V7.0 需要冻结策略、候选和判据后再取得新评价输入。当前标准库工具已对开发样例做本地预验，V8.0 还需复核正式 V7.0 记录。V9.0 需要外部团队独立提出并完成实验，V9.1 需要接手人实际演练升级与回退。V10.0 需审查上述记录并由项目负责人确认。现场、硬件及 AI 分支以附件列明的条件启动。

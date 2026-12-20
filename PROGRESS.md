@@ -1,5 +1,47 @@
 # 开发进度
 
+## 研究 V10.0 本地候选 · 2026-12-19
+
+沿研究路线补齐了本地可执行的地图留出、冻结决策、交换和恢复材料。研究 V3.0 的独立复核和签收尚待归档，V9.0 需外部团队完成新课题，V9.1 需实际维护接手人独立执行，V10.0 正式验收仍待这些证据。[候选成果及复算](docs/research-v10-candidate.md)
+
+- V4.0 在 Oakland 7th Street 开发组和 Bern Marktgasse 留出组实算。Bern 覆盖 10/37 → 37/37，检出 10/74 → 65/74；Oakland 覆盖已满。V6.0 另在 Zürich Limmatquai 留出实算，覆盖持平、检出 66/74 → 63/74。逐场景报告保留缺链路、按基线遮挡分层和空间分块敏感性范围。
+- V5.x 另建 Windows CPU 环境，用锁定依赖复算三条路，输出均与原 CUDA 联合记录逐字节一致。地理隔离检查拒绝同源副本和近邻走廊；独立 CUDA 安装待补。
+- V7.0 在获取 Basel 和 Martigny 数据前各自留档决策。Basel 触发几何弃权。保留基线方案在 Martigny 的覆盖和检出分别为 37/37 和 66/74，候选为 28/37 和 39/74。
+- V8.0 从 Bern 的 CSV 复算复信道探针、覆盖、检出及两项 MAE，错单位被拒绝。V9.1 本地旧包、当前实现、恢复旧包的 West Oakland 输出 SHA-256 相同。新图和旧记录均可从工作台断网回读。前端生产构建和 CUDA 浏览器 14/14 通过。
+- 2026-12-20 整理正式送审操作清单 `artifacts/research-v10.0/RadioTwin-6G-V10.0-正式验收操作清单.md`。从同一候选 ZIP 在独立目录实跑清单中的 CPU 复算、CSV 核对及旧版安装、格式迁移和回退。三份道路复算和三次 West Oakland 历史回放均与归档逐字节一致。前端构建、Offline 浏览器回读和 Bern 地图重新导入通过。外部实跑与负责人签收待回执。
+- 2026-12-20 验证人葛丰源（本地 AI 代理协助执行命令与核对）依据验收操作清单在独立目录 `artifacts/research-v10.0/acceptance-run-2026-12-20/` 完整复验候选包（ZIP SHA-256 `04C1EBA5...F9BA33`，210/210 文件校验通过）。干净 CPU 复算（Bern/Zürich/Martigny 与 v4/v6/v7 评分）、V7 冻结与 Basel 弃权哈希链、独立 `.venv-rt` CUDA 重算 Zürich（`cuda_ad_mono_polarized`，部署与联合结果均逐字节一致）、Bern CSV 交换与 120 kHz 复信道探针、前端构建与 Chrome 159 Offline 断网回读截图、28/28 后端单测、嵌套 `previous-review.zip` V3.0 双案例、V9.0 卢塞恩新道路端到端技术演练（`way 24751258`，CUDA 与平台 CPU 回放一致）及 V9.1 旧版/升级/迁移/回退三次 West Oakland 复算（均为 `A5A19DFA...`）均通过。按第 4 节签收判据，技术复验全部通过，但因缺少外部独立团队 V9.0 回执、独立维护接手人 V9.1 回执及外部人工 V3.0/V10.0 复核签收，正式签收结论仍为「退回补证」，详见 `artifacts/research-v10.0/acceptance-run-2026-12-20/V10.0-验收实测与签收审阅报告.md`。
+
+## 研究 V3.1–V3.3 本地候选 · 2026-12-19
+
+按阶段完成本地构建、实算和复核材料。V3.0 的独立复核回执及负责人验收仍待归档，V3.1–V3.3 结果保留为本地候选。现有工作台为软件 v7.0。
+
+- V3.1 冻结自由空间、程序化路口和 West Oakland 三案例，共用 `backend.verify_road_joint`。CPU 复算、两次实际 CUDA 重跑及图表重建完成。解析 100 m 单程时延为 333.564095 ns，距离与径向速度估计在半栅格范围内。两次 RT 的逐径时延和 SNR 差为 0，历史联合结果仍逐字节一致。[固定基准](docs/research-v3.1-benchmark.md)
+- V3.2 实际 CUDA 复算北向 −1、0、+1 m 三种轨迹。零偏移逐字节恢复归档，三个试验中的几何直达时延方向及量级核对通过。原候选站 B 三组均通过覆盖和检出门槛，命中目标的距离和速度 MAE 均较高。[轨迹敏感性](docs/research-v3.2-trajectory-sensitivity.md)
+- V3.3 比较三个固定站位，各跑三组相同轨迹。东南边缘最差组覆盖提升 39.13 个百分点，最小检出改善 15.22 个百分点。西侧对照虽然每组覆盖改善 8.70 个百分点，三组均违反感知约束。[站位对照](docs/research-v3.3-site-robustness.md)
+- `pip check`、Ruff、27 项 Python 单测、`verify_isac_v7`、现有 CUDA 交通数值验证和前端生产构建通过。Chrome CPU 为 11 通过、3 项 CUDA 用例按设计跳过，CUDA 为 14/14。390 px 断网回读覆盖三类来源，核对摘要、末尾样本和来源混淆拒绝，API 请求为零。Windows CPU/CUDA 日志和原始记录位于 `artifacts/research-v3.1/`、`artifacts/research-v3.2/` 和 `artifacts/research-v3.3/`。
+- V4.0 待核对前置阶段复核，并取得第二条地理独立、可复算和分发的真实地图道路及留出轨迹。按路线图在留出求解前固定策略、站位选择和判据。
+
+## 研究 V3.0 双案例入口 · 2026-12-12
+
+状态为 `ready_for_review`。按负责人 2026-12-12 的明确指示推进本地实现。`backend.verify_road_joint` 用同一命令运行 West Oakland 和程序化路口，读取归档或实际执行 Sionna RT，复用 OFDM 感知、统计、导出和离线回读。工作台版本为 v7.0。[复算步骤、参数及数据许可](docs/research-v3.0-two-case.md)
+
+- RTX 4060 Laptop GPU 上实际重跑两例，`tools/review_research_result.py` 从逐径 CIR、候选和真值复算。West Oakland 照旧生成 31/38 与 38/38 的覆盖、50/76 与 72/76 的检出。新逐径输出和 V2.0 联合结果均与原归档逐字节一致。程序化路口两站的覆盖为 14/23 与 17/23，检出为 25/46 与 32/46，中断时长为 4.8 s 与 3.0 s。命中目标的距离及速度 MAE 同时上升，详见[实验记录](docs/research-v3.0-two-case.md#本地结果)。
+- 程序化路口的 CPU 复算与 CUDA 重复运行均生成相同的联合结果，逐径 CUDA 复算也与归档逐字节相同。46 个站位与采样配对的直射状态都与几何一致，95 条路径的最大绝对时延偏差为 0.000043 ns。`backend.verify_rt`、`backend.verify_traffic` 及 `backend.verify_experiments` 通过。
+- `pip check`、Ruff、Python 单测（26/26）、前端生产构建和 CPU 浏览器回归（11 项通过、3 项 CUDA 用例按设计跳过）通过，CUDA 浏览器 14/14 通过。Chrome 在 390 px 断网回读两例时核对了场景来源、覆盖、检出、中断时长和末尾样本，零 API 请求。
+- 另在干净 Windows 目录用锁定依赖从本地缓存复装 CPU 和前端环境，复算两例结果与归档逐字节相同，Python 单测、生产构建和双案例离线回读均通过。待独立复核者复跑两例，并由负责人验收 V3.0。复核包、运行日志和本地证据在 `artifacts/research-v3.0/`。
+- 负责人确认 V3.0 尚待独立复核。已重新校验送审 ZIP 内的 135 项文件哈希，并在同目录添加 `V3.0-独立复核与验收表.md`，供复核人填写实际记录和负责人签收。包的 SHA-256 为 `61cd4e258e726f37bdfa8832b78c8e74158c221b84c1c9bed67ca54a747cd19a`。
+
+## 研究 V2.0 交接预验 · 2026-12-12
+
+状态为 `ready_for_review`。本地与跟踪的 `origin/main` 以 `ebc1c83` 为基线，工作台版本为 v7.0。原复核包使用软件 6.0.0，包内 119 个清单文件哈希均通过，随包长期路线图与原件 SHA-256 相同。
+
+- 从复核 ZIP 重新解压，用 Windows 11、Python 3.11.8 和本地 wheel 缓存复装锁定的 CPU 依赖。`pip check`、`python -m unittest discover -s backend/tests -v`（14/14）及 `python -m backend.verify_road_joint --config examples/west-oakland/joint.json --output <文件>` 通过。当前仓库基线也复跑了联合实验。三次联合结果（复核包 CPU、复核包 CUDA 链路、当前仓库 CPU）均与归档逐字节相同，SHA-256 为 `a5a19dfa6267acd97deb4fb038bb4caf6014638e1acd392b46c65488922ac732`。
+- 用项目 `.venv-rt` 从原始 West Oakland 几何实算 `backend.verify_road_deployment`。RTX 4060 Laptop GPU、驱动 610.88、Sionna RT 2.2.1、Mitsuba 3.9.1、Dr.Jit 1.5.0，后端为 `cuda_ad_mono_polarized`。生成 198 条路径，逐径记录与部署归档逐字节相同。联合实验的通信和感知仍分别使用 3 GHz RT 和 24 GHz 解析回波，求解种子为 42，OFDM 配置种子为 20261203。
+- `python -I tools/review_research_result.py` 从原始 CIR 和导出数据复算。A/B 两站覆盖为 31/38 和 38/38，累计中断为 1.608 s 和 0 s，目标检出为 50/76 和 72/76，距离 MAE 为 2.248 m 和 2.625 m，径向速度 MAE 为 0.158 m/s 和 0.152 m/s。结论适用于 West Oakland 历史地图上的仿真轨迹。
+- 复核包前端用 Node 24.15.0 完成 `npm.cmd ci --offline`、`npm.cmd run build`。Chrome 158.0.8127.109 在 Vite 生产预览下 CPU 浏览器回归 10 项通过、3 项 CUDA 用例按设计跳过，同一套用例启用实际 CUDA 后 13/13 通过。390 px 断网回读核对了 CPU 与 CUDA 两份新导出的文件、摘要和第 1、19、38 个采样点，零 API 请求。命令、日志、导出和截图在本地 `artifacts/research-review/v2-preflight-2026-12-12/`。
+- 项目负责人在对话中确认 West Oakland 开发路段的通感仿真验收通过，提供的复核依据为 gefengyuan、2026-12-12，并指示继续研究 V3.0。负责人确认已记录，独立复核的原始回执和日志仍待归档。[复核及签收项](docs/research-review.md#复核和签收记录)
+- 按负责人委托，V3.0 的第二案例选用仓库现有程序化路口及车道，用于检查同一实验流程能否在两类场景中复算单站站位变化对沿线通信覆盖和目标检出的影响。后续真实道路留出仍按长期路线相应阶段验收。
+
 ## v7.0 性能复核 · 2026-12-12
 
 状态为 `ready_for_review`。只优化 OS-CFAR 的训练样本布局。周期扩展后的输入窗口写入连续的训练向量，并在同一缓冲区中选取第 30 个顺序统计量。保留 7×7 窗口、3×3 保护区、周期边界、Pfa 标定及 API 输出。

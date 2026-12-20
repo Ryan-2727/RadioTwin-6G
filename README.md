@@ -102,6 +102,12 @@ The `POST /api/isac/ofdm/road` endpoint combines the procedural urban geometry w
 
 The [long-term research review guide](docs/research-review.md) includes a versioned West Oakland map, measured computational timings, CUDA reference runs and the independent recalculation commands for the development-route comparison.
 
+The [two-case research experiment](docs/research-v3.0-two-case.md) runs West Oakland and the procedural intersection through the same CLI. It supports fresh CUDA tracing, CPU replay from the archived CIR and offline inspection of both exports.
+
+The [fixed three-case benchmark](docs/research-v3.1-benchmark.md) adds an analytic reference and reproducible plots. The [trajectory sensitivity experiment](docs/research-v3.2-trajectory-sensitivity.md) and [fixed-site comparison](docs/research-v3.3-site-robustness.md) record the tested conditions and per-case results.
+
+The [local V10.0 research candidate](docs/research-v10-candidate.md) records geographic holdout results, a frozen prospective decision, CSV interchange and the local rollback rehearsal. The guide lists the evidence still needed for independent acceptance.
+
 This command sends the [100 m baseline](examples/free-space-100m.json) from the repository root to the running CPU or CUDA API.
 
 ```powershell
