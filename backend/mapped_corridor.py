@@ -48,3 +48,25 @@ def trace_corridor(config):
             "frequency_hz": FREQUENCY_HZ, **solver_metadata(), "trace": TRACE_OPTIONS,
             "speed_m_s": scene["speed_m_s"], "noise_mw": NOISE_MW, "transmit_powers_dbm": {"single_a": [POWER_DBM]},
             "limits": {"coverage_sinr_db": MIN_SINR_DB}, "samples": samples}
+
+
+def trace_corridor_clutter(config, *, frequency_hz=24e9):
+    """Trace 24 GHz monostatic static clutter paths at each corridor station."""
+    from .ray_tracing import TRACE_OPTIONS, configure, incoherent_power_dbm, solver_metadata, trace_paths
+
+    scene = read_corridor(config)
+    stations = [tuple(point) for point in scene["stations_m"]]
+    sites = []
+    with TemporaryDirectory() as folder:
+        model = load_mesh_scene(Path(folder) / "corridor.ply", scene["buildings"])
+        for index, radar in enumerate(stations):
+            configure(model, radar, radar, frequency_hz, 0)
+            paths = trace_paths(model, radar, radar, los=False)
+            gain_db = incoherent_power_dbm(paths, 0)
+            amplitude_scale = 10 ** (-gain_db / 20) if gain_db is not None else 0.0
+            sites.append({"site_index": index, "radar_m": list(radar), "path_count": len(paths),
+                          "incoherent_gain_db": gain_db, "amplitude_scale": amplitude_scale, "paths": paths})
+    return {"kind": "research_road_clutter", "schema_version": 1, "mode": "ray_traced", "axes": scene["axes"],
+            "scene_id": MAPPED_ID, "dataset_id": scene["dataset_id"], "map_sha256": config["map_sha256"],
+            "frequency_hz": frequency_hz, "normalization": "unit_vehicle_reference_power",
+            **solver_metadata(), "trace": {**TRACE_OPTIONS, "los": False}, "sites": sites}

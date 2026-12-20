@@ -1,5 +1,10 @@
 # 开发进度
 
+## 优先级 2A · OSM 24 GHz RT 静态杂波与 2×2 波束联合基准 · 2026-12-20
+
+- 在 `backend/mapped_corridor.py` 新增 `trace_corridor_clutter`（24 GHz 同址一次镜面反射静态杂波），新建 `backend/verify_road_clutter_beam.py` 与 CPU 单测 `backend/tests/test_road_clutter_beam.py`，在同一随机种子下对照 clean、RT 静态杂波、复域 MTI+遮蔽 CA-CFAR 及 2×2 五码字波束+Hann/MTI/OS-CFAR/插值四条件，并拆分报告运动车与停放目标命中率。
+- RTX 4060（`cuda_ad_mono_polarized`）实算 Zürich（站 0/1 各 2 条 24 GHz 静态径）与 Martigny（站 0/1 各 4 条静态径），CPU 回放均与 CUDA 实算逐字节一致。Zürich B 通信覆盖由 31/37 恢复至 37/37、运动车距离 MAE 由 2.673 m 降至 0.108 m；Martigny B 通信覆盖由 25/37 恢复至 28/37、可见车距 MAE 由 2.975 m 降至 0.093 m。Ruff 与后端单测 38/38 通过。[实验与复算](docs/research-v10.2-clutter-beam-joint.md)
+
 ## 优先级 1 · 发布收口与 14/14 CUDA 回归 · 2026-12-20
 
 - 扩展 `.github/workflows/cpu-checks.yml`：Ruff 覆盖 `backend tools`，补齐 `backend.verify_road_joint`（West Oakland / 程序化路口）复算与 `tools/exchange_road_evidence.py` CSV 交换核验。
