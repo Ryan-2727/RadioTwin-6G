@@ -186,6 +186,7 @@ export function RoadCorridor3D({ result, site, index, buildings, stations, parke
       slot.pos.setXYZ(0, start.x, start.y, start.z);
       slot.pos.setXYZ(1, end.x, end.y, end.z);
       slot.pos.needsUpdate = true;
+      slot.line.geometry.computeBoundingSphere();
       slot.dist.setX(0, 0);
       slot.dist.setX(1, start.distanceTo(end));
       slot.dist.needsUpdate = true;

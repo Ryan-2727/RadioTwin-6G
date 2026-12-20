@@ -1108,12 +1108,46 @@ async function reviewRoadRecord(filename, sceneLabel) {
       }
       assert.equal(await page.evaluate(() => window.document.documentElement.scrollWidth), 1440);
       await page.screenshot({ path: 'test-results/road-joint-bern-overlay-desktop.png', fullPage: true });
+      await slider.press('Home');
       await page.getByRole('button', { name: '3D scene' }).click();
       const canvas3d = page.locator('canvas[aria-label="3D OSM road corridor scene"]');
       await canvas3d.waitFor();
+      await canvas3d.scrollIntoViewIfNeeded();
       const box3d = await canvas3d.boundingBox();
       assert.ok(box3d && box3d.width > 300 && box3d.height > 200);
       await page.screenshot({ path: 'test-results/road-joint-bern-3d-desktop.png', fullPage: true });
+
+      // Count the two-vertex sightlines submitted by the renderer, independent of their color or occlusion.
+      await canvas3d.evaluate((canvas) => {
+        const gl = canvas.getContext('webgl2');
+        const drawArrays = gl.drawArrays.bind(gl);
+        canvas.dataset.sightlineDraws = '0';
+        gl.drawArrays = (mode, first, count) => {
+          if (mode === gl.LINE_STRIP && count === 2) canvas.dataset.sightlineDraws++;
+          drawArrays(mode, first, count);
+        };
+      });
+      await page.getByRole('group', { name: '3D corridor camera controls' }).getByRole('button', { name: 'Top' }).click();
+      const sightlineDraws = () => canvas3d.evaluate((canvas) => new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve(Number(canvas.dataset.sightlineDraws))));
+      }));
+      assert.ok(await sightlineDraws() >= 2, 'the sightlines are drawn in the Bern overview');
+      await canvas3d.scrollIntoViewIfNeeded();
+      const { x, y, width, height } = await canvas3d.boundingBox();
+      // Pan the Bern overview to the far end of the route, then zoom to a small area around sample 37.
+      await page.mouse.move(x + width / 2, y + height / 2);
+      await page.mouse.down({ button: 'right' });
+      await page.mouse.move(x + width / 2 - 0.35 * height, y + height / 2 - 0.05 * height);
+      await page.mouse.up({ button: 'right' });
+      await page.mouse.wheel(0, -5000);
+      await sightlineDraws();
+      await canvas3d.evaluate((canvas) => { canvas.dataset.sightlineDraws = '0'; });
+      await slider.press('ArrowRight');
+      assert.equal(await sightlineDraws(), 0, 'the early sightlines are outside the zoomed view');
+      await slider.press('End');
+      assert.equal(await slider.inputValue(), String(record.samples.length - 1));
+      assert.ok(await sightlineDraws() > 0, 'the moved vehicle sightline is drawn in the zoomed view');
+
       await page.setViewportSize({ width: 390, height: 844 });
       assert.equal(await page.evaluate(() => window.document.documentElement.scrollWidth), 390);
       await page.getByRole('button', { name: '2D ENU' }).click();

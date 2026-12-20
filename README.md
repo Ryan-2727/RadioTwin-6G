@@ -166,9 +166,9 @@ The city and materials are procedural and uncalibrated. The RT solver uses ideal
 
 ## 中文说明
 
-**面向智能交通的交互式三维无线传播和 OFDM 通感工作台（软件 v7.0 + 研究 V10.1）。** 工作台支持自由空间解析、CUDA 射线追踪、轨迹回放、参数扫描、断网离线复核（含等比例 ENU 走廊视口、本地 SHA-256 校验的 OSM 建筑轮廓叠加与双站 SNR 曲线）以及 **ISAC**（单目标、联合 OFDM、道路杂波对照、Hann/OS-CFAR/插值与 RT 耦合）。命令行额外提供多走廊断点续跑批量入口 `tools/run_road_batch.py` 与冻结 OSM 道路 2×2 阵列码本对照 `backend.verify_road_arrays`。
+**面向智能交通的交互式三维无线传播和 OFDM 通感工作台（软件 v7.0 + 研究 V10.2）。** 工作台支持自由空间解析、CUDA 射线追踪、轨迹回放、参数扫描、断网离线复核（含 2D ENU / 3D OSM 走廊视口、本地 SHA-256 校验的地图和双站 SNR 曲线）以及 **ISAC**（单目标、联合 OFDM、道路杂波对照、Hann/OS-CFAR/插值与 RT 耦合）。命令行额外提供多走廊断点续跑 `tools/run_road_batch.py`、冻结 OSM 道路 2×2 阵列码本对照 `backend.verify_road_arrays` 和 24 GHz 静态杂波联合基准 `backend.verify_road_clutter_beam`。
 
-射线追踪采用程序化或导入的理想化混凝土几何，材料和天线未经实测校准；轨迹回放展示离散准静态快照。详见 [路线图](plan.md)、[V10.1 道路增强记录](docs/research-v10.1-road-enhancements.md) 和 [进度记录](PROGRESS.md)。
+射线追踪采用程序化或导入的理想化混凝土几何，材料和天线未经实测校准。轨迹回放展示离散准静态快照。详见 [路线图](plan.md)、[V10.1 道路增强记录](docs/research-v10.1-road-enhancements.md)、[V10.2 杂波与波束联合基准](docs/research-v10.2-clutter-beam-joint.md) 和 [进度记录](PROGRESS.md)。
 
 ## License and attribution
 

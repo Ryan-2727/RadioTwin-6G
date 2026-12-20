@@ -1,5 +1,11 @@
 # 开发进度
 
+## 研究 V10.2 审计修复 · 2026-12-20
+
+- Bern 3D 动态视线更新后重算包围球，继续复用顶点与线长缓冲区。新增断网浏览器回归，在俯视局部放大后切换到第 37 个样本，核对实际提交的视线绘制。该场景在旧代码上因视线未提交而失败，修复后通过。
+- V10.2 将 `0.66%–1.33%` 明确标为完整仿真的零多普勒功率占比，并说明运动目标回波与噪声均可能产生泄漏。README 和 CHANGELOG 区分软件 v7.0 与研究 V10.2。
+- 本地 `npm.cmd run build` 通过，Chrome `npm.cmd test` 的 CPU 回归 11 项通过、3 项 CUDA 用例按配置跳过，RTX 4060 CUDA 回归 14/14 通过。`pip check`、Ruff 和后端单测 38/38 通过。使用 `backend.verify_road_joint` 在系统临时目录复算 West Oakland 和程序化路口，两份结果与归档逐字节相同，SHA-256 分别保持 `a5a19dfa6267acd97deb4fb038bb4caf6014638e1acd392b46c65488922ac732` 和 `c3d23a84f4e6f16d72661e9457ad6f6a4f2876219d02a2c0464f2f6f7ad989de`。本轮仅在本地验证。
+
 ## 优先级 2B · Three.js 真实 OSM 走廊 3D 视口 · 2026-12-20
 
 - 新增 `frontend/src/RoadCorridor3D.tsx` 并在 `RoadJointMap.tsx` 接入 `2D ENU / 3D scene` 切换及 `Perspective / Top / Reset camera` 视角控制。按与工作台一致的 ENU 映射 `[E, N, U] → (E, U, -N)` 拉伸本地 SHA-256 校验通过的 OSM 建筑高度（`height_m`），联动渲染路侧基站 A/B 立杆、轨迹点覆盖状态、3D 车辆/停放目标与实时视距/遮挡连线，全程断网 `/api/` 请求为 0。
