@@ -1,5 +1,12 @@
 # 开发进度
 
+## 研究 V10.0 送审包与 V10.2 审核修补 · 2026-12-20
+
+- 修补核验与导入工具边界缺陷：`tools/review_research_result.py` 新增 `site_tx_power_dbm` 逐站发射功率校验；`tools/exchange_road_evidence.py` 强制同功率导出并在 `review` 独立重算校验 `total_outage_s`；`tools/prepare_mapped_corridor.py` 支持仓库根目录以外的输出路径。新增单测 `backend/tests/test_review_and_exchange.py`。
+- 修补主线细节：`frontend/src/RoadCorridor3D.tsx` 将 `THREE.GridHelper` 纳入 `disposables` 释放；`docs/research-v10.2-clutter-beam-joint.md` 补全 `OS-CFAR` 未屏蔽零多普勒行与 ±1 速度格容差对 MTI 停放目标残留命中的说明；`docs/research-v10-external-review.md` 扩充为与正式清单逐项对齐的完整回执模板。
+- 重建 V10.0 候选送审包与外层补证转发包（保留原 V10.0 全部 `evidence/*` 原始数据不变，仅合入 `vite 8.4.4`、工具边界修补与完整回执模板）：新候选包 SHA-256 为 `b58ad1b919d156d028efdaacb0b434bc141daf0e61070e645d109855a2c67b0d`（210/210 校验通过），外层转发包 `SHA256SUMS.txt` 改用 UTF-8 BOM 并更新两份清单（补齐 `-Encoding UTF8`、跨平台 CRLF/LF 说明、V7 六文件哈希命令、V7 本机时间戳边界及 V10.0/V10.2 版本分离注记），新外层转发包 SHA-256 为 `68f97669072f64224f382d485ce128dd375339b40aa94f70160edc38a05f0b28`。
+- 实测验证：主仓库 `pip check`、Ruff、后端单测 **41/41**、`npm audit`（0 漏洞）、Vite 8.4.4 构建（286 ms）与 Chrome CPU 回归 **11/11**（3 项 CUDA 按配置跳过）全部通过；新转发包在干净目录实测通过 PowerShell 5.1 默认与 `-Encoding UTF8` 双重哈希校验、候选包 210/210 校验、Bern CSV `total_outage_s` 重算、West Oakland 归档哈希保持 `a5a19dfa...`、以及符号链接路径下 `npm audit`（0 漏洞）与生产构建（328 ms）。
+
 ## 研究 V10.2 审计修复 · 2026-12-20
 
 - Bern 3D 动态视线更新后重算包围球，继续复用顶点与线长缓冲区。新增断网浏览器回归，在俯视局部放大后切换到第 37 个样本，核对实际提交的视线绘制。该场景在旧代码上因视线未提交而失败，修复后通过。

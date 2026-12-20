@@ -9,7 +9,7 @@ import math
 from pathlib import Path
 from statistics import mean
 
-from review_research_result import check, close, read_run
+from review_research_result import check, close, read_run, site_tx_power_dbm
 
 UNITS = {"coordinates": "east,north,up in metres", "carrier": "Hz", "delay": "ns", "power": "dBm",
          "snr": "dB", "time": "s", "complex": "real,imag", "missing": "empty cell"}
@@ -48,10 +48,12 @@ def export(joint, deployment, folder):
               "paths": write_table(folder, "paths", ("side", "sample", "delay_ns", "cir_real", "cir_imag"), paths),
               "targets": write_table(folder, "targets", ("side", "sample", "name", "range_m", "velocity_m_s",
                                                          "estimated_range_m", "estimated_velocity_m_s"), targets)}
+    site_powers = [site_tx_power_dbm(raw, result["configuration"][f"{side}_site_index"]) for side in SIDES]
+    check(close(site_powers[0], site_powers[1]), "Exchange schema v1 requires equal baseline and comparison tx_dbm")
     metadata = {"schema_version": 1, "units": UNITS, "carrier_hz": raw["frequency_hz"], "solver_mode": raw["mode"],
                 "run_id": result["id"], "source_result_sha256": sha256(joint.read_bytes()).hexdigest(),
                 "deployment_sha256": sha256(deployment.read_bytes()).hexdigest(),
-                "tx_dbm": raw["transmit_powers_dbm"]["single_a"][0], "noise_dbm": result["communication"]["noise_dbm"],
+                "tx_dbm": site_powers[0], "noise_dbm": result["communication"]["noise_dbm"],
                 "threshold_db": result["communication"]["coverage_threshold_db"], "tables": tables, "reference": expected}
     (folder / "metadata.json").write_text(json.dumps(metadata, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
@@ -76,15 +78,20 @@ def review(folder):
     for side in SIDES:
         observed = [row for row in samples if row["side"] == side]
         covered = 0
-        for row in observed:
+        outage = 0.0
+        for index, row in enumerate(observed):
             terms = grouped.get((side, row["sample"]), [])
             gain = math.fsum(abs(coeff) ** 2 for coeff, _ in terms)
             snr = meta["tx_dbm"] + 10 * math.log10(gain) - meta["noise_dbm"] if gain else None
             check(close(snr, float(row["snr_db"]) if row["snr_db"] else None), "CSV path and SNR mismatch")
-            covered += snr is not None and snr >= meta["threshold_db"]
+            if snr is not None and snr >= meta["threshold_db"]:
+                covered += 1
+            elif index + 1 < len(observed):
+                outage += float(observed[index + 1]["time_s"]) - float(row["time_s"])
         truth = [row for row in targets if row["side"] == side]
         hits = [row for row in truth if row["estimated_range_m"]]
-        counts = {"samples": len(observed), "covered": covered, "target_trials": len(truth), "target_hits": len(hits)}
+        counts = {"samples": len(observed), "covered": covered, "total_outage_s": outage,
+                  "target_trials": len(truth), "target_hits": len(hits)}
         for name, truth_key, estimate_key in (("range_mae_m", "range_m", "estimated_range_m"),
                                               ("radial_mae_m_s", "velocity_m_s", "estimated_velocity_m_s")):
             counts[name] = mean(abs(float(row[estimate_key]) - float(row[truth_key])) for row in hits) if hits else None

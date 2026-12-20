@@ -18,6 +18,24 @@ def close(a, b):
     return (a is None and b is None) or (a is not None and b is not None and math.isclose(a, b, abs_tol=1e-9))
 
 
+def site_tx_power_dbm(raw, site):
+    powers = raw["transmit_powers_dbm"]
+    single_a = powers["single_a"]
+    check(isinstance(single_a, list) and len(single_a) >= 1 and math.isfinite(single_a[0]), "Invalid single_a transmit power")
+    tx_dbm = float(single_a[0])
+    if "single_b" in powers:
+        single_b = powers["single_b"]
+        check(isinstance(single_b, list) and len(single_b) >= 1 and math.isfinite(single_b[0]), "Invalid single_b transmit power")
+        if site == 1:
+            tx_dbm = float(single_b[0])
+    if "equal_per_site" in powers:
+        per_site = powers["equal_per_site"]
+        check(isinstance(per_site, list) and site < len(per_site) and math.isfinite(per_site[site]),
+              "Invalid equal_per_site transmit power")
+        check(close(float(per_site[site]), tx_dbm), f"Inconsistent per-site transmit power at site {site}")
+    return tx_dbm
+
+
 def read_run(result_path, deployment_path):
     deployment_bytes = deployment_path.read_bytes()
     raw = json.loads(deployment_bytes)
@@ -39,6 +57,7 @@ def read_run(result_path, deployment_path):
     complex_probe = None
     for condition in ("baseline", "comparison"):
         site = result["configuration"][f"{condition}_site_index"]
+        tx_dbm = site_tx_power_dbm(raw, site)
         covered, observed, ranges, speeds, outage = 0, 0, [], [], 0.0
         for index, (point, source) in enumerate(zip(result["samples"], raw["samples"], strict=True)):
             check(point["time_s"] == source["time_s"] and point["vehicle_position_m"] == source["rx_m"],
@@ -46,7 +65,7 @@ def read_run(result_path, deployment_path):
             paths = source["links"][site]["paths"]
             coefficients = [complex(row["cir_real"], row["cir_imag"]) for row in paths]
             gain = math.fsum(abs(value) ** 2 for value in coefficients)
-            power_dbm = raw["transmit_powers_dbm"]["single_a"][0] + 10 * math.log10(gain) if gain else None
+            power_dbm = tx_dbm + 10 * math.log10(gain) if gain else None
             reported = point[condition]
             snr_db = power_dbm - noise_dbm if power_dbm is not None else None
             check(close(power_dbm, reported["received_power_dbm"]) and close(snr_db, reported["snr_db"]),

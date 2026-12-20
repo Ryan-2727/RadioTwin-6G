@@ -139,8 +139,13 @@ def main():
              **prepare(source, args.anchor, protocol, args.way_id)}
     args.output.mkdir(parents=True)
     dump(map_path, scene)
+    resolved_map = map_path.resolve()
+    try:
+        stored_map_path = resolved_map.relative_to(ROOT).as_posix()
+    except ValueError:
+        stored_map_path = resolved_map.as_posix()
     config = {"schema_version": 1, "scene_id": MAPPED_ID, "dataset_id": args.dataset_id, "axes": AXES,
-              "map_path": map_path.resolve().relative_to(ROOT).as_posix(), "map_sha256": sha256(map_path.read_bytes()).hexdigest(),
+              "map_path": stored_map_path, "map_sha256": sha256(map_path.read_bytes()).hexdigest(),
               "stations_m": scene["stations_m"], "baseline_site_index": 0, "comparison_site_index": 1,
               "reference_range_m": 40, "reference_echo_snr_db": 0, "pfa": 0.001,
               **{key: protocol[key] for key in ("coverage_minimum_improvement_pp", "detection_maximum_loss_pp", "seed")}}

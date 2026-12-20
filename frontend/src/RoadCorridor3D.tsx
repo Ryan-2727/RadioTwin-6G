@@ -80,7 +80,7 @@ export function RoadCorridor3D({ result, site, index, buildings, stations, parke
     ground.position.set(center.x, -0.05, center.z);
     scene.add(ground);
 
-    const grid = new THREE.GridHelper(gridSize, Math.min(48, Math.round(gridSize / 10)), 0x2f4659, 0x1d2d3b);
+    const grid = track(new THREE.GridHelper(gridSize, Math.min(48, Math.round(gridSize / 10)), 0x2f4659, 0x1d2d3b));
     grid.position.set(center.x, 0.01, center.z);
     scene.add(grid);
 
