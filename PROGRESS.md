@@ -1,5 +1,11 @@
 # 开发进度
 
+## P2 · 研究 V10.3 `6G-ISAC-Lab` 高动态时域 ICI 与两径遮挡集成 · 2026-12-20
+
+- 完成姊妹仓库 `6G-ISAC-Lab` Phase 4/5 收口（新增 4 项 Phase 5 自动化单测 `tests/test_phase5_mobility_multipath.py`，全仓 20/20 通过，按阶段提交 `af3095a` / `02272eb` 并推送至 `6G-ISAC-Lab` 的 `origin/main`）。
+- 在 `RadioTwin-6G` 新增 `backend/isac_high_mobility.py`、`backend/verify_road_high_mobility.py` 与 `backend/tests/test_isac_high_mobility.py`，将 `6G-ISAC-Lab` Phase 5（`02272eb`）已验证的时域 ICI、逐采样帧内距离走动及两径 LOS/NLOS 遮挡回波接入 24 GHz 共享帧与冻结 OSM 走廊对照，保持既有 V2.0–V10.2 默认接口与归档哈希零变更。[方法与实测记录](docs/research-v10.3-high-mobility-integration.md)
+- 实测结果：24 GHz 速度扫描量化了 10 m/s 城区 ICI 仅 `0.058%`、60–120 m/s 升至 `2.088%–8.145%`（与解析理论公式偏差 <0.11%）；在 Martigny B 站 29 个建筑遮挡点上，两径 NLOS 模型在 10 m/s 与 60 m/s 下均触发 `29/29` 副径误锁（+29.28 m、反号速度）。Ruff、后端单测 **47/47**、`npm audit`（0 漏洞）、Vite 8.4.4 构建与 Chrome CPU 回归 **11/11** 全部通过。
+
 ## P0 单团队 V10.0 / V3.0 技术验收收口 · 2026-12-20
 
 - 推送提交 [fe06e57](https://github.com/Ryan-2727/RadioTwin-6G/commit/fe06e579309348ff83cf1db908268a01ec61c955) 触发的远端 **CPU checks** [run 50625588595](https://github.com/Ryan-2727/RadioTwin-6G/actions/runs/50625588595) 通过。
