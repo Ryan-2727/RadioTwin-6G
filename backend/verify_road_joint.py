@@ -4,30 +4,30 @@ import argparse
 import json
 import math
 from hashlib import sha256
+from os import linesep
 from pathlib import Path
 from statistics import mean
 
 import numpy as np
 
 from .isac import complex_noise, point_echo, range_doppler_power, waveform_metadata
+from .mapped_corridor import MAPPED_ID
 from .ofdm_joint import analyze_spectrum
 from .propagation import C_M_S
-from .verify_oakland_map import ROOT, SOURCE, blockers, import_scene
+from .research_road_cases import AXES, DEPLOYMENTS, FREE_SPACE_ID, FREQUENCY_HZ, free_space_deployment, target_inputs, trace_deployment
 
 FRAME = (256, 128)
-DEPLOYMENT = ROOT / "docs/research-v1.4-deployment.json"
 
 
-def target_state(name, tx, position, velocity, buildings, reference_range):
+def target_state(name, tx, position, velocity, blocked, blocker_key, reference_range):
     distance = math.dist(tx, position)
     speed = sum((a - b) * v for a, b, v in zip(tx, position, velocity)) / distance
-    blocked = blockers(tx, position, buildings)
     return {"name": name, "position_m": position, "radial_velocity_m_s": speed, "range_m": distance,
             "round_trip_delay_ns": 2e9 * distance / C_M_S, "direct_visible": not blocked,
-            "blocking_osm_way_ids": blocked, "echo_db_re_reference": -40 * math.log10(distance / reference_range)}
+            blocker_key: blocked, "echo_db_re_reference": -40 * math.log10(distance / reference_range)}
 
 
-def sensing_snapshot(tx_grid, noise, truth, pfa):
+def sensing_snapshot(tx_grid, noise, truth, pfa, include_spectrum=False):
     echo = noise.copy()
     for target in truth:
         if target["direct_visible"]:
@@ -51,7 +51,10 @@ def sensing_snapshot(tx_grid, noise, truth, pfa):
                                        if match is not None else None)
         if match is not None:
             used.add(match)
-    return {"targets": truth, "detections": detections, "unmatched_candidates": len(detections) - len(used)}
+    snapshot = {"targets": truth, "detections": detections, "unmatched_candidates": len(detections) - len(used)}
+    if include_spectrum:
+        snapshot["spectrum"] = {key: result[key] for key in ("range_m", "velocity_m_s", "relative_power_db")}
+    return snapshot
 
 
 def summarize(rows, key, coverage_threshold_db):
@@ -70,19 +73,37 @@ def summarize(rows, key, coverage_threshold_db):
             "unmatched_candidates": sum(row[key]["sensing"]["unmatched_candidates"] for row in rows)}
 
 
-def verify(configuration, deployment_path=DEPLOYMENT):
-    source_bytes = SOURCE.read_bytes()
-    source = json.loads(source_bytes)
-    geometry = import_scene(source)
-    deployment_bytes = deployment_path.read_bytes()
+def verify(configuration, deployment_path=None, *, spectrum_sample=None):
+    scene_id = configuration["scene_id"]
+    if deployment_path is None and scene_id == MAPPED_ID:
+        raise ValueError("Mapped corridors require --deployment or --deployment-output.")
+    if deployment_path is None and scene_id == FREE_SPACE_ID:
+        deployment_bytes = serialize_deployment(free_space_deployment(configuration))
+    else:
+        deployment_bytes = (deployment_path or DEPLOYMENTS[scene_id]).read_bytes()
+    return evaluate(configuration, deployment_bytes, spectrum_sample=spectrum_sample)
+
+
+def serialize_deployment(deployment):
+    return (json.dumps(deployment, indent=2, allow_nan=False) + "\n").replace("\n", linesep).encode()
+
+
+def evaluate(configuration, deployment_bytes, *, spectrum_sample=None):
+    source_hash, attribution, parked, blocker_key, scene_blockers = target_inputs(configuration)
     deployment = json.loads(deployment_bytes)
-    source_hash = sha256(source_bytes).hexdigest()
-    assert source_hash == deployment["input_sha256"] and configuration["scene_id"] == deployment["scene_id"]
-    parked_road = next(road for road in geometry["roads"] if road["osm_way_id"] == configuration["parked_target_road_way_id"])
-    parked = (*parked_road["centerline_m"][configuration["parked_target_node_index"]], configuration["target_height_m"])
+    if (configuration.get("axes", AXES) != AXES or deployment.get("axes", AXES) != AXES
+            or deployment["frequency_hz"] != FREQUENCY_HZ):
+        raise ValueError(f"Expected {AXES} and a communication carrier of 3e9 Hz.")
+    expected_mode = "analytic" if configuration["scene_id"] == FREE_SPACE_ID else "ray_traced"
+    if (source_hash != deployment["input_sha256"] or configuration["scene_id"] != deployment["scene_id"]
+            or deployment["mode"] != expected_mode
+            or configuration.get("stations_m", deployment["stations_m"]) != deployment["stations_m"]):
+        raise ValueError("Deployment does not match the configured scene and stations.")
     noise_dbm = 10 * math.log10(deployment["noise_mw"])
     rows = []
     samples = deployment["samples"]
+    if spectrum_sample is not None and not 0 <= spectrum_sample < len(samples):
+        raise ValueError(f"Spectrum sample must be between 0 and {len(samples) - 1}.")
     for index, sample in enumerate(samples):
         rx = sample["rx_m"]
         begin, end = (samples[index:index + 2] if index + 1 < len(samples) else samples[index - 1:index + 1])
@@ -96,13 +117,15 @@ def verify(configuration, deployment_path=DEPLOYMENT):
         for key in ("baseline", "comparison"):
             site = configuration[f"{key}_site_index"]
             tx = deployment["stations_m"][site]
-            truth = [target_state(name, tx, point, motion, geometry["buildings"], configuration["reference_range_m"])
+            truth = [target_state(name, tx, point, motion, scene_blockers(tx, point), blocker_key,
+                                  configuration["reference_range_m"])
                      for name, point, motion in (("vehicle", rx, velocity), ("parked", parked, (0, 0, 0)))]
             link = sample["links"][site]
             rss = link["rx_at_30_dbm_dbm"]
             row[key] = {"received_power_dbm": rss, "snr_db": rss - noise_dbm if rss is not None else None,
                         "path_count": len(link["paths"]),
-                        "sensing": sensing_snapshot(grid, noise, truth, configuration["pfa"])}
+                        "sensing": sensing_snapshot(grid, noise, truth, configuration["pfa"],
+                                                    include_spectrum=key == "baseline" and index == spectrum_sample)}
         rows.append(row)
 
     limit_db = deployment["limits"]["coverage_sinr_db"]
@@ -111,10 +134,10 @@ def verify(configuration, deployment_path=DEPLOYMENT):
     delta_detection = 100 * (comparison["target_hit_fraction"] - baseline["target_hit_fraction"])
     return {"kind": "research_road_joint", "schema_version": 1, "id": sha256(
                 (source_hash + sha256(deployment_bytes).hexdigest() + json.dumps(configuration, sort_keys=True)).encode()
-            ).hexdigest(), "scene_id": configuration["scene_id"], "axes": "east,north,up in metres",
+            ).hexdigest(), "scene_id": configuration["scene_id"], "axes": AXES,
             "configuration": configuration, "source_sha256": source_hash,
-            "deployment_sha256": sha256(deployment_bytes).hexdigest(), "map_attribution": source["attribution"],
-            "communication": {"mode": "ray_traced", "carrier_hz": deployment["frequency_hz"],
+            "deployment_sha256": sha256(deployment_bytes).hexdigest(), "map_attribution": attribution,
+            "communication": {"mode": deployment["mode"], "carrier_hz": deployment["frequency_hz"],
                               "backend": deployment["variant"], "engine": deployment["engine"],
                               "noise_dbm": noise_dbm, "coverage_threshold_db": limit_db},
             "sensing": {"mode": "analytic", "model": "direct-monostatic-point-target", "waveform": waveform_metadata(*FRAME)},
@@ -127,9 +150,30 @@ def verify(configuration, deployment_path=DEPLOYMENT):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True)
-    parser.add_argument("--deployment", type=Path, default=DEPLOYMENT)
+    deployment = parser.add_mutually_exclusive_group()
+    deployment.add_argument("--deployment", type=Path, help="Replay a matching deployment JSON.")
+    deployment.add_argument("--deployment-output", "--trace-output", type=Path,
+                            help="Compute the deployment and save its path data before replay.")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--spectrum-sample", type=int, help="Export the baseline range-Doppler grid at this zero-based sample.")
     args = parser.parse_args()
-    evidence = verify(json.loads(args.config.read_bytes()), args.deployment)
+    configuration = json.loads(args.config.read_bytes())
+    scene_id = configuration.get("scene_id")
+    if configuration.get("schema_version") != 1 or scene_id not in (*DEPLOYMENTS, FREE_SPACE_ID, MAPPED_ID):
+        parser.error("Unsupported road experiment configuration.")
+    path_arguments = [path.resolve() for path in (args.config, args.deployment, args.deployment_output, args.output)
+                      if path is not None]
+    if len(set(path_arguments)) != len(path_arguments):
+        parser.error("Configuration, deployment and joint paths must be different.")
+    try:
+        if args.deployment_output is not None:
+            compute = free_space_deployment if scene_id == FREE_SPACE_ID else trace_deployment
+            deployment_bytes = serialize_deployment(compute(configuration))
+            evidence = evaluate(configuration, deployment_bytes, spectrum_sample=args.spectrum_sample)
+            args.deployment_output.write_bytes(deployment_bytes)
+        else:
+            evidence = verify(configuration, args.deployment, spectrum_sample=args.spectrum_sample)
+    except (ValueError, KeyError, OSError) as error:
+        parser.error(str(error))
     args.output.write_text(json.dumps(evidence, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(json.dumps({key: evidence[key] for key in ("baseline", "comparison", "meets_improvement_criteria")}, indent=2))

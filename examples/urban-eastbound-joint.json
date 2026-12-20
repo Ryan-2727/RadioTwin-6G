@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "scene_id": "urban-eastbound",
+  "baseline_site_index": 0,
+  "comparison_site_index": 1,
+  "stations_m": [[-7, 35, 13], [-7, -35, 13]],
+  "parked_target_m": [4, 7, 2],
+  "reference_range_m": 40,
+  "reference_echo_snr_db": 0,
+  "pfa": 0.001,
+  "coverage_minimum_improvement_pp": 5,
+  "detection_maximum_loss_pp": 5,
+  "seed": 20261203
+}

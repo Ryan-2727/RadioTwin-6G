@@ -79,8 +79,18 @@ def import_scene(source):
     assert abs(cross(*(control["local_m"] for control in controls[:3]))) > 1
     assert all(control["delta_m"] <= COORD_TOL_M for control in controls)
 
+    buildings, excluded = project_buildings(source["buildings"], origin)
+    return {"origin_lonlat_deg": origin, "controls": controls,
+            "roads": [{"osm_way_id": row["id"], "name": row["name"],
+                       "centerline_m": [project(origin, vertex) for vertex in row["lonlat_deg"]]}
+                      for row in roads.values()],
+            "buildings": buildings, "excluded_building_way_ids": excluded,
+            "tx_m": (*project(origin, station), 6), "trajectory_m": [(*project(origin, point), 2) for point in route]}
+
+
+def project_buildings(features, origin):
     buildings, excluded = [], []
-    for item in source["buildings"]:
+    for item in features:
         ring = [project(origin, vertex) for vertex in item["lonlat_deg"]]
         footprint = hull(ring)
         footprint_area = area(footprint)
@@ -99,12 +109,7 @@ def import_scene(source):
             height_m, height_source = DEFAULT_HEIGHT_M, "assumed_9m"
         buildings.append({"osm_way_id": item["id"], "footprint_m": footprint, "height_m": height_m,
                           "height_source": height_source, "original_to_hull_area": area(ring) / footprint_area})
-    return {"origin_lonlat_deg": origin, "controls": controls,
-            "roads": [{"osm_way_id": row["id"], "name": row["name"],
-                       "centerline_m": [project(origin, vertex) for vertex in row["lonlat_deg"]]}
-                      for row in roads.values()],
-            "buildings": buildings, "excluded_building_way_ids": excluded,
-            "tx_m": (*project(origin, station), 6), "trajectory_m": [(*project(origin, point), 2) for point in route]}
+    return buildings, excluded
 
 
 def load_mesh_scene(path, buildings):

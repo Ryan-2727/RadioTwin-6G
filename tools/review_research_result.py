@@ -26,6 +26,8 @@ def read_run(result_path, deployment_path):
           "Unsupported dataset version")
     check(result["axes"] == "east,north,up in metres" and result["communication"]["carrier_hz"] == 3e9
           and result["sensing"]["waveform"]["carrier_hz"] == 24e9, "Unsupported coordinates or frequency units")
+    check(raw.get("axes", result["axes"]) == result["axes"] and raw["frequency_hz"] == result["communication"]["carrier_hz"]
+          and raw["mode"] == result["communication"]["mode"], "Inconsistent communication source or units")
     check(result["source_sha256"] == raw["input_sha256"] and result["scene_id"] == raw["scene_id"]
           and result["deployment_sha256"] == sha256(deployment_bytes).hexdigest(), "Wrong source run")
     check(len(result["samples"]) == len(raw["samples"]) > 1, "Mismatched sample count")

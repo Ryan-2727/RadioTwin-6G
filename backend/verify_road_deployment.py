@@ -10,12 +10,11 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from .ray_tracing import TRACE_OPTIONS, configure, incoherent_power_dbm, solver_metadata, trace_paths
+from .research_road_cases import BANDWIDTH_HZ, MIN_SINR_DB, NOISE_FIGURE_DB, NOISE_MW, TEMPERATURE_K
 from .verify_oakland_map import FREQUENCY_HZ, POWER_DBM, SOURCE, import_scene, load_mesh_scene
 
 SPACING_M, SPEED_M_S = 3, 10
-BANDWIDTH_HZ, TEMPERATURE_K, NOISE_FIGURE_DB = 20e6, 290, 7
-MIN_SINR_DB, COVERAGE_IMPROVEMENT_PP, MAX_P5_LOSS_DB = 5, 5, 3
-NOISE_MW = 1000 * 1.380649e-23 * TEMPERATURE_K * BANDWIDTH_HZ * 10 ** (NOISE_FIGURE_DB / 10)
+COVERAGE_IMPROVEMENT_PP, MAX_P5_LOSS_DB = 5, 3
 
 
 def received_mw(power_dbm):
