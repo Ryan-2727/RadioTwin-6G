@@ -1027,7 +1027,9 @@ async function reviewRoadRecord(filename, sceneLabel) {
   const document = await readFile(new URL(`../../docs/${filename}`, import.meta.url), 'utf8');
   const record = JSON.parse(document);
   const api = [];
+  const problems = [];
   page.on('request', (request) => { if (request.url().includes('/api/')) api.push(request.url()); });
+  page.on('pageerror', (error) => problems.push(error.message));
   const open = (data) => picker.setInputFiles({ name: 'road.json', mimeType: 'application/json', buffer: Buffer.from(data) });
   try {
     await page.goto(`${url}?mode=offline`);
@@ -1043,12 +1045,97 @@ async function reviewRoadRecord(filename, sceneLabel) {
       assert.ok((await row.innerText()).includes(`${record[option].target_hits}/${record[option].target_trials}`));
       assert.equal(await row.locator('td').last().innerText(), record[option].total_outage_s.toFixed(2));
     }
-    await page.getByRole('slider', { name: 'Road sample' }).press('End');
+    const map = page.locator('svg[aria-label="Road corridor ENU view"]');
+    const chart = page.getByRole('img', { name: 'Road SNR comparison' });
+    await map.waitFor();
+    await chart.waitFor();
+    assert.equal(await map.getByRole('button', { name: /^Road sample / }).count(), record.samples.length);
+    const stationCount = record.configuration.stations_m?.length ?? 0;
+    assert.equal(await map.locator('.road-map-station').count(), stationCount);
+    assert.equal(await map.locator('.road-map-parked').count(), 1);
+    for (const [option, label] of [['baseline', 'Baseline A'], ['comparison', 'Comparison B']]) {
+      const commands = (await chart.locator(`path[aria-label="${label}"]`).getAttribute('d')).match(/[ML]/g) ?? [];
+      const expected = record.samples.flatMap((row, i) => row[option].snr_db === null ? []
+        : [i === 0 || record.samples[i - 1][option].snr_db === null ? 'M' : 'L']);
+      assert.deepEqual(commands, expected);
+    }
+    const slider = page.getByRole('slider', { name: 'Road sample' });
+    const cursor = chart.locator('.road-snr-cursor');
+    const startCursor = await cursor.getAttribute('x1');
+    await slider.press('End');
     await page.getByText(`Sample ${record.samples.length}/${record.samples.length}`, { exact: false }).waitFor();
-    assert.equal(await page.getByRole('table', { name: 'Paired road sample' }).locator('tbody tr').count(), 4);
+    assert.match(await map.locator('[aria-current="step"]').getAttribute('aria-label'), new RegExp(`^Road sample ${record.samples.length} ·`));
+    assert.notEqual(await cursor.getAttribute('x1'), startCursor);
+    const sampleTable = page.getByRole('table', { name: 'Paired road sample' });
+    assert.equal(await sampleTable.locator('tbody tr').count(), 4);
     assert.equal(await page.evaluate(() => window.document.documentElement.scrollWidth), 390);
     const screenshot = `research-${record.scene_id}-offline-mobile.png`;
     await page.screenshot({ path: `test-results/${screenshot}`, fullPage: true });
+    const mapPicker = page.getByLabel('Open corridor map JSON');
+    if (record.scene_id === 'osm-road-corridor') {
+      const bern = fileURLToPath(new URL('../../examples/research-v4.0/bern/map.json', import.meta.url));
+      const zurich = fileURLToPath(new URL('../../examples/research-v4.0/zurich-west/map.json', import.meta.url));
+      const buildings = JSON.parse(await readFile(bern, 'utf8')).buildings;
+      const polygons = map.locator('.road-map-building');
+      const loadBern = async () => {
+        await mapPicker.setInputFiles(bern);
+        await page.getByText(`${buildings.length} building footprints verified`, { exact: false }).waitFor();
+        assert.equal(await polygons.count(), buildings.length);
+      };
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      await loadBern();
+      const clickSample = async (number) => {
+        const dot = map.getByRole('button', { name: new RegExp(`^Road sample ${number} ·`) }).locator('.road-map-dot');
+        await dot.scrollIntoViewIfNeeded();
+        const { x, y, width, height } = await dot.boundingBox();
+        await page.mouse.click(Math.round(x + width / 2), Math.round(y + height / 2));
+        assert.equal(await slider.inputValue(), String(number - 1));
+      };
+      const sampleNumber = 6;
+      await clickSample(sampleNumber);
+      assert.notEqual(await cursor.getAttribute('x1'), startCursor);
+      const selected = record.samples[sampleNumber - 1];
+      const rows = sampleTable.locator('tbody tr');
+      assert.equal(await rows.nth(0).locator('td').first().innerText(), selected.baseline.snr_db.toFixed(2));
+      assert.equal(await rows.nth(2).locator('td').first().innerText(), selected.comparison.snr_db.toFixed(2));
+      const focus = page.getByLabel('Site focus');
+      for (const [key, marker] of [['comparison', 'B'], ['baseline', 'A']]) {
+        await focus.selectOption(key);
+        assert.equal(await map.locator('.road-map-station[data-active="true"]').getAttribute('aria-label'), `Station ${marker}`);
+        assert.deepEqual(await map.locator('line title').allTextContents(), selected[key].sensing.targets.map((target, i) =>
+          `${i === 0 ? 'Vehicle' : 'Parked target'} · ${target.direct_visible ? 'Direct visible' : 'Blocked'}`));
+        assert.equal(await map.locator('.road-map-point[data-covered="true"]').count(), record[key].covered);
+      }
+      assert.equal(await page.evaluate(() => window.document.documentElement.scrollWidth), 1440);
+      await page.screenshot({ path: 'test-results/road-joint-bern-overlay-desktop.png', fullPage: true });
+      await page.setViewportSize({ width: 390, height: 844 });
+      assert.equal(await page.evaluate(() => window.document.documentElement.scrollWidth), 390);
+      await page.screenshot({ path: 'test-results/road-joint-bern-overlay-mobile.png', fullPage: true });
+      await clickSample(24);
+
+      await mapPicker.setInputFiles(zurich);
+      await page.getByRole('alert').filter({ hasText: 'Map SHA-256 does not match' }).waitFor();
+      assert.equal(await polygons.count(), 0);
+      await mapPicker.setInputFiles({ name: 'invalid-map.json', mimeType: 'application/json', buffer: Buffer.from('{') });
+      await page.getByRole('alert').filter({ hasText: 'This map file is not valid JSON' }).waitFor();
+      assert.equal(await polygons.count(), 0);
+      await loadBern();
+      await open(await readFile(new URL('../../docs/research-v2.0-road-joint.json', import.meta.url), 'utf8'));
+      await page.getByText('Historical West Oakland map', { exact: false }).waitFor();
+      assert.equal(await polygons.count(), 0);
+      assert.equal(await mapPicker.count(), 0);
+      await open(document);
+      await mapPicker.waitFor();
+      assert.equal(await polygons.count(), 0);
+      const wrongStations = structuredClone(record);
+      wrongStations.configuration.stations_m[0][0]++;
+      await open(JSON.stringify(wrongStations));
+      await mapPicker.setInputFiles(bern);
+      await page.getByRole('alert').filter({ hasText: 'Map stations do not match' }).waitFor();
+      assert.equal(await polygons.count(), 0);
+    } else {
+      assert.equal(await mapPicker.count(), 0);
+    }
     for (const mutate of [
       (data) => { data.schema_version = 2; },
       (data) => { data.axes = 'north,east,up in centimetres'; },
@@ -1065,6 +1152,7 @@ async function reviewRoadRecord(filename, sceneLabel) {
       assert.equal(await page.getByRole('table', { name: 'Road site summary' }).count(), 0);
     }
     assert.deepEqual(api, []);
+    assert.deepEqual(problems, []);
   } finally {
     await page.close();
   }

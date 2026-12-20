@@ -1,5 +1,10 @@
 # 开发进度
 
+## 第 3 项 · Offline 道路联合回读 · 2026-12-20
+
+- 新增等比例 ENU（m）道路视口、站位焦点与逐样本覆盖/视距联动，以及以时间（s）为横轴的双站 SNR（dB）曲线。缺链路处留空，原联合结果校验原样保留。OSM 叠加仅绘制通过本地 SHA-256、数据集、坐标轴和站位一致性校验的地图。
+- `npm.cmd run build` 通过。Chrome CPU 测试 11 通过、0 失败、3 项 CUDA 用例按配置跳过。断网回读四类场景，Bern 核对 136 个建筑轮廓、拒绝 Zürich 地图和非法 JSON，桌面 1440 px 与窄屏 390 px 均无页面横向溢出，`/api/` 请求为 0。截图见 `frontend/test-results/road-joint-bern-overlay-desktop.png` 和 `frontend/test-results/road-joint-bern-overlay-mobile.png`，待协调者独立审查。
+
 ## 研究 V10.1 道路增强 · 2026-12-20
 
 - 核对 10 份本地结果及回放记录的 SHA-256。CPU 回放中，Hann＋OS-CFAR＋峰值插值令 Zürich 和 Martigny 基线站检出均从 66/74 增至 74/74。已归档的 CUDA 阵列结果中，候选站固定 0° 到五码字选优的覆盖分别为 31/37 → 37/37、25/37 → 28/37。历史回放记录中 16/16 份不同内容的归档逐字节一致。本轮 Ruff 和后端单测 32/32 通过。[实验记录](docs/research-v10.1-road-enhancements.md)

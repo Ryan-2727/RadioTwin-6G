@@ -1,18 +1,23 @@
 import { useState } from 'react';
 import { isRecord } from './experiment';
+import { RoadJointMap } from './RoadJointMap';
+import { RoadJointSnr } from './RoadJointSnr';
 
 const options = ['baseline', 'comparison'] as const;
 const roadScenes = ['west-oakland-osm-2016', 'urban-eastbound', 'free-space-road', 'osm-road-corridor'] as const;
-type Option = typeof options[number];
+export type RoadSite = typeof options[number];
 type RoadScene = typeof roadScenes[number];
 type Summary = { covered: number; samples: number; target_hits: number; target_trials: number; total_outage_s: number };
 type Candidate = { range_m: number; velocity_m_s: number };
 type Target = { name: string; range_m: number; radial_velocity_m_s: number; direct_visible: boolean;
+  position_m?: unknown;
   matched_candidate_index: number | null; range_error_m: number | null; velocity_error_m_s: number | null };
 type Snapshot = { snr_db: number | null; sensing: { targets: Target[]; detections: Candidate[] } };
-type Sample = Record<Option, Snapshot> & { time_s: number; vehicle_position_m: [number, number, number] };
-export type RoadJointRecord = Record<Option, Summary> & {
+type Sample = Record<RoadSite, Snapshot> & { time_s: number; vehicle_position_m: [number, number, number] };
+export type RoadJointRecord = Record<RoadSite, Summary> & {
   kind: 'research_road_joint'; id: string; scene_id: RoadScene;
+  axes: string; source_sha256: string;
+  configuration: { dataset_id?: unknown; stations_m?: unknown; baseline_site_index?: unknown; comparison_site_index?: unknown };
   communication: { mode: 'analytic' | 'ray_traced'; coverage_threshold_db: number; carrier_hz: number; backend: string };
   sensing: { waveform: { carrier_hz: number } }; samples: Sample[];
 };
@@ -79,6 +84,7 @@ export function validRoadJointRecord(value: unknown): value is RoadJointRecord {
 
 export function RoadJointReview({ result }: { result: RoadJointRecord }) {
   const [index, setIndex] = useState(0);
+  const [site, setSite] = useState<RoadSite>('baseline');
   const sample = result.samples[index];
   const labels = { baseline: 'Baseline site', comparison: 'Comparison site' };
   const freeSpace = result.communication.mode === 'analytic';
@@ -102,8 +108,15 @@ export function RoadJointReview({ result }: { result: RoadJointRecord }) {
     <div className="ray-actions experiment-controls">
       <label>Road sample<input type="range" min={0} max={result.samples.length - 1} value={index}
         onChange={(event) => setIndex(event.target.valueAsNumber)} /></label>
+      <label>Site focus<select value={site} onChange={(event) => setSite(event.target.value === 'comparison' ? 'comparison' : 'baseline')}>
+        {options.map((key) => <option key={key} value={key}>{labels[key]}</option>)}
+      </select></label>
     </div>
     <p className="model-note">Sample {index + 1}/{result.samples.length} · {number(sample.time_s)} s · E/N/U {sample.vehicle_position_m.map(number).join(' / ')} m</p>
+    <div className="road-review-plots">
+      <RoadJointMap result={result} site={site} index={index} onSelect={setIndex} />
+      <RoadJointSnr result={result} index={index} />
+    </div>
     <div className="ray-table-scroll" tabIndex={0} aria-label="Scrollable target sample table">
       <table className="ray-table road-review-table" aria-label="Paired road sample">
         <thead><tr><th scope="col">Site</th><th scope="col">SNR (dB)</th><th scope="col">Target</th>

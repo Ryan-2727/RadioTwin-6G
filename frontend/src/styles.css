@@ -403,6 +403,66 @@ h1 { margin: 5px 0 7px; font-size: clamp(26px, 3vw, 35px); line-height: 1.12; le
 .ray-table th:first-child { text-align: left; }
 .ray-table td { font-family: var(--mono); }
 .road-review-table th, .road-review-table td { white-space: normal; }
+.road-review-plots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+  margin-top: 12px;
+}
+.road-review-plot {
+  --road-covered: #82dfb1;
+  --road-warning: #ed8b81;
+  --road-building: #334656;
+  --road-plot-bg: #0b131c;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #131f2a;
+}
+.road-review-plot h3 { margin-bottom: 8px; font-size: 14px; }
+.road-review-plot svg { display: block; width: 100%; height: auto; border-radius: 5px; background: var(--road-plot-bg); }
+.road-review-plot svg text { fill: #c6d7e4; font: 14px var(--mono); }
+.road-review-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 9px 0; padding: 0; list-style: none; }
+.road-review-legend li { display: flex; align-items: center; gap: 6px; color: #c6d7e4; font-size: 12px; }
+.road-review-legend i { display: inline-block; }
+.road-key-covered, .road-key-outage, .road-key-parked, .road-key-station, .road-key-building { width: 9px; height: 9px; }
+.road-key-covered, .road-key-outage { border-radius: 50%; }
+.road-key-covered { background: var(--road-covered); }
+.road-key-outage { border: 1px solid var(--road-warning); }
+.road-key-parked { background: var(--amber); transform: rotate(45deg); }
+.road-key-station { border: 1px solid #e7eef4; }
+.road-key-building { background: var(--road-building); }
+.road-key-visible, .road-key-blocked, .road-key-baseline, .road-key-comparison, .road-key-threshold { width: 16px; }
+.road-key-visible, .road-key-baseline { border-top: 2px solid var(--accent); }
+.road-key-blocked { border-top: 2px dashed var(--road-warning); }
+.road-key-comparison { border-top: 2px dashed var(--amber); }
+.road-key-threshold { border-top: 1px dashed #b5c5d3; }
+.road-map-building { fill: var(--road-building); stroke: #596e80; stroke-width: .65; }
+.road-map-route { fill: none; stroke: #8297a8; stroke-width: 1; }
+.road-map-visible { stroke: var(--accent); stroke-width: 2; }
+.road-map-blocked { stroke: var(--road-warning); stroke-width: 2; stroke-dasharray: 5 3; }
+.road-map-station rect { fill: var(--road-plot-bg); stroke: #e7eef4; stroke-width: 1.5; }
+.road-map-station[data-active="true"] rect { fill: var(--accent); stroke: var(--road-plot-bg); }
+.road-map-parked { fill: var(--amber); stroke: var(--road-plot-bg); }
+.road-map-selected { fill: none; stroke: #fff; stroke-width: 1.5; pointer-events: none; }
+.road-map-point { cursor: pointer; }
+.road-map-point .road-map-dot { fill: var(--road-plot-bg); stroke: var(--road-warning); stroke-width: 1.5; }
+.road-map-point[data-covered="true"] .road-map-dot { fill: var(--road-covered); stroke: var(--road-plot-bg); stroke-width: 1; }
+.road-map-axes path, .road-snr-axis path { fill: none; stroke: #8297a8; }
+.road-snr-axis line { stroke: #2c3b48; }
+.road-snr-threshold { stroke: #b5c5d3; stroke-dasharray: 5 4; }
+.road-snr-cursor { stroke: #e7eef4; stroke-opacity: .65; }
+.road-snr-baseline { color: var(--accent); }
+.road-snr-comparison { color: var(--amber); }
+.road-snr-baseline path, .road-snr-comparison path { fill: none; stroke: currentColor; stroke-width: 2; }
+.road-snr-comparison path { stroke-dasharray: 6 3; }
+.road-snr-baseline circle, .road-snr-comparison circle { fill: currentColor; }
+@media (max-width: 760px) {
+  .road-review-plots { grid-template-columns: minmax(0, 1fr); }
+  .road-review-plot svg text { font-size: 17px; }
+}
 .vehicle-legend { color: var(--amber); }
 .traffic-body { padding: 16px; }
 .traffic-run, .traffic-playback { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
