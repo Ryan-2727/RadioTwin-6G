@@ -4,7 +4,8 @@
 
 - Added optional v7.0 sensing processing (`window`, `cfar_mode`, `interpolate`, `modulation`, `receiver_mode`) to `backend.verify_road_joint` while preserving byte-identical legacy V2.0–V10.0 replay outputs when omitted.
 - Added `backend.verify_road_arrays` for 2×2 planar-array codebook vs fixed broadside beam comparison on frozen OSM corridors (verified on Zürich and Martigny with CUDA RTX 4060).
-- Added interactive Offline ENU corridor plan view, synchronized route SNR chart, and SHA-256-verified optional OSM building footprint overlay in `RoadJointReview` (zero API requests offline).
+- Added interactive Offline ENU corridor plan view, synchronized route SNR chart, and SHA-256-verified optional OSM building footprint overlay (with switchable 2D ENU / Three.js 3D extruded building scene) in `RoadJointReview` (zero API requests offline).
+- Added 24 GHz monostatic RT static clutter tracing (`backend.mapped_corridor.trace_corridor_clutter`) and unified 4-condition clutter/MTI/2×2-beam benchmark (`backend.verify_road_clutter_beam`, verified on Zürich and Martigny with RTX 4060 CUDA and byte-identical CPU replay).
 - Added resumable, atomic multi-corridor batch runner `tools/run_road_batch.py` (roadmap v8.1) with interruption recovery, tamper detection and byte-identical single-run parity.
 - Upgraded frontend `vite` from `8.1.5` to `8.4.4` (`npm audit` reports 0 vulnerabilities; offline cache reinstall verified) and extended CPU CI to lint `tools/` and verify road-joint replay & CSV interchange.
 

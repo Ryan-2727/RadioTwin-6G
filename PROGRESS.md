@@ -1,5 +1,10 @@
 # 开发进度
 
+## 优先级 2B · Three.js 真实 OSM 走廊 3D 视口 · 2026-12-20
+
+- 新增 `frontend/src/RoadCorridor3D.tsx` 并在 `RoadJointMap.tsx` 接入 `2D ENU / 3D scene` 切换及 `Perspective / Top / Reset camera` 视角控制。按与工作台一致的 ENU 映射 `[E, N, U] → (E, U, -N)` 拉伸本地 SHA-256 校验通过的 OSM 建筑高度（`height_m`），联动渲染路侧基站 A/B 立杆、轨迹点覆盖状态、3D 车辆/停放目标与实时视距/遮挡连线，全程断网 `/api/` 请求为 0。
+- `npm.cmd run build`（Vite 8.4.4，254 ms）通过，RTX 4060 全量 Chrome 浏览器回归 **14/14 通过**（覆盖 Bern 136 栋 3D 建筑切换、390 px 无溢出与断网回读），实景截图归档至 `docs/workstation-v7.0-offline-osm-3d.png`。
+
 ## 优先级 2A · OSM 24 GHz RT 静态杂波与 2×2 波束联合基准 · 2026-12-20
 
 - 在 `backend/mapped_corridor.py` 新增 `trace_corridor_clutter`（24 GHz 同址一次镜面反射静态杂波），新建 `backend/verify_road_clutter_beam.py` 与 CPU 单测 `backend/tests/test_road_clutter_beam.py`，在同一随机种子下对照 clean、RT 静态杂波、复域 MTI+遮蔽 CA-CFAR 及 2×2 五码字波束+Hann/MTI/OS-CFAR/插值四条件，并拆分报告运动车与停放目标命中率。

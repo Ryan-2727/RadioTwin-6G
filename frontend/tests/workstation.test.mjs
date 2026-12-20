@@ -1108,7 +1108,16 @@ async function reviewRoadRecord(filename, sceneLabel) {
       }
       assert.equal(await page.evaluate(() => window.document.documentElement.scrollWidth), 1440);
       await page.screenshot({ path: 'test-results/road-joint-bern-overlay-desktop.png', fullPage: true });
+      await page.getByRole('button', { name: '3D scene' }).click();
+      const canvas3d = page.locator('canvas[aria-label="3D OSM road corridor scene"]');
+      await canvas3d.waitFor();
+      const box3d = await canvas3d.boundingBox();
+      assert.ok(box3d && box3d.width > 300 && box3d.height > 200);
+      await page.screenshot({ path: 'test-results/road-joint-bern-3d-desktop.png', fullPage: true });
       await page.setViewportSize({ width: 390, height: 844 });
+      assert.equal(await page.evaluate(() => window.document.documentElement.scrollWidth), 390);
+      await page.getByRole('button', { name: '2D ENU' }).click();
+      await map.waitFor();
       assert.equal(await page.evaluate(() => window.document.documentElement.scrollWidth), 390);
       await page.screenshot({ path: 'test-results/road-joint-bern-overlay-mobile.png', fullPage: true });
       await clickSample(24);

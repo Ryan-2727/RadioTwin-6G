@@ -1,17 +1,18 @@
 import { useRef, useState, type ChangeEvent, type MouseEvent } from 'react';
 import { isRecord } from './experiment';
+import { RoadCorridor3D, type CorridorBuilding } from './RoadCorridor3D';
 import type { RoadJointRecord, RoadSite } from './RoadJointReview';
 
 type Point = [number, number];
 type Position = [number, number, number];
 type Footprint = Point[];
 
-const finite = (value: unknown) => typeof value === 'number' && Number.isFinite(value);
+const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 const isPosition = (value: unknown): value is Position => Array.isArray(value) && value.length === 3 && value.every(finite);
 const isFootprint = (value: unknown): value is Footprint => Array.isArray(value) && value.length >= 3
   && value.every((point) => Array.isArray(point) && point.length === 2 && point.every(finite));
 
-async function readFootprints(file: File, result: RoadJointRecord): Promise<Footprint[]> {
+async function readBuildings(file: File, result: RoadJointRecord): Promise<CorridorBuilding[]> {
   const bytes = await file.arrayBuffer();
   const map: unknown = JSON.parse(new TextDecoder().decode(bytes));
   if (!globalThis.crypto?.subtle) throw new Error('Map verification requires a secure browser context (HTTPS or localhost).');
@@ -30,8 +31,10 @@ async function readFootprints(file: File, result: RoadJointRecord): Promise<Foot
     throw new Error('Map stations do not match this road result.');
   }
   return map.buildings.map((building) => {
-    if (!isRecord(building) || !isFootprint(building.footprint_m)) throw new Error('Invalid corridor map building footprint.');
-    return building.footprint_m;
+    if (!isRecord(building) || !isFootprint(building.footprint_m) || !finite(building.height_m) || building.height_m <= 0) {
+      throw new Error('Invalid corridor map building footprint.');
+    }
+    return { footprint_m: building.footprint_m, height_m: building.height_m };
   });
 }
 
@@ -58,7 +61,8 @@ function projectENU(points: readonly (Point | Position)[]) {
 export function RoadJointMap({ result, site, index, onSelect }: {
   result: RoadJointRecord; site: RoadSite; index: number; onSelect: (index: number) => void;
 }) {
-  const [overlay, setOverlay] = useState<{ filename: string; footprints: Footprint[] }>();
+  const [overlay, setOverlay] = useState<{ filename: string; buildings: CorridorBuilding[] }>();
+  const [viewMode, setViewMode] = useState<'2d' | '3d'>('2d');
   const [error, setError] = useState('');
   const request = useRef(0);
 
@@ -70,8 +74,8 @@ export function RoadJointMap({ result, site, index, onSelect }: {
     setOverlay(undefined);
     setError('');
     try {
-      const footprints = await readFootprints(file, result);
-      if (current === request.current) setOverlay({ filename: file.name, footprints });
+      const buildings = await readBuildings(file, result);
+      if (current === request.current) setOverlay({ filename: file.name, buildings });
     } catch (failure) {
       if (current === request.current) setError(failure instanceof SyntaxError ? 'This map file is not valid JSON.'
         : failure instanceof Error ? failure.message : 'Unable to open the corridor map.');
@@ -88,7 +92,8 @@ export function RoadJointMap({ result, site, index, onSelect }: {
   const [vehicleTarget, parkedTarget] = sample[site].sensing.targets;
   const parked = isPosition(parkedTarget.position_m) ? parkedTarget.position_m : undefined;
   const route = result.samples.map((row) => row.vehicle_position_m);
-  const footprints = overlay?.footprints ?? [];
+  const buildings = overlay?.buildings ?? [];
+  const footprints = buildings.map((building) => building.footprint_m);
   const { point, scale } = projectENU([...route, ...Object.values(stations).filter((station) => station !== undefined),
     ...(parked ? [parked] : []), ...footprints.flat()]);
   const routePoints = route.map(point);
@@ -125,8 +130,16 @@ export function RoadJointMap({ result, site, index, onSelect }: {
   }
 
   return <section className="road-review-plot">
-    <h3>Road corridor ENU view</h3>
-    <svg viewBox={`0 0 ${width} ${height}`} aria-label="Road corridor ENU view">
+    <div className="road-map-head">
+      <h3>Road corridor ENU view</h3>
+      <div className="road-view-toggle" role="group" aria-label="Corridor display mode">
+        <button type="button" aria-pressed={viewMode === '2d'} onClick={() => setViewMode('2d')}>2D ENU</button>
+        <button type="button" aria-pressed={viewMode === '3d'} onClick={() => setViewMode('3d')}>3D scene</button>
+      </div>
+    </div>
+    {viewMode === '3d'
+      ? <RoadCorridor3D result={result} site={site} index={index} buildings={buildings} stations={stations} parked={parked} />
+      : <svg viewBox={`0 0 ${width} ${height}`} aria-label="Road corridor ENU view">
       <g aria-label="OSM building footprints">
         {footprints.map((footprint, i) => <polygon className="road-map-building" key={i} points={footprint.map(point).join(' ')} />)}
       </g>
@@ -167,7 +180,7 @@ export function RoadJointMap({ result, site, index, onSelect }: {
         <path d={`M${474 - scaleMetres * scale} 369v5H474v-5`} />
         <text x={474 - scaleMetres * scale / 2} y="365" textAnchor="middle">{Number(scaleMetres.toPrecision(2))} m</text>
       </g>
-    </svg>
+    </svg>}
     <ul className="road-review-legend">
       <li><i className="road-key-covered" />Covered</li><li><i className="road-key-outage" />Outage</li>
       <li><i className="road-key-parked" />Parked target</li><li><i className="road-key-station" />Station A / B</li>

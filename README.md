@@ -108,9 +108,9 @@ The [fixed three-case benchmark](docs/research-v3.1-benchmark.md) adds an analyt
 
 The [local V10.0 research candidate](docs/research-v10-candidate.md) records geographic holdout results, a frozen prospective decision, CSV interchange and the local rollback rehearsal. The guide lists the evidence still needed for independent acceptance.
 
-The [V10.1 road enhancements](docs/research-v10.1-road-enhancements.md) add optional v7.0 sensing processing (`hann` + `os` CFAR + parabolic interpolation) to `backend.verify_road_joint`, a 2×2 planar-array codebook benchmark (`backend.verify_road_arrays`), a resumable multi-corridor batch runner (`tools/run_road_batch.py`), and an offline ENU corridor + OSM building footprint overlay view:
+The [V10.1 road enhancements](docs/research-v10.1-road-enhancements.md) and [V10.2 clutter & beam joint benchmark](docs/research-v10.2-clutter-beam-joint.md) add optional v7.0 sensing processing (`hann` + `os` CFAR + parabolic interpolation) to `backend.verify_road_joint`, a 2×2 planar-array codebook benchmark (`backend.verify_road_arrays`), a 24 GHz RT monostatic clutter / MTI / beam joint evaluator (`backend.verify_road_clutter_beam`), a resumable multi-corridor batch runner (`tools/run_road_batch.py`), and an offline ENU 2D/3D OSM corridor + extruded building height view:
 
-![RadioTwin-6G Offline road review showing Bern Marktgasse OSM footprints, stations A/B, LoS status and route SNR](docs/workstation-v7.0-offline-osm.png)
+![RadioTwin-6G Offline road review showing Bern Marktgasse 3D extruded OSM buildings, stations A/B, LoS/blockage sightlines and route SNR](docs/workstation-v7.0-offline-osm-3d.png)
 
 This command sends the [100 m baseline](examples/free-space-100m.json) from the repository root to the running CPU or CUDA API.
 
