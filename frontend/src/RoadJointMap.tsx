@@ -40,6 +40,7 @@ async function readBuildings(file: File, result: RoadJointRecord): Promise<Corri
 
 const width = 500;
 const height = 400;
+const emptyBuildings: CorridorBuilding[] = [];
 
 function projectENU(points: readonly (Point | Position)[]) {
   let minE = Infinity, minN = Infinity, maxE = -Infinity, maxN = -Infinity;
@@ -92,7 +93,7 @@ export function RoadJointMap({ result, site, index, onSelect }: {
   const [vehicleTarget, parkedTarget] = sample[site].sensing.targets;
   const parked = isPosition(parkedTarget.position_m) ? parkedTarget.position_m : undefined;
   const route = result.samples.map((row) => row.vehicle_position_m);
-  const buildings = overlay?.buildings ?? [];
+  const buildings = overlay?.buildings ?? emptyBuildings;
   const footprints = buildings.map((building) => building.footprint_m);
   const { point, scale } = projectENU([...route, ...Object.values(stations).filter((station) => station !== undefined),
     ...(parked ? [parked] : []), ...footprints.flat()]);

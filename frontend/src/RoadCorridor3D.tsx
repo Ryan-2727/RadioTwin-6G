@@ -168,12 +168,31 @@ export function RoadCorridor3D({ result, site, index, buildings, stations, parke
       scene.add(parkedMesh);
     }
 
-    // Dynamic sightlines (vehicle & parked)
+    // Dynamic sightlines (preallocated 2-vertex buffers to avoid per-sample GPU buffer allocation)
     const visibleLineMat = track(new THREE.LineBasicMaterial({ color: '#58dbe9' }));
     const blockedLineMat = track(new THREE.LineDashedMaterial({ color: '#ed8b81', dashSize: 2.6, gapSize: 1.8 }));
-    const vehicleLine = new THREE.Line(track(new THREE.BufferGeometry()), visibleLineMat);
-    const parkedLine = new THREE.Line(track(new THREE.BufferGeometry()), visibleLineMat);
-    scene.add(vehicleLine, parkedLine);
+    const makeSightline = () => {
+      const geo = track(new THREE.BufferGeometry());
+      const pos = new THREE.BufferAttribute(new Float32Array(6), 3);
+      const dist = new THREE.BufferAttribute(new Float32Array(2), 1);
+      geo.setAttribute('position', pos);
+      geo.setAttribute('lineDistance', dist);
+      const line = new THREE.Line(geo, visibleLineMat);
+      scene.add(line);
+      return { line, pos, dist };
+    };
+    const updateSightline = (slot: ReturnType<typeof makeSightline>, start: THREE.Vector3, end: THREE.Vector3, visible: boolean) => {
+      slot.line.visible = true;
+      slot.pos.setXYZ(0, start.x, start.y, start.z);
+      slot.pos.setXYZ(1, end.x, end.y, end.z);
+      slot.pos.needsUpdate = true;
+      slot.dist.setX(0, 0);
+      slot.dist.setX(1, start.distanceTo(end));
+      slot.dist.needsUpdate = true;
+      slot.line.material = visible ? visibleLineMat : blockedLineMat;
+    };
+    const vehicleSight = makeSightline();
+    const parkedSight = makeSightline();
 
     const threshold = result.communication.coverage_threshold_db;
     let raf = 0;
@@ -225,22 +244,15 @@ export function RoadCorridor3D({ result, site, index, buildings, stations, parke
       const [vehTarget, parkTarget] = result.samples[sampleIndex][activeSite].sensing.targets;
       if (activePos) {
         const txVec = enuToThree(activePos);
-        vehicleLine.visible = true;
-        vehicleLine.geometry.setFromPoints([txVec, current]);
-        vehicleLine.material = vehTarget.direct_visible ? visibleLineMat : blockedLineMat;
-        if (!vehTarget.direct_visible) vehicleLine.computeLineDistances();
-
+        updateSightline(vehicleSight, txVec, current, vehTarget.direct_visible);
         if (parkedVec) {
-          parkedLine.visible = true;
-          parkedLine.geometry.setFromPoints([txVec, parkedVec]);
-          parkedLine.material = parkTarget.direct_visible ? visibleLineMat : blockedLineMat;
-          if (!parkTarget.direct_visible) parkedLine.computeLineDistances();
+          updateSightline(parkedSight, txVec, parkedVec, parkTarget.direct_visible);
         } else {
-          parkedLine.visible = false;
+          parkedSight.line.visible = false;
         }
       } else {
-        vehicleLine.visible = false;
-        parkedLine.visible = false;
+        vehicleSight.line.visible = false;
+        parkedSight.line.visible = false;
       }
       requestRender();
     };

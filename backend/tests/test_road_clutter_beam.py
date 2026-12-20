@@ -49,8 +49,8 @@ class RoadClutterBeamTests(unittest.TestCase):
     def test_evaluate_clutter_beam_cpu_replay_and_hash_guard(self):
         cfg = json.loads((ROOT / "examples/research-v4.0/zurich-west/joint.json").read_bytes())
         corridor = json.loads((ROOT / cfg["map_path"]).read_bytes())
-        positions = corridor["positions_m"][:4]
-        times = corridor["times_s"][:4]
+        positions = corridor["positions_m"]
+        times = corridor["times_s"]
         clutter_doc = {
             "kind": "research_road_clutter", "schema_version": 1, "mode": "ray_traced",
             "axes": AXES, "scene_id": cfg["scene_id"], "dataset_id": cfg["dataset_id"],
@@ -63,7 +63,10 @@ class RoadClutterBeamTests(unittest.TestCase):
             ],
         }
 
-        def make_array(side, idx, fixed_cov, best_cov, gain):
+        def make_array(side, idx, fixed_cov, best_cov, gain, *, reverse=False):
+            rows = [{"time_s": t, "position_m": p} for t, p in zip(times, positions, strict=True)]
+            if reverse:
+                rows.reverse()
             return {
                 "kind": "research_road_arrays", "schema_version": 1, "mode": "ray_traced",
                 "scene_id": cfg["scene_id"], "dataset_id": cfg["dataset_id"],
@@ -73,22 +76,27 @@ class RoadClutterBeamTests(unittest.TestCase):
                     "fixed": {"covered": fixed_cov, "coverage_fraction": fixed_cov / len(positions)},
                     "best_codebook": {"covered": best_cov, "coverage_fraction": best_cov / len(positions)},
                 },
-                "samples": [{"time_s": t, "position_m": p} for t, p in zip(times, positions, strict=True)],
+                "samples": rows,
             }
 
         cb = serialize_json(clutter_doc)
-        ab = serialize_json(make_array("baseline", 0, 4, 4, 1.2))
-        ac = serialize_json(make_array("comparison", 1, 3, 4, 6.5))
+        ab = serialize_json(make_array("baseline", 0, 37, 37, 1.2))
+        ac = serialize_json(make_array("comparison", 1, 31, 37, 6.5))
 
         first = evaluate_clutter_beam(cfg, cb, ab, ac, clutter_boost_db=12.0)
         second = evaluate_clutter_beam(cfg, cb, ab, ac, clutter_boost_db=12.0)
         self.assertEqual(serialize_json(first), serialize_json(second))
         beam_comp = first["conditions"]["beam_codebook_mti_hann_os"]["comparison"]
-        self.assertEqual(beam_comp["communication"]["covered"], 4)
+        self.assertEqual(beam_comp["communication"]["covered"], 37)
         self.assertAlmostEqual(beam_comp["communication"]["median_paired_gain_db"], 6.5)
         self.assertLess(first["conditions"]["rt_clutter_mti_ca"]["comparison"]["sensing"]["mean_zero_doppler_power_fraction"], 1e-20)
         self.assertLess(beam_comp["sensing"]["mean_zero_doppler_power_fraction"], 0.05)
 
-        bad_clutter = serialize_json({**clutter_doc, "map_sha256": "0" * 64})
-        with self.assertRaises(ValueError):
-            evaluate_clutter_beam(cfg, bad_clutter, ab, ac)
+        # Reject hash mismatch, wrong clutter carrier (e.g. 3 GHz), and reversed comparison trajectory.
+        for bad_cb, bad_ac in (
+            (serialize_json({**clutter_doc, "map_sha256": "0" * 64}), ac),
+            (serialize_json({**clutter_doc, "frequency_hz": 3e9}), ac),
+            (cb, serialize_json(make_array("comparison", 1, 31, 37, 6.5, reverse=True))),
+        ):
+            with self.assertRaises(ValueError):
+                evaluate_clutter_beam(cfg, bad_cb, ab, bad_ac)

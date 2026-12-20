@@ -10,7 +10,7 @@ from statistics import mean
 import numpy as np
 
 from .isac import CARRIER_HZ, complex_noise, point_echo, range_doppler_power, waveform_metadata
-from .mapped_corridor import MAPPED_ID, trace_corridor_clutter
+from .mapped_corridor import MAPPED_ID, read_corridor, trace_corridor_clutter
 from .ofdm_joint import analyze_spectrum, frequency_response
 from .research_road_cases import AXES, target_inputs
 from .verify_road_joint import FRAME, serialize_json, target_state
@@ -129,26 +129,40 @@ def evaluate_clutter_beam(configuration, clutter_bytes, arrays_baseline_bytes, a
     if configuration.get("schema_version") != 1 or configuration.get("scene_id") != MAPPED_ID:
         raise ValueError(f"Expected a frozen {MAPPED_ID} configuration.")
     source_hash, attribution, parked, blocker_key, scene_blockers = target_inputs(configuration)
+    corridor = read_corridor(configuration)
     clutter = json.loads(clutter_bytes)
     arrays = {"baseline": json.loads(arrays_baseline_bytes), "comparison": json.loads(arrays_comparison_bytes)}
 
     if (clutter.get("kind") != "research_road_clutter" or clutter.get("map_sha256") != source_hash
-            or clutter.get("dataset_id") != configuration["dataset_id"]):
-        raise ValueError("Clutter record does not match the frozen corridor configuration.")
+            or clutter.get("dataset_id") != configuration["dataset_id"]
+            or clutter.get("axes") != AXES or clutter.get("frequency_hz") != CARRIER_HZ):
+        raise ValueError("Clutter record does not match the frozen corridor configuration or 24 GHz sensing carrier.")
+    expected_times = corridor["times_s"]
+    expected_positions = corridor["positions_m"]
     for side, record in arrays.items():
+        site_index = configuration[f"{side}_site_index"]
+        expected_tx = corridor["stations_m"][site_index]
         if (record.get("kind") != "research_road_arrays" or record.get("map_sha256") != source_hash
-                or record.get("dataset_id") != configuration["dataset_id"] or record.get("site") != side):
+                or record.get("dataset_id") != configuration["dataset_id"] or record.get("site") != side
+                or record.get("site_index") != site_index or record.get("tx_m") != expected_tx):
             raise ValueError(f"Array record for {side} does not match the frozen corridor configuration.")
+        side_samples = record.get("samples") or []
+        if (len(side_samples) != len(expected_positions)
+                or [s["time_s"] for s in side_samples] != expected_times
+                or [s["position_m"] for s in side_samples] != expected_positions):
+            raise ValueError(f"Array record samples for {side} do not match the frozen corridor trajectory order.")
 
     samples = arrays["baseline"]["samples"]
-    if len(samples) != len(arrays["comparison"]["samples"]):
-        raise ValueError("Baseline and comparison array records differ in sample count.")
     positions = [sample["position_m"] for sample in samples]
     times = [sample["time_s"] for sample in samples]
     if len(positions) < 2:
         raise ValueError("Corridor must contain at least two trajectory samples.")
 
     clutter_by_index = {site["site_index"]: site for site in clutter["sites"]}
+    for side in ("baseline", "comparison"):
+        site_index = configuration[f"{side}_site_index"]
+        if site_index not in clutter_by_index or clutter_by_index[site_index].get("radar_m") != corridor["stations_m"][site_index]:
+            raise ValueError(f"Clutter site for {side} does not match the frozen corridor station.")
     site_vectors = {
         side: clutter_response(clutter_by_index[configuration[f"{side}_site_index"]], FRAME[1], clutter_boost_db)
         for side in ("baseline", "comparison")
