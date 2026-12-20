@@ -8,10 +8,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import numpy as np
-import sionna.rt as rt
 
 from .propagation import C_M_S
-from .ray_tracing import configure, solve_paths, solver_metadata, trace_paths
 from .verify_oakland_map import FREQUENCY_HZ, POWER_DBM, ROOT, SOURCE, import_scene, load_mesh_scene
 
 OFFSETS_HZ = [-10e6, 0, 10e6]
@@ -22,12 +20,16 @@ DEPLOYMENT = ROOT / "docs/research-v1.4-deployment.json"
 
 
 def array_pair(scene):
+    import sionna.rt as rt
+
     scene.tx_array = rt.PlanarArray(num_rows=1, num_cols=2, horizontal_spacing=0.5,
                                    pattern="iso", polarization="V")
     scene.rx_array = scene.tx_array
 
 
 def channel(scene, synthetic_array=True):
+    from .ray_tracing import solve_paths
+
     paths = solve_paths(scene, synthetic_array=synthetic_array)
     return paths.cfr(OFFSETS_HZ, normalize_delays=False, out_type="numpy")[0, :, 0, :, 0, :]
 
@@ -45,6 +47,10 @@ def pairs(h):
 
 
 def controls():
+    import sionna.rt as rt
+
+    from .ray_tracing import configure, trace_paths
+
     known = np.array([[1 + 1j, 2], [0, 1 - 1j]])
     np.testing.assert_allclose(beam(known[:, :, None], 0), [2], rtol=0, atol=1e-12)
     angle = 25
@@ -75,6 +81,8 @@ def controls():
 
 
 def route_comparison():
+    from .ray_tracing import configure
+
     source = SOURCE.read_bytes()
     geometry = import_scene(json.loads(source))
     deployment_bytes = DEPLOYMENT.read_bytes()
@@ -106,6 +114,8 @@ def route_comparison():
 
 
 if __name__ == "__main__":
+    from .ray_tracing import solver_metadata
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()

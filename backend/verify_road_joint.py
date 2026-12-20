@@ -7,16 +7,35 @@ from hashlib import sha256
 from os import linesep
 from pathlib import Path
 from statistics import mean
+from typing import get_args
 
 import numpy as np
 
-from .isac import complex_noise, point_echo, range_doppler_power, waveform_metadata
+from .isac import (
+    PROCESSING_DEFAULTS, CfarMode, Modulation, ReceiverMode, Window, bit_shape, complex_noise, modulate,
+    point_echo, range_doppler_power, waveform_metadata,
+)
 from .mapped_corridor import MAPPED_ID
 from .ofdm_joint import analyze_spectrum
 from .propagation import C_M_S
 from .research_road_cases import AXES, DEPLOYMENTS, FREE_SPACE_ID, FREQUENCY_HZ, free_space_deployment, target_inputs, trace_deployment
 
 FRAME = (256, 128)
+PROCESSING_CHOICES = {"window": get_args(Window), "cfar_mode": get_args(CfarMode),
+                      "interpolate": (False, True), "modulation": get_args(Modulation),
+                      "receiver_mode": get_args(ReceiverMode)}
+
+
+def resolve_processing(options):
+    if not isinstance(options, dict):
+        raise ValueError("processing must be a JSON object.")
+    for key, value in options.items():
+        if key not in PROCESSING_CHOICES:
+            raise ValueError(f"Unsupported processing key: {key}.")
+        choices = PROCESSING_CHOICES[key]
+        if type(value) is not type(choices[0]) or value not in choices:
+            raise ValueError(f"Invalid processing.{key}: expected one of {choices}.")
+    return {key: options.get(key, PROCESSING_DEFAULTS[key]) for key in PROCESSING_CHOICES}
 
 
 def target_state(name, tx, position, velocity, blocked, blocker_key, reference_range):
@@ -27,13 +46,22 @@ def target_state(name, tx, position, velocity, blocked, blocker_key, reference_r
             blocker_key: blocked, "echo_db_re_reference": -40 * math.log10(distance / reference_range)}
 
 
-def sensing_snapshot(tx_grid, noise, truth, pfa, include_spectrum=False):
+def sensing_snapshot(tx_grid, noise, truth, pfa, include_spectrum=False, *, processing=None):
     echo = noise.copy()
     for target in truth:
         if target["direct_visible"]:
             echo += 10 ** (target["echo_db_re_reference"] / 20) * point_echo(
                 tx_grid, target["range_m"], target["radial_velocity_m_s"])
-    result = analyze_spectrum(range_doppler_power(echo, tx_grid), pfa)
+    if processing is None:
+        result = analyze_spectrum(range_doppler_power(echo, tx_grid), pfa)
+    else:
+        power = range_doppler_power(echo, tx_grid, window=processing["window"],
+                                    receiver_mode=processing["receiver_mode"])
+        result = analyze_spectrum(power, pfa, cfar_mode=processing["cfar_mode"],
+                                  interpolate=processing["interpolate"])
+        if processing["interpolate"]:
+            for peak in result["detections"]:
+                peak.update(peak.pop("interpolated"))
     ranges, velocities, detections = (result[key] for key in ("range_m", "velocity_m_s", "detections"))
     r_bin, v_bin = ranges[1] - ranges[0], velocities[1] - velocities[0]
     used = set()
@@ -89,6 +117,7 @@ def serialize_deployment(deployment):
 
 
 def evaluate(configuration, deployment_bytes, *, spectrum_sample=None):
+    processing = resolve_processing(configuration["processing"]) if "processing" in configuration else None
     source_hash, attribution, parked, blocker_key, scene_blockers = target_inputs(configuration)
     deployment = json.loads(deployment_bytes)
     if (configuration.get("axes", AXES) != AXES or deployment.get("axes", AXES) != AXES
@@ -110,8 +139,13 @@ def evaluate(configuration, deployment_bytes, *, spectrum_sample=None):
         distance = math.dist(end["rx_m"], begin["rx_m"])
         velocity = [(b - a) * deployment["speed_m_s"] / distance for a, b in zip(begin["rx_m"], end["rx_m"])]
         data_seed, noise_seed = np.random.SeedSequence([configuration["seed"], index]).spawn(2)
-        bits = np.random.default_rng(data_seed).integers(0, 2, size=FRAME, dtype=np.int8)
-        grid = 1 - 2 * bits
+        if processing is None:
+            bits = np.random.default_rng(data_seed).integers(0, 2, size=FRAME, dtype=np.int8)
+            grid = 1 - 2 * bits
+        else:
+            modulation = processing["modulation"]
+            bits = np.random.default_rng(data_seed).integers(0, 2, size=bit_shape(FRAME, modulation), dtype=np.int8)
+            grid = modulate(bits, modulation)
         noise = complex_noise(np.random.default_rng(noise_seed), FRAME, configuration["reference_echo_snr_db"])
         row = {"time_s": sample["time_s"], "vehicle_position_m": rx, "vehicle_velocity_m_s": velocity}
         for key in ("baseline", "comparison"):
@@ -125,7 +159,8 @@ def evaluate(configuration, deployment_bytes, *, spectrum_sample=None):
             row[key] = {"received_power_dbm": rss, "snr_db": rss - noise_dbm if rss is not None else None,
                         "path_count": len(link["paths"]),
                         "sensing": sensing_snapshot(grid, noise, truth, configuration["pfa"],
-                                                    include_spectrum=key == "baseline" and index == spectrum_sample)}
+                                                    include_spectrum=key == "baseline" and index == spectrum_sample,
+                                                    processing=processing)}
         rows.append(row)
 
     limit_db = deployment["limits"]["coverage_sinr_db"]
@@ -140,7 +175,8 @@ def evaluate(configuration, deployment_bytes, *, spectrum_sample=None):
             "communication": {"mode": deployment["mode"], "carrier_hz": deployment["frequency_hz"],
                               "backend": deployment["variant"], "engine": deployment["engine"],
                               "noise_dbm": noise_dbm, "coverage_threshold_db": limit_db},
-            "sensing": {"mode": "analytic", "model": "direct-monostatic-point-target", "waveform": waveform_metadata(*FRAME)},
+            "sensing": {"mode": "analytic", "model": "direct-monostatic-point-target", "waveform": waveform_metadata(*FRAME),
+                        **({"processing": processing} if processing is not None else {})},
             "baseline": baseline, "comparison": comparison, "samples": rows,
             "coverage_change_pp": delta_coverage, "target_hit_change_pp": delta_detection,
             "meets_improvement_criteria": delta_coverage >= configuration["coverage_minimum_improvement_pp"]
