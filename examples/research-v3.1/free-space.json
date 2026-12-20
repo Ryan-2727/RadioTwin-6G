@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "scene_id": "free-space-road",
+  "axes": "east,north,up in metres",
+  "baseline_site_index": 0,
+  "comparison_site_index": 1,
+  "stations_m": [[0, 0, 2], [0, -25, 2]],
+  "parked_target_m": [0, 60, 2],
+  "route_m": [[100, 0, 2], [110, 0, 2], [120, 0, 2]],
+  "speed_m_s": 5,
+  "reference_range_m": 40,
+  "reference_echo_snr_db": 40,
+  "pfa": 0.001,
+  "coverage_minimum_improvement_pp": 5,
+  "detection_maximum_loss_pp": 5,
+  "seed": 20261203
+}

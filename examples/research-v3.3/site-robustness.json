@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "sensitivity_manifest": "examples/research-v3.2/trajectory-sensitivity.json",
+  "rank_tolerance_covered_samples": 1,
+  "failure_control": "south-west-control",
+  "candidates": [
+    {"id": "south-original", "position_m": [-7, -35, 13]},
+    {"id": "south-east-edge", "position_m": [11, -34, 13]},
+    {"id": "south-west-control", "position_m": [-66, -33, 13]}
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "benchmark_id": "road-isac-v3.1",
+  "axes": "east,north,up in metres",
+  "coverage_threshold_db": 5,
+  "coverage_minimum_improvement_pp": 5,
+  "detection_maximum_loss_pp": 5,
+  "ofdm": {"symbols": 256, "subcarriers": 128, "carrier_hz": 24000000000, "subcarrier_spacing_hz": 120000},
+  "tolerances": {
+    "analytic_delay_ns": 0.000001,
+    "analytic_received_power_db": 0.000001,
+    "analytic_peak_fraction_of_bin": 0.5,
+    "repeat_rt_delay_ns": 0.02,
+    "repeat_rt_snr_db": 0.02,
+    "repeat_count_difference": 0
+  },
+  "cases": [
+    {"name": "Free space", "scene_id": "free-space-road", "config": "examples/research-v3.1/free-space.json", "spectrum_sample": 0,
+     "expected": {"baseline": [3, 6], "comparison": [3, 6]}},
+    {"name": "Procedural intersection", "scene_id": "urban-eastbound", "config": "examples/urban-eastbound-joint.json", "spectrum_sample": 14,
+     "expected": {"baseline": [14, 25], "comparison": [17, 32]}},
+    {"name": "Historic West Oakland", "scene_id": "west-oakland-osm-2016", "config": "examples/west-oakland/joint.json", "spectrum_sample": 0,
+     "expected": {"baseline": [31, 50], "comparison": [38, 72]}}
+  ]
+}
