@@ -1,5 +1,11 @@
 # 开发进度
 
+## P0 单团队 V10.0 / V3.0 技术验收收口 · 2026-12-20
+
+- 推送提交 [fe06e57](https://github.com/Ryan-2727/RadioTwin-6G/commit/fe06e579309348ff83cf1db908268a01ec61c955) 触发的远端 **CPU checks** [run 50625588595](https://github.com/Ryan-2727/RadioTwin-6G/actions/runs/50625588595) 通过。
+- 针对修补后的 V10.0 候选包（`B58AD1B9...`，210/210 文件通过）与外层补证转发包（`68F97669...`），在独立临时环境完成全量纯净复验并归档至 `artifacts/research-v10.0/acceptance-run-2026-12-20-final/`（不含 `.venv` 与解压源码）：包含 Bern/Zürich/Martigny CPU 复算与评分、Zürich RTX 4060 CUDA 重算、Bern CSV（含 `total_outage_s`）、V9.0 卢塞恩仓库外路径实算与平台回放、V3.0 双案例 CPU+CUDA 复跑、V9.1 旧/新/回退三次 West Oakland 复算（均为 `A5A19DFA...`）与 CSV 迁移，以及 5 张 Chrome 159 断网回读截图（Bern、Zürich、V3.0 West Oakland、V3.0 程序化路口、V3.0 旧扫频 4 行兼容，0 API 请求、0 报错）。
+- 按项目负责人确认“当前无真实外部团队参与”的事实，已正式归档 [V3.0-独立复核与验收表-已填.md](artifacts/research-v10.0/acceptance-run-2026-12-20-final/V3.0-独立复核与验收表-已填.md) 与 [V10.0-单团队技术验收与正式签收定界表.md](artifacts/research-v10.0/acceptance-run-2026-12-20-final/V10.0-单团队技术验收与正式签收定界表.md)：**单团队工程与数值技术验收通过**，同时如实保留**跨组织外部补证挂起（不含外部团队独立复核、外部维护接手人签字、异机 CUDA、LLVM CPU RT 与外场实测校准）**的合规边界。
+
 ## 研究 V10.0 送审包与 V10.2 审核修补 · 2026-12-20
 
 - 修补核验与导入工具边界缺陷：`tools/review_research_result.py` 新增 `site_tx_power_dbm` 逐站发射功率校验；`tools/exchange_road_evidence.py` 强制同功率导出并在 `review` 独立重算校验 `total_outage_s`；`tools/prepare_mapped_corridor.py` 支持仓库根目录以外的输出路径。新增单测 `backend/tests/test_review_and_exchange.py`。
