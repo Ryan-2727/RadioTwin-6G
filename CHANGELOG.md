@@ -1,5 +1,19 @@
 # Changelog
 
+## 7.0.0 + Research V10.1 — 2026-12-20
+
+- Added optional v7.0 sensing processing (`window`, `cfar_mode`, `interpolate`, `modulation`, `receiver_mode`) to `backend.verify_road_joint` while preserving byte-identical legacy V2.0–V10.0 replay outputs when omitted.
+- Added `backend.verify_road_arrays` for 2×2 planar-array codebook vs fixed broadside beam comparison on frozen OSM corridors (verified on Zürich and Martigny with CUDA RTX 4060).
+- Added interactive Offline ENU corridor plan view, synchronized route SNR chart, and SHA-256-verified optional OSM building footprint overlay in `RoadJointReview` (zero API requests offline).
+- Added resumable, atomic multi-corridor batch runner `tools/run_road_batch.py` (roadmap v8.1) with interruption recovery, tamper detection and byte-identical single-run parity.
+- Upgraded frontend `vite` from `8.1.5` to `8.4.4` (`npm audit` reports 0 vulnerabilities; offline cache reinstall verified) and extended CPU CI to lint `tools/` and verify road-joint replay & CSV interchange.
+
+## 7.0.0 — 2026-12-03
+
+- Unified scene geometry under `shared/scenes`, added `/api/capabilities` probing, scan cancellation, shared WebGL viewport reuse, interactive range–Doppler cell inspection, PNG export and 23-point road replay.
+- Added periodic Hann/Hamming windowing, parabolic sub-bin interpolation, CA/OS/GO/SO-CFAR (with optimized OS-CFAR training buffer allocation), BPSK/QPSK/16-QAM, ZF/MF receivers, complex MTI clutter cancellation and optional CUDA RT CIR/clutter coupling.
+- Archived research milestones V1.1–V10.0 local candidates (West Oakland, procedural intersection, analytic free-space, Bern, Zürich, Martigny, Basel abstention, CSV interchange and rollback rehearsal).
+
 ## 6.0.0 — 2026-12-03
 
 - Added matched-noise comparisons of clean, stationary-clutter and zero-Doppler-suppressed road sensing.

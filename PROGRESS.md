@@ -1,5 +1,11 @@
 # 开发进度
 
+## 优先级 1 · 发布收口与 14/14 CUDA 回归 · 2026-12-20
+
+- 扩展 `.github/workflows/cpu-checks.yml`：Ruff 覆盖 `backend tools`，补齐 `backend.verify_road_joint`（West Oakland / 程序化路口）复算与 `tools/exchange_road_evidence.py` CSV 交换核验。
+- 更新 `CHANGELOG.md`（补齐 `7.0.0` 与 `Research V10.1` 条目）、`README.md` 并归档经目视复核的 Bern OSM 建筑叠加实图 `docs/workstation-v7.0-offline-osm.png`。
+- 本地完整复跑 CI 命令（`pip check`、Ruff、36/36 单测、ISAC/道路/CSV 复算）、`npm audit`（0 漏洞）、Vite 8.4.4 生产构建，以及 RTX 4060 `RADIO_TEST_RT=1` 全量 Chrome 浏览器回归 **14/14 通过**（0 跳过、0 失败）。
+
 ## 第 4 项 · Vite 安全更新与 v8.1 道路批量续跑 · 2026-12-20
 
 - Vite 精确锁定至 `8.4.4`，项目缓存通过 `npm.cmd ci --offline --cache ../.npm-cache` 复装，`npm.cmd audit` 报告 0 个漏洞，生产构建通过。Chrome CPU 回归通过 11 项，按配置跳过 3 项 CUDA 用例。Ruff 与后端单测 36/36 通过。

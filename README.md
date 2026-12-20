@@ -47,7 +47,7 @@ After installing dependencies on Windows, run `.\scripts\dev.ps1 -Mode cpu` or `
 - Choose **Ray tracing**, select the TX antenna and click **Trace paths**. The solver traces direct and single-reflection paths with an isotropic RX. Run a new trace after applying a position or radio setting. **Download JSON** saves the inputs, path vertices, CIR, coverage and solver metadata.
 - Choose **Traffic** → **Trace route**, then **Play route** or move the sample slider. The vehicle position, paths, profiles and sample table stay in sync. Apply a different TX position or radio setting and trace the route again to calculate a new set of samples.
 - Choose **Experiments**, select carrier frequency or TX height, and run a sweep with 2–12 points. The TX and RX positions and radio settings come from the stationary scene. Set the TX pattern in **Ray tracing**. Use **Cancel scan** to stop scheduling further points. Save or load the configuration and export a completed run as JSON and CSV.
-- Choose **Offline** or start at `/?mode=offline` and open a result JSON. The workbench shows the original run metadata and marks it as **Precomputed**. Open a committed [frequency sweep](docs/experiments/frequency.json) or [height sweep](docs/experiments/height.json) to try it without the solver.
+- Choose **Offline** or start at `/?mode=offline` and open a result JSON. The workbench shows the original run metadata and marks it as **Precomputed**. Open a committed [frequency sweep](docs/experiments/frequency.json), [height sweep](docs/experiments/height.json), or [Bern mapped road joint result](docs/research-v4.0-bern-joint.json) (optionally overlaying [Bern corridor map JSON](examples/research-v4.0/bern/map.json) verified locally by SHA-256) to inspect the ENU corridor view, building footprints, site LoS/blockage links and route SNR chart without the solver.
 - Choose [**ISAC**](http://127.0.0.1:5173/?mode=isac), enter target range and radial velocity, and choose **Run OFDM simulation**. The spectrum shows the peak relative to the other search bins. The results table reports the input, peak estimate, signed error and FFT bin spacing. **Export OFDM JSON** saves the spectrum and run settings.
 - In ISAC choose **Joint OFDM** to configure up to four targets, the CFAR algorithm and its nominal false-alarm probability. **Signal processing** exposes tapering, modulation, receiver processing and sub-bin fitting. With CUDA RT, the communication channel can use the CIR of the current scene link. Hover over the spectrum or use its arrow keys to inspect bins, adjust the color floor and export a labeled PNG. [Open Joint OFDM](http://127.0.0.1:5173/?mode=isac&experiment=joint)
 - In ISAC choose **Road sensing** to replay all 23 samples in the 3D scene, inspect blockage and zero-Doppler bins, and compare four spectra at a selected sample. Choose analytic scatterers or CUDA RT static paths as the clutter source. [Open Road sensing](http://127.0.0.1:5173/?mode=isac&experiment=road)
@@ -108,6 +108,10 @@ The [fixed three-case benchmark](docs/research-v3.1-benchmark.md) adds an analyt
 
 The [local V10.0 research candidate](docs/research-v10-candidate.md) records geographic holdout results, a frozen prospective decision, CSV interchange and the local rollback rehearsal. The guide lists the evidence still needed for independent acceptance.
 
+The [V10.1 road enhancements](docs/research-v10.1-road-enhancements.md) add optional v7.0 sensing processing (`hann` + `os` CFAR + parabolic interpolation) to `backend.verify_road_joint`, a 2×2 planar-array codebook benchmark (`backend.verify_road_arrays`), a resumable multi-corridor batch runner (`tools/run_road_batch.py`), and an offline ENU corridor + OSM building footprint overlay view:
+
+![RadioTwin-6G Offline road review showing Bern Marktgasse OSM footprints, stations A/B, LoS status and route SNR](docs/workstation-v7.0-offline-osm.png)
+
 This command sends the [100 m baseline](examples/free-space-100m.json) from the repository root to the running CPU or CUDA API.
 
 ```powershell
@@ -123,11 +127,14 @@ For the CPU checks, use the CPU API environment. From the repository root:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m ruff check --select E4,E7,E9,F backend tools
 .\.venv\Scripts\python.exe -m unittest discover -s backend/tests -v
 .\.venv\Scripts\python.exe -m backend.verify_isac
 .\.venv\Scripts\python.exe -m backend.verify_joint
 .\.venv\Scripts\python.exe -m backend.verify_road_sensing
+.\.venv\Scripts\python.exe -m backend.verify_isac_v7
 cd frontend
+npm.cmd audit
 npm.cmd run build
 npx.cmd playwright install chromium
 npm.cmd test
@@ -159,9 +166,9 @@ The city and materials are procedural and uncalibrated. The RT solver uses ideal
 
 ## 中文说明
 
-**面向智能交通的交互式三维无线传播和 OFDM 通感工作台。** V6.0 可在 **ISAC → Road sensing** 查看车辆真值、建筑遮挡及静态杂波抑制对照。**Joint OFDM** 继续提供同帧的多目标感知与通信 BER。自由空间和 OFDM 模式可在 CPU 本地运行，Sionna RT 加速射线追踪使用 CUDA。
+**面向智能交通的交互式三维无线传播和 OFDM 通感工作台（软件 v7.0 + 研究 V10.1）。** 工作台支持自由空间解析、CUDA 射线追踪、轨迹回放、参数扫描、断网离线复核（含等比例 ENU 走廊视口、本地 SHA-256 校验的 OSM 建筑轮廓叠加与双站 SNR 曲线）以及 **ISAC**（单目标、联合 OFDM、道路杂波对照、Hann/OS-CFAR/插值与 RT 耦合）。命令行额外提供多走廊断点续跑批量入口 `tools/run_road_batch.py` 与冻结 OSM 道路 2×2 阵列码本对照 `backend.verify_road_arrays`。
 
-射线追踪采用程序化混凝土场景，材料和几何未经实测校准。轨迹回放展示离散位置的传播结果，速度用于换算采样时间。详见 [路线图](plan.md) 和 [进度记录](PROGRESS.md)。
+射线追踪采用程序化或导入的理想化混凝土几何，材料和天线未经实测校准；轨迹回放展示离散准静态快照。详见 [路线图](plan.md)、[V10.1 道路增强记录](docs/research-v10.1-road-enhancements.md) 和 [进度记录](PROGRESS.md)。
 
 ## License and attribution
 
