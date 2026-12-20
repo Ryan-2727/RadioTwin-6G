@@ -106,14 +106,14 @@ def verify(configuration, deployment_path=None, *, spectrum_sample=None):
     if deployment_path is None and scene_id == MAPPED_ID:
         raise ValueError("Mapped corridors require --deployment or --deployment-output.")
     if deployment_path is None and scene_id == FREE_SPACE_ID:
-        deployment_bytes = serialize_deployment(free_space_deployment(configuration))
+        deployment_bytes = serialize_json(free_space_deployment(configuration))
     else:
         deployment_bytes = (deployment_path or DEPLOYMENTS[scene_id]).read_bytes()
     return evaluate(configuration, deployment_bytes, spectrum_sample=spectrum_sample)
 
 
-def serialize_deployment(deployment):
-    return (json.dumps(deployment, indent=2, allow_nan=False) + "\n").replace("\n", linesep).encode()
+def serialize_json(data):
+    return (json.dumps(data, indent=2, allow_nan=False) + "\n").replace("\n", linesep).encode()
 
 
 def evaluate(configuration, deployment_bytes, *, spectrum_sample=None):
@@ -204,12 +204,12 @@ if __name__ == "__main__":
     try:
         if args.deployment_output is not None:
             compute = free_space_deployment if scene_id == FREE_SPACE_ID else trace_deployment
-            deployment_bytes = serialize_deployment(compute(configuration))
+            deployment_bytes = serialize_json(compute(configuration))
             evidence = evaluate(configuration, deployment_bytes, spectrum_sample=args.spectrum_sample)
             args.deployment_output.write_bytes(deployment_bytes)
         else:
             evidence = verify(configuration, args.deployment, spectrum_sample=args.spectrum_sample)
     except (ValueError, KeyError, OSError) as error:
         parser.error(str(error))
-    args.output.write_text(json.dumps(evidence, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    args.output.write_bytes(serialize_json(evidence))
     print(json.dumps({key: evidence[key] for key in ("baseline", "comparison", "meets_improvement_criteria")}, indent=2))
