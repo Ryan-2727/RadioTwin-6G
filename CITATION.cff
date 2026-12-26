@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the project and the relevant model or dataset references."
+title: "RadioTwin-6G"
+type: software
+authors:
+  - name: "Ryan-2727"
+version: "7.0.0"
+repository-code: "https://github.com/Ryan-2727/RadioTwin-6G"
+url: "https://github.com/Ryan-2727/RadioTwin-6G"
+license: MIT
+keywords:
+  - wireless propagation
+  - integrated sensing and communication
+  - OFDM radar
+  - ray tracing
+  - intelligent transportation

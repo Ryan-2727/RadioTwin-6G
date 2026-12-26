@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "frozen_at_utc": "2026-12-19T15:24:21+00:00",
+  "training_summary_sha256": "63d6d3c6a45ee6cbf9812c5eb87390f34e0886492e21279a3a91768f42f92c4b",
+  "protocol_sha256": "3b237b105b20c73ed06b154158e75b9c52f4cf2f83ab2b37d16b130cad2c08e8",
+  "rule": "Recommend B only if it meets both improvement thresholds on every previously observed corridor; otherwise retain A.",
+  "decision": "baseline",
+  "abstained": true,
+  "budget": {
+    "station_count": 1,
+    "transmit_power_dbm": 30
+  },
+  "future_dataset_id": "basel",
+  "future_anchor_lonlat_deg": [
+    7.5868,
+    47.5685
+  ],
+  "future_bbox_s_w_n_e": [
+    47.5658,
+    7.5824,
+    47.572,
+    7.5912
+  ],
+  "missing_data_fallback": "Retain A and report unmet evidence requirements"
+}

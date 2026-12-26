@@ -23,7 +23,7 @@
 
 ## 四条件仿真对比（运动车辆与停放目标）
 
-> **科学口径说明**：1）复域 MTI 在消除零多普勒静态建筑杂波的同时，也会抑制径向速度为 0 m/s 的静止停放目标及近零多普勒盲区车辆，因此下表将运动车辆（`veh`）与停放目标（`park`）严格拆分报告；2）距离与速度 MAE 仅在各自条件的**命中样本子集**上计算（如 Zürich B 的 `2.673 → 0.108 m` 对应命中数从 `37/37` 变为 `36/37`，Martigny B 的 `2.975 → 0.093 m` 对应 `8/8` 变为 `7/8`）；3）本机 CUDA 原始归档位于 Git 忽略的 `artifacts/research-v10.2/`，干净仓库检出可通过 `backend/tests/test_road_clutter_beam.py` 在 CPU CI 验证回放与校验逻辑，或用下方命令在 CUDA 环境重新生成。
+复域 MTI 同时抑制零多普勒杂波、静止停放目标和近零径向速度车辆。下表分别报告运动目标（`veh`）与停放目标（`park`）。距离与速度 MAE 仅在各条件的命中子集上计算（如 Zürich B 为 37/37 与 36/37，Martigny B 为 8/8 与 7/8）。归档的 CUDA CIR、阵列记录和四条件结果均已入库 [clutter](../data/road-benchmarks/clutter/) 与 [arrays](../data/road-benchmarks/arrays/)。CPU 回放逐样本复算复数 CFR 对应的固定波束、码本选优功率和覆盖摘要，并核对杂波 CIR 的归一化条件。
 
 | 走廊及站位 | 条件 | 通信覆盖 | 运动车命中（命中/可见/总数） | 车距 MAE（m） | 车速 MAE（m/s） | 停放目标命中 | 零多普勒功率占比 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -50,14 +50,37 @@
 - **零多普勒残留**：矩形窗 MTI 的零多普勒功率占比在表中舍入为 `0.000000`。慢时间去均值后施加周期 Hann 窗时，邻近多普勒的运动目标回波与噪声均可泄漏到零多普勒格。表中四个站位在 `beam_codebook_mti_hann_os` 条件下的占比约为 `0.66%–1.33%`，统计来自包含目标、杂波和噪声的完整仿真输出。各来源的贡献未单独测量。此外，该条件的 `OS-CFAR` 未屏蔽零多普勒行（`excluded_row=None`），且目标匹配允许 ±1 距离/速度栅格容差（`max(|Δr/Δr_bin|, |Δv/Δv_bin|) <= 1`），因此邻近多普勒泄漏或残留峰在停放目标附近仍可能产生少量匹配（如 Zürich B 的 `8/37`）。
 - **物理局限**：波束码本改善了 Zürich B（`31/37 → 37/37`）和 Martigny B（`25/37 → 28/37`）的通信覆盖。Martigny B 的 29 个建筑遮挡点依然没有直达感知回波。模型使用理想化混凝土几何和单站点目标解析回波，未做现场实测校准。
 
+## 复现命令
+
+CPU 回放归档数据：
+
 ```powershell
-$out = 'artifacts/research-v10.2'
+$data = 'data/road-benchmarks'
 foreach ($road in 'zurich-west','martigny') {
+    .\.venv\Scripts\python.exe -m backend.verify_road_clutter_beam `
+        --config "examples/research-v4.0/$road/joint.json" `
+        --clutter "$data/clutter/$road-clutter-24g.json" `
+        --arrays-baseline "$data/arrays/$road-arrays-baseline.json" `
+        --arrays-comparison "$data/arrays/$road-arrays-comparison.json" `
+        --output "artifacts/research-replay/$road-clutter-beam.json"
+}
+```
+
+CUDA 重新追踪阵列和静态路径：
+
+```powershell
+$out = 'artifacts/research-retrace'
+foreach ($road in 'zurich-west','martigny') {
+    foreach ($side in 'baseline','comparison') {
+        .\.venv-rt\Scripts\python.exe -m backend.verify_road_arrays `
+            --config "examples/research-v4.0/$road/joint.json" --site $side `
+            --output "$out/$road-arrays-$side.json"
+    }
     .\.venv-rt\Scripts\python.exe -m backend.verify_road_clutter_beam `
         --config "examples/research-v4.0/$road/joint.json" `
         --clutter-output "$out/$road-clutter-24g.json" `
-        --arrays-baseline "artifacts/research-v10.1/$road-arrays-baseline.json" `
-        --arrays-comparison "artifacts/research-v10.1/$road-arrays-comparison.json" `
+        --arrays-baseline "$out/$road-arrays-baseline.json" `
+        --arrays-comparison "$out/$road-arrays-comparison.json" `
         --output "$out/$road-clutter-beam.json"
 }
 ```

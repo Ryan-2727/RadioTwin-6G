@@ -11,9 +11,11 @@
 | 道路静态杂波（v6.0） | 23 点道路，32 种子同噪声三条件对照 | X = 18 m（运动目标）：无杂波→有杂波→零多普勒抑制命中 `31 → 0 → 31 / 32`；X = −6 m（近零径向速度）：抑制导致命中 `32 → 0 / 32` | [road-sensing-v6.0.md](road-sensing-v6.0.md) · [v7.0 MTI 扩展](isac-v7.0.md) |
 | OSM 跨城留出（V4.0–V7.0） | 冻结协议单站 A/B（30 dBm，SNR ≥ 5 dB） | Bern 覆盖 `10/37 → 37/37`、检出 `10/74 → 65/74`；Zürich 覆盖持平 `37/37`、检出 `66/74 → 63/74`；Martigny 按规则保留 A（若换 B 覆盖 `37/37 → 28/37`、检出 `66/74 → 39/74`）；Basel 无几何合格候选 | [research-v10-candidate.md](research-v10-candidate.md) |
 | 24 GHz RT 静态杂波与 2×2 五码字波束（V10.1–V10.2） | Zürich 与 Martigny OSM 走廊，四条件同种子 | Zürich B 通信覆盖 `31/37 → 37/37`，车距 MAE `2.673 → 0.108 m`（命中 `37/37 → 36/37`）；Martigny B 覆盖 `25/37 → 28/37`，车距 MAE `2.975 → 0.093 m`（可见车命中 `8/8 → 7/8`） | [research-v10.2-clutter-beam-joint.md](research-v10.2-clutter-beam-joint.md) · [3D OSM 截图](workstation-v7.0-offline-osm-3d.png) |
-| 高动态 ICI、距离走动与两径 NLOS（V10.3） | 24 GHz 速度扫描（0–120 m/s）与 Martigny/Zürich 两径遮挡 | 10 m/s 时 ICI 为 `0.058%`，60–120 m/s 时为 `2.088%–8.145%`；Martigny B 站固定双径模型的 29 个直达遮挡点均出现副径误锁（距离偏差 +29.28 m、反号径向速度） | [research-v10.3-high-mobility-integration.md](research-v10.3-high-mobility-integration.md) · [6G-ISAC-Lab](https://github.com/Ryan-2727/6G-ISAC-Lab) |
+| 高动态 ICI、距离走动与两径 NLOS（V10.3） | 24 GHz 速度扫描（0–120 m/s）与 Martigny/Zürich 两径遮挡 | 10 m/s 时 ICI 为 `0.058%`，60–120 m/s 时为 `2.088%–8.145%`；Martigny B 站固定双径模型的 29 个直达遮挡点均存在副径真值容差内的候选（副径预设距离偏移 +29.277 m、反号速度） | [research-v10.3-high-mobility-integration.md](research-v10.3-high-mobility-integration.md) |
 
 V10.2 的 MAE 按各条件命中子集分别统计，比较同时受到检测命中率差异影响。V10.3 的副径误锁来自固定超额时延和复抽头的受控模型。
+
+20 组配对种子重复与 Bern/Martigny 的四组建筑高度 RT 重新求解保持了原有站位达标结论。具体检测变化范围、建筑高度假设比例及复算数据见 [研究方法与敏感性](research-methodology.md#统计与物理敏感性)。
 
 ## 复现与验证
 
@@ -23,4 +25,4 @@ V10.2 的 MAE 按各条件命中子集分别统计，比较同时受到检测命
 ## 模型适用范围
 
 - **计算口径**：ENU 坐标系（X 东、Y 北、Z 向上，米制）；通信链路按线性域非相干求和（`P_rx = P_tx · Σ|a_l|²`），单站感知采用往返时延 $\tau = 2R/c$ 与多普勒 $f_D = 2v_r/\lambda$（接近为正）。
-- **未核验项**：建筑高度与混凝土材料为理想化/规则推断设定；尚未开展真实外场实测校准、LLVM CPU 射线追踪、异机 CUDA 复验及外部非核心第三方组织签收（当前为单团队全量技术复验通过）。
+- **未核验项**：建筑高度与混凝土材料为理想化或规则推断设定；尚未开展现场测量校准、LLVM CPU 射线追踪、异机 CUDA 和跨组织独立复验。

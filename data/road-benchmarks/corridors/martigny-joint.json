@@ -1,0 +1,5938 @@
+{
+  "kind": "research_road_joint",
+  "schema_version": 1,
+  "id": "2e4a5fe6abef156df0f8b75b23bc6f22f288e579be53b00a793a7216bd36489a",
+  "scene_id": "osm-road-corridor",
+  "axes": "east,north,up in metres",
+  "configuration": {
+    "schema_version": 1,
+    "scene_id": "osm-road-corridor",
+    "dataset_id": "martigny",
+    "axes": "east,north,up in metres",
+    "map_path": "examples/research-v4.0/martigny/map.json",
+    "map_sha256": "30e5c8e5407d9aaddcd4e331cb3bc4781480f72d628baba3bcd716eb8973952d",
+    "stations_m": [
+      [
+        -24.340188,
+        20.773998,
+        6
+      ],
+      [
+        -17.754962,
+        -18.660697,
+        6
+      ]
+    ],
+    "baseline_site_index": 0,
+    "comparison_site_index": 1,
+    "reference_range_m": 40,
+    "reference_echo_snr_db": 0,
+    "pfa": 0.001,
+    "coverage_minimum_improvement_pp": 5,
+    "detection_maximum_loss_pp": 5,
+    "seed": 20261203
+  },
+  "source_sha256": "30e5c8e5407d9aaddcd4e331cb3bc4781480f72d628baba3bcd716eb8973952d",
+  "deployment_sha256": "d6794ad4e3e6ba9b66939bf355c9f9fb9ba3c6cb3eb6c78c20a3887e74c6fc3e",
+  "map_attribution": "\u00a9 OpenStreetMap contributors",
+  "communication": {
+    "mode": "ray_traced",
+    "carrier_hz": 3000000000.0,
+    "backend": "cuda_ad_mono_polarized",
+    "engine": "Sionna RT 2.2.1",
+    "noise_dbm": -93.96488723758829,
+    "coverage_threshold_db": 5
+  },
+  "sensing": {
+    "mode": "analytic",
+    "model": "direct-monostatic-point-target",
+    "waveform": {
+      "carrier_hz": 24000000000.0,
+      "subcarrier_spacing_hz": 120000.0,
+      "occupied_bandwidth_hz": 15360000.0,
+      "cyclic_prefix_s": 2.0833333333333334e-06,
+      "symbol_period_s": 1.0416666666666668e-05,
+      "observation_s": 0.002666666666666667
+    }
+  },
+  "baseline": {
+    "samples": 37,
+    "covered": 37,
+    "coverage_fraction": 1.0,
+    "total_outage_s": 0,
+    "target_trials": 74,
+    "visible_target_trials": 74,
+    "target_hits": 66,
+    "target_hit_fraction": 0.8918918918918919,
+    "visible_target_hit_fraction": 0.8918918918918919,
+    "range_mae_m": 2.068872248547599,
+    "radial_mae_m_s": 0.26980065533010156,
+    "unmatched_candidates": 46
+  },
+  "comparison": {
+    "samples": 37,
+    "covered": 28,
+    "coverage_fraction": 0.7567567567567568,
+    "total_outage_s": 2.7,
+    "target_trials": 74,
+    "visible_target_trials": 45,
+    "target_hits": 39,
+    "target_hit_fraction": 0.527027027027027,
+    "visible_target_hit_fraction": 0.8666666666666667,
+    "range_mae_m": 1.7340507990994183,
+    "radial_mae_m_s": 0.1097254791472413,
+    "unmatched_candidates": 87
+  },
+  "samples": [
+    {
+      "time_s": 0.0,
+      "vehicle_position_m": [
+        -48.041097,
+        27.821824,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.071377843702959,
+        -7.070757766434012,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -39.45750038742898,
+        "snr_db": 54.50738685015931,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -48.041097,
+                27.821824,
+                2
+              ],
+              "radial_velocity_m_s": 8.680577158167825,
+              "range_m": 25.048052594015306,
+              "round_trip_delay_ns": 167.10261999996882,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 8.13144099277141,
+              "matched_candidate_index": 0,
+              "range_error_m": 4.2285546325471906,
+              "velocity_error_m_s": 0.6879371543321735
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 1,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 17,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 9.368514312499999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 12.428829803872903
+            },
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -11.570736325569333,
+              "above_threshold_db": 1.489161977931699
+            },
+            {
+              "range_index": 16,
+              "velocity_index": 17,
+              "range_m": 156.14190520833333,
+              "velocity_m_s": 9.368514312499999,
+              "relative_power_db": -28.708759396103417,
+              "above_threshold_db": 0.17987143847016035
+            },
+            {
+              "range_index": 20,
+              "velocity_index": 17,
+              "range_m": 195.17738151041667,
+              "velocity_m_s": 9.368514312499999,
+              "relative_power_db": -31.245499946728753,
+              "above_threshold_db": 0.17102681597937558
+            },
+            {
+              "range_index": 24,
+              "velocity_index": 17,
+              "range_m": 234.21285781249998,
+              "velocity_m_s": 9.368514312499999,
+              "relative_power_db": -32.287254431608055,
+              "above_threshold_db": 0.24906704806266608
+            }
+          ],
+          "unmatched_candidates": 3
+        }
+      },
+      "comparison": {
+        "received_power_dbm": null,
+        "snr_db": null,
+        "path_count": 0,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -48.041097,
+                27.821824,
+                2
+              ],
+              "radial_velocity_m_s": 9.75918518350344,
+              "range_m": 55.62260989699841,
+              "round_trip_delay_ns": 371.07411085704103,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290492
+              ],
+              "echo_db_re_reference": -5.727654857293297,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.160369203398755
+            },
+            {
+              "range_index": 15,
+              "velocity_index": 13,
+              "range_m": 146.3830361328125,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -36.33733566254453,
+              "above_threshold_db": 1.3335785671449438
+            }
+          ],
+          "unmatched_candidates": 1
+        }
+      }
+    },
+    {
+      "time_s": 0.3,
+      "vehicle_position_m": [
+        -45.919948,
+        25.700861,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        6.985492820093668,
+        -7.155619474260759,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -38.63021427156151,
+        "snr_db": 55.33467296602677,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -45.919948,
+                25.700861,
+                2
+              ],
+              "radial_velocity_m_s": 8.269035935321332,
+              "range_m": 22.493555092034004,
+              "round_trip_delay_ns": 150.06084704128216,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 10.000075620066886,
+              "matched_candidate_index": 0,
+              "range_error_m": -2.9758169409923383,
+              "velocity_error_m_s": 1.0994783771786665
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 1,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 2,
+              "velocity_index": 17,
+              "range_m": 19.517738151041666,
+              "velocity_m_s": 9.368514312499999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 11.491150769852855
+            },
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -12.760894611579694,
+              "above_threshold_db": 0.6519488587282565
+            }
+          ],
+          "unmatched_candidates": 0
+        }
+      },
+      "comparison": {
+        "received_power_dbm": null,
+        "snr_db": null,
+        "path_count": 0,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -45.919948,
+                25.700861,
+                2
+              ],
+              "radial_velocity_m_s": 9.756883238992952,
+              "range_m": 52.699281442611344,
+              "round_trip_delay_ns": 351.57176263994836,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290492
+              ],
+              "echo_db_re_reference": -4.789788091902285,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.180543064082105
+            },
+            {
+              "range_index": 10,
+              "velocity_index": 13,
+              "range_m": 97.58869075520833,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -32.079982329873275,
+              "above_threshold_db": 0.41066045805735724
+            },
+            {
+              "range_index": 15,
+              "velocity_index": 13,
+              "range_m": 146.3830361328125,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -37.14744506173011,
+              "above_threshold_db": 0.3333482996240717
+            },
+            {
+              "range_index": 17,
+              "velocity_index": 13,
+              "range_m": 165.90077428385416,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -37.84269625443462,
+              "above_threshold_db": 0.1572915149102946
+            }
+          ],
+          "unmatched_candidates": 3
+        }
+      }
+    },
+    {
+      "time_s": 0.6,
+      "vehicle_position_m": [
+        -43.8243,
+        23.554175,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        6.98549282009368,
+        -7.155619474260746,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -37.72575214527291,
+        "snr_db": 56.23913509231538,
+        "path_count": 5,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -43.8243,
+                23.554175,
+                2
+              ],
+              "radial_velocity_m_s": 7.767445565228315,
+              "range_m": 20.083824451032054,
+              "round_trip_delay_ns": 133.9848546225406,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 11.96854298784883,
+              "matched_candidate_index": 0,
+              "range_error_m": -0.5660862999903884,
+              "velocity_error_m_s": -0.7410598308533158
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 1,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 2,
+              "velocity_index": 16,
+              "range_m": 19.517738151041666,
+              "velocity_m_s": 7.026385734374999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 18.079363372246313
+            },
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -17.88444078931197,
+              "above_threshold_db": 11.29377125266428
+            },
+            {
+              "range_index": 2,
+              "velocity_index": 2,
+              "range_m": 19.517738151041666,
+              "velocity_m_s": -25.763414359374995,
+              "relative_power_db": -32.68796260556694,
+              "above_threshold_db": 0.9321722651051227
+            }
+          ],
+          "unmatched_candidates": 1
+        }
+      },
+      "comparison": {
+        "received_power_dbm": null,
+        "snr_db": null,
+        "path_count": 0,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -43.8243,
+                23.554175,
+                2
+              ],
+              "radial_velocity_m_s": 9.727083303798686,
+              "range_m": 49.77655875745759,
+              "round_trip_delay_ns": 332.0734556801799,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290492
+              ],
+              "echo_db_re_reference": -3.79859510222278,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.337665840181884
+            },
+            {
+              "range_index": 13,
+              "velocity_index": 13,
+              "range_m": 126.86529798177082,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -34.58260682182457,
+              "above_threshold_db": 0.6052294864821566
+            },
+            {
+              "range_index": 7,
+              "velocity_index": 17,
+              "range_m": 68.31208352864583,
+              "velocity_m_s": 9.368514312499999,
+              "relative_power_db": -41.4915881508299,
+              "above_threshold_db": 1.8093110370604495
+            }
+          ],
+          "unmatched_candidates": 2
+        }
+      }
+    },
+    {
+      "time_s": 0.9,
+      "vehicle_position_m": [
+        -41.728652,
+        21.407489,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        6.985491113330194,
+        -7.1556211404451044,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -36.76149158970989,
+        "snr_db": 57.203395647878395,
+        "path_count": 5,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -41.728652,
+                21.407489,
+                2
+              ],
+              "radial_velocity_m_s": 7.057300030605116,
+              "range_m": 17.853850876670187,
+              "round_trip_delay_ns": 119.10807226958448,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 14.013123531851528,
+              "matched_candidate_index": 0,
+              "range_error_m": 1.6638872743714792,
+              "velocity_error_m_s": -0.03091429623011699
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 1,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 2,
+              "velocity_index": 16,
+              "range_m": 19.517738151041666,
+              "velocity_m_s": 7.026385734374999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 23.873954930905747
+            },
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -20.965556590495282,
+              "above_threshold_db": 0.9229543714008115
+            },
+            {
+              "range_index": 17,
+              "velocity_index": 16,
+              "range_m": 165.90077428385416,
+              "velocity_m_s": 7.026385734374999,
+              "relative_power_db": -38.79235302626125,
+              "above_threshold_db": 0.6071612218366496
+            },
+            {
+              "range_index": 23,
+              "velocity_index": 16,
+              "range_m": 224.45398873697917,
+              "velocity_m_s": 7.026385734374999,
+              "relative_power_db": -39.891054723342585,
+              "above_threshold_db": 1.710171353324807
+            },
+            {
+              "range_index": 21,
+              "velocity_index": 16,
+              "range_m": 204.9362505859375,
+              "velocity_m_s": 7.026385734374999,
+              "relative_power_db": -39.965593339397266,
+              "above_threshold_db": 0.8593125573881117
+            },
+            {
+              "range_index": 25,
+              "velocity_index": 16,
+              "range_m": 243.9717268880208,
+              "velocity_m_s": 7.026385734374999,
+              "relative_power_db": -41.133140375237645,
+              "above_threshold_db": 0.8801999224892116
+            },
+            {
+              "range_index": 2,
+              "velocity_index": 9,
+              "range_m": 19.517738151041666,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -48.066518189283016,
+              "above_threshold_db": 1.952388682141468
+            },
+            {
+              "range_index": 15,
+              "velocity_index": 24,
+              "range_m": 146.3830361328125,
+              "velocity_m_s": 25.763414359374995,
+              "relative_power_db": -49.557030725471066,
+              "above_threshold_db": 0.4283984030465311
+            }
+          ],
+          "unmatched_candidates": 6
+        }
+      },
+      "comparison": {
+        "received_power_dbm": null,
+        "snr_db": null,
+        "path_count": 0,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -41.728652,
+                21.407489,
+                2
+              ],
+              "radial_velocity_m_s": 9.691545729436195,
+              "range_m": 46.863603591131316,
+              "round_trip_delay_ns": 312.64031059201176,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290492
+              ],
+              "echo_db_re_reference": -2.7510275769611647,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.02645132907466
+            },
+            {
+              "range_index": 17,
+              "velocity_index": 13,
+              "range_m": 165.90077428385416,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -36.15785762328655,
+              "above_threshold_db": 1.7916348618757025
+            },
+            {
+              "range_index": 15,
+              "velocity_index": 24,
+              "range_m": 146.3830361328125,
+              "velocity_m_s": 25.763414359374995,
+              "relative_power_db": -40.31049041682121,
+              "above_threshold_db": 0.39111483526084845
+            }
+          ],
+          "unmatched_candidates": 2
+        }
+      }
+    },
+    {
+      "time_s": 1.2,
+      "vehicle_position_m": [
+        -39.633005,
+        19.260803,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        6.985492820093668,
+        -7.155619474260759,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -35.77852219166958,
+        "snr_db": 58.186365045918706,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -39.633005,
+                19.260803,
+                2
+              ],
+              "radial_velocity_m_s": 6.045513522960878,
+              "range_m": 15.879546936342797,
+              "round_trip_delay_ns": 105.93693411955545,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 16.04887536134743,
+              "matched_candidate_index": 0,
+              "range_error_m": 3.6381912146988693,
+              "velocity_error_m_s": 0.9808722114141215
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 2,
+              "velocity_index": 16,
+              "range_m": 19.517738151041666,
+              "velocity_m_s": 7.026385734374999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 11.312483098656774
+            }
+          ],
+          "unmatched_candidates": 0
+        }
+      },
+      "comparison": {
+        "received_power_dbm": null,
+        "snr_db": null,
+        "path_count": 0,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -39.633005,
+                19.260803,
+                2
+              ],
+              "radial_velocity_m_s": 9.648725744802025,
+              "range_m": 43.962358077790235,
+              "round_trip_delay_ns": 293.28528389990544,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290492
+              ],
+              "echo_db_re_reference": -1.6408395192381424,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.240273384408603
+            }
+          ],
+          "unmatched_candidates": 0
+        }
+      }
+    },
+    {
+      "time_s": 1.5,
+      "vehicle_position_m": [
+        -37.537357,
+        17.114117,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        6.985492820093666,
+        -7.155619474260762,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -34.859771886350615,
+        "snr_db": 59.10511535123767,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -37.537357,
+                17.114117,
+                2
+              ],
+              "radial_velocity_m_s": 4.625916668183545,
+              "range_m": 14.267445410749675,
+              "round_trip_delay_ns": 95.18215038451484,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 17.908550871019276,
+              "matched_candidate_index": 0,
+              "range_error_m": -4.508576335228842,
+              "velocity_error_m_s": 0.0583404880664542
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 1,
+              "velocity_index": 15,
+              "range_m": 9.758869075520833,
+              "velocity_m_s": 4.684257156249999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 14.744855451381236
+            },
+            {
+              "range_index": 23,
+              "velocity_index": 15,
+              "range_m": 224.45398873697917,
+              "velocity_m_s": 4.684257156249999,
+              "relative_power_db": -32.822183238221015,
+              "above_threshold_db": 1.2626276935268452
+            }
+          ],
+          "unmatched_candidates": 1
+        }
+      },
+      "comparison": {
+        "received_power_dbm": null,
+        "snr_db": null,
+        "path_count": 0,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -37.537357,
+                17.114117,
+                2
+              ],
+              "radial_velocity_m_s": 9.596538814950524,
+              "range_m": 41.07530241727529,
+              "round_trip_delay_ns": 274.024921716178,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290492
+              ],
+              "echo_db_re_reference": -0.4608311315140122,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.040637695546188
+            },
+            {
+              "range_index": 15,
+              "velocity_index": 13,
+              "range_m": 146.3830361328125,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -34.845280414277156,
+              "above_threshold_db": 1.7210766442282888
+            },
+            {
+              "range_index": 20,
+              "velocity_index": 13,
+              "range_m": 195.17738151041667,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -37.60417135096003,
+              "above_threshold_db": 0.5072143383085638
+            }
+          ],
+          "unmatched_candidates": 2
+        }
+      }
+    },
+    {
+      "time_s": 1.8,
+      "vehicle_position_m": [
+        -35.441709,
+        14.967431,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        6.985491113330199,
+        -7.155621140445097,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -34.15214221943204,
+        "snr_db": 59.81274501815625,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -35.441709,
+                14.967431,
+                2
+              ],
+              "radial_velocity_m_s": 2.7373445647616124,
+              "range_m": 13.151425353889595,
+              "round_trip_delay_ns": 87.73686597472438,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 19.323486681432318,
+              "matched_candidate_index": 0,
+              "range_error_m": -3.3925562783687617,
+              "velocity_error_m_s": -0.3952159866366127
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 1,
+              "velocity_index": 14,
+              "range_m": 9.758869075520833,
+              "velocity_m_s": 2.3421285781249996,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 16.121705995219642
+            },
+            {
+              "range_index": 23,
+              "velocity_index": 14,
+              "range_m": 224.45398873697917,
+              "velocity_m_s": 2.3421285781249996,
+              "relative_power_db": -35.126603663546746,
+              "above_threshold_db": 0.8585286743366959
+            }
+          ],
+          "unmatched_candidates": 1
+        }
+      },
+      "comparison": {
+        "received_power_dbm": null,
+        "snr_db": null,
+        "path_count": 0,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -35.441709,
+                14.967431,
+                2
+              ],
+              "radial_velocity_m_s": 9.532116785488885,
+              "range_m": 38.2056541918391,
+              "round_trip_delay_ns": 254.88068943908593,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290492
+              ],
+              "echo_db_re_reference": 0.7972940344501331,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.28961556020194
+            },
+            {
+              "range_index": 16,
+              "velocity_index": 13,
+              "range_m": 156.14190520833333,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -35.365280078603675,
+              "above_threshold_db": 2.3510887980607857
+            },
+            {
+              "range_index": 21,
+              "velocity_index": 13,
+              "range_m": 204.9362505859375,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -37.6262025320485,
+              "above_threshold_db": 1.2750190432839268
+            },
+            {
+              "range_index": 26,
+              "velocity_index": 13,
+              "range_m": 253.73059596354165,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -39.91551831624705,
+              "above_threshold_db": 0.1318419729865387
+            }
+          ],
+          "unmatched_candidates": 3
+        }
+      }
+    },
+    {
+      "time_s": 2.1,
+      "vehicle_position_m": [
+        -33.346062,
+        12.820745,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        6.985492820093678,
+        -7.15561947426075,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -33.820897849445046,
+        "snr_db": 60.14398938814324,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -33.346062,
+                12.820745,
+                2
+              ],
+              "radial_velocity_m_s": 0.47381018639253525,
+              "range_m": 12.663332886167252,
+              "round_trip_delay_ns": 84.48066352734766,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 19.98047871314634,
+              "matched_candidate_index": 0,
+              "range_error_m": -2.904463810646419,
+              "velocity_error_m_s": -0.47381018639253525
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 1,
+              "velocity_index": 13,
+              "range_m": 9.758869075520833,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 16.760359119077336
+            },
+            {
+              "range_index": 22,
+              "velocity_index": 13,
+              "range_m": 214.69511966145834,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -36.017761127147395,
+              "above_threshold_db": 0.5926985855843624
+            },
+            {
+              "range_index": 25,
+              "velocity_index": 13,
+              "range_m": 243.9717268880208,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -37.03827436930712,
+              "above_threshold_db": 0.597652620124903
+            }
+          ],
+          "unmatched_candidates": 2
+        }
+      },
+      "comparison": {
+        "received_power_dbm": null,
+        "snr_db": null,
+        "path_count": 0,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -33.346062,
+                12.820745,
+                2
+              ],
+              "radial_velocity_m_s": 9.451440155822485,
+              "range_m": 35.35765249008147,
+              "round_trip_delay_ns": 235.88086722369425,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290492
+              ],
+              "echo_db_re_reference": 2.1430627302999263,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.17571178046703
+            },
+            {
+              "range_index": 13,
+              "velocity_index": 13,
+              "range_m": 126.86529798177082,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -34.467806237699364,
+              "above_threshold_db": 1.0093725882807294
+            },
+            {
+              "range_index": 10,
+              "velocity_index": 22,
+              "range_m": 97.58869075520833,
+              "velocity_m_s": 21.079157203124996,
+              "relative_power_db": -40.4149842443974,
+              "above_threshold_db": 1.2625111611896547
+            }
+          ],
+          "unmatched_candidates": 2
+        }
+      }
+    },
+    {
+      "time_s": 2.4,
+      "vehicle_position_m": [
+        -31.250414,
+        10.674059,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.0465665647167635,
+        -7.095484454849843,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -33.96393573143864,
+        "snr_db": 60.00095150614965,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -31.250414,
+                10.674059,
+                2
+              ],
+              "radial_velocity_m_s": -1.7841540225531736,
+              "range_m": 12.874781208812713,
+              "round_trip_delay_ns": 85.89129489583566,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 19.69280535425986,
+              "matched_candidate_index": 0,
+              "range_error_m": -3.1159121332918804,
+              "velocity_error_m_s": -0.5579745555718261
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 1,
+              "velocity_index": 12,
+              "range_m": 9.758869075520833,
+              "velocity_m_s": -2.3421285781249996,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 15.541889575375151
+            },
+            {
+              "range_index": 17,
+              "velocity_index": 12,
+              "range_m": 165.90077428385416,
+              "velocity_m_s": -2.3421285781249996,
+              "relative_power_db": -33.24739697857312,
+              "above_threshold_db": 0.569116430036646
+            },
+            {
+              "range_index": 23,
+              "velocity_index": 12,
+              "range_m": 224.45398873697917,
+              "velocity_m_s": -2.3421285781249996,
+              "relative_power_db": -36.17549787832933,
+              "above_threshold_db": 0.47792238863590475
+            },
+            {
+              "range_index": 25,
+              "velocity_index": 12,
+              "range_m": 243.9717268880208,
+              "velocity_m_s": -2.3421285781249996,
+              "relative_power_db": -36.5819129468855,
+              "above_threshold_db": 0.7693761368241698
+            },
+            {
+              "range_index": 20,
+              "velocity_index": 26,
+              "range_m": 195.17738151041667,
+              "velocity_m_s": 30.447671515624997,
+              "relative_power_db": -52.941319610218216,
+              "above_threshold_db": 0.10837468295226846
+            }
+          ],
+          "unmatched_candidates": 4
+        }
+      },
+      "comparison": {
+        "received_power_dbm": null,
+        "snr_db": null,
+        "path_count": 0,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -31.250414,
+                10.674059,
+                2
+              ],
+              "radial_velocity_m_s": 9.319884527229203,
+              "range_m": 32.5369810256551,
+              "round_trip_delay_ns": 217.0633727260417,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290492
+              ],
+              "echo_db_re_reference": 3.587309491167314,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.250007057308924
+            },
+            {
+              "range_index": 13,
+              "velocity_index": 13,
+              "range_m": 126.86529798177082,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -35.604384780069665,
+              "above_threshold_db": 0.5524184420597935
+            }
+          ],
+          "unmatched_candidates": 1
+        }
+      }
+    },
+    {
+      "time_s": 2.7,
+      "vehicle_position_m": [
+        -29.136785,
+        8.545757,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.308529510935146,
+        -6.825349543268102,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -34.521924244271545,
+        "snr_db": 59.44296299331674,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -29.136785,
+                8.545757,
+                2
+              ],
+              "radial_velocity_m_s": -3.52533329833799,
+              "range_m": 13.730885650040566,
+              "round_trip_delay_ns": 91.60260896250142,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 18.57445763773212,
+              "matched_candidate_index": 0,
+              "range_error_m": -3.972016574519733,
+              "velocity_error_m_s": -1.1589238579120091
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 1,
+              "velocity_index": 11,
+              "range_m": 9.758869075520833,
+              "velocity_m_s": -4.684257156249999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 9.284720995867218
+            }
+          ],
+          "unmatched_candidates": 0
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -66.11046744918191,
+        "snr_db": 27.854419788406375,
+        "path_count": 1,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -29.136785,
+                8.545757,
+                2
+              ],
+              "radial_velocity_m_s": 9.03447213484486,
+              "range_m": 29.761334547655032,
+              "round_trip_delay_ns": 198.5462526055611,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290492
+              ],
+              "echo_db_re_reference": 5.1363035812731725,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.42209468223284
+            },
+            {
+              "range_index": 12,
+              "velocity_index": 13,
+              "range_m": 117.10642890624999,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -34.836681645826516,
+              "above_threshold_db": 0.31264681558978524
+            },
+            {
+              "range_index": 16,
+              "velocity_index": 13,
+              "range_m": 156.14190520833333,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -37.28808845133638,
+              "above_threshold_db": 0.3794750583160497
+            },
+            {
+              "range_index": 21,
+              "velocity_index": 13,
+              "range_m": 204.9362505859375,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -38.08830853071182,
+              "above_threshold_db": 0.4779366738687274
+            },
+            {
+              "range_index": 16,
+              "velocity_index": 17,
+              "range_m": 156.14190520833333,
+              "velocity_m_s": 9.368514312499999,
+              "relative_power_db": -40.989712987092446,
+              "above_threshold_db": 0.028420070850752883
+            },
+            {
+              "range_index": 0,
+              "velocity_index": 3,
+              "range_m": 0.0,
+              "velocity_m_s": -23.421285781249995,
+              "relative_power_db": -41.31337866620309,
+              "above_threshold_db": 0.92982688298306
+            }
+          ],
+          "unmatched_candidates": 5
+        }
+      }
+    },
+    {
+      "time_s": 3.0,
+      "vehicle_position_m": [
+        -26.944226,
+        6.498152,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.308531173710815,
+        -6.825347762780825,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -35.313009837235796,
+        "snr_db": 58.65187740035249,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -26.944226,
+                6.498152,
+                2
+              ],
+              "radial_velocity_m_s": -5.208795565615082,
+              "range_m": 15.052600868991377,
+              "round_trip_delay_ns": 100.42014378488052,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 16.977937807522046,
+              "matched_candidate_index": 0,
+              "range_error_m": 4.465137282050289,
+              "velocity_error_m_s": 0.5245384093650829
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 2,
+              "velocity_index": 11,
+              "range_m": 19.517738151041666,
+              "velocity_m_s": -4.684257156249999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 12.970887834148977
+            },
+            {
+              "range_index": 25,
+              "velocity_index": 11,
+              "range_m": 243.9717268880208,
+              "velocity_m_s": -4.684257156249999,
+              "relative_power_db": -32.780884808414456,
+              "above_threshold_db": 1.3272393683022163
+            }
+          ],
+          "unmatched_candidates": 1
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -66.11132206950587,
+        "snr_db": 27.85356516808241,
+        "path_count": 1,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -26.944226,
+                6.498152,
+                2
+              ],
+              "radial_velocity_m_s": 8.820689049900617,
+              "range_m": 27.08154825460496,
+              "round_trip_delay_ns": 180.66864280224794,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290492
+              ],
+              "echo_db_re_reference": 6.775460077984761,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.496162304397334
+            },
+            {
+              "range_index": 14,
+              "velocity_index": 13,
+              "range_m": 136.62416705729166,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -34.90713371938029,
+              "above_threshold_db": 1.0408726277198899
+            },
+            {
+              "range_index": 17,
+              "velocity_index": 13,
+              "range_m": 165.90077428385416,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -35.90865864754947,
+              "above_threshold_db": 0.26654095655729576
+            }
+          ],
+          "unmatched_candidates": 2
+        }
+      }
+    },
+    {
+      "time_s": 3.3,
+      "vehicle_position_m": [
+        -24.751667,
+        4.450548,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.308529510935151,
+        -6.825349543268096,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -36.249163802715685,
+        "snr_db": 57.7157234348726,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -24.751667,
+                4.450548,
+                2
+              ],
+              "radial_velocity_m_s": -6.448345894779961,
+              "range_m": 16.81143464639294,
+              "round_trip_delay_ns": 112.15381973613852,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 15.058208587458706,
+              "matched_candidate_index": 0,
+              "range_error_m": 2.7063035046487265,
+              "velocity_error_m_s": -0.5780398395950384
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 2,
+              "velocity_index": 10,
+              "range_m": 19.517738151041666,
+              "velocity_m_s": -7.026385734374999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 16.246264939169983
+            },
+            {
+              "range_index": 25,
+              "velocity_index": 10,
+              "range_m": 243.9717268880208,
+              "velocity_m_s": -7.026385734374999,
+              "relative_power_db": -37.99916984890513,
+              "above_threshold_db": 0.3124206572301913
+            },
+            {
+              "range_index": 8,
+              "velocity_index": 25,
+              "range_m": 78.07095260416666,
+              "velocity_m_s": 28.105542937499997,
+              "relative_power_db": -48.45318166133516,
+              "above_threshold_db": 0.19597690317179273
+            }
+          ],
+          "unmatched_candidates": 2
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -64.2838428007519,
+        "snr_db": 29.681044436836387,
+        "path_count": 2,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -24.751667,
+                4.450548,
+                2
+              ],
+              "radial_velocity_m_s": 8.533926709958406,
+              "range_m": 24.476182837751683,
+              "round_trip_delay_ns": 163.28751564358356,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290492
+              ],
+              "echo_db_re_reference": 8.532652103985566,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.250614203251423
+            },
+            {
+              "range_index": 10,
+              "velocity_index": 13,
+              "range_m": 97.58869075520833,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -31.730808462683846,
+              "above_threshold_db": 0.13738199646504853
+            },
+            {
+              "range_index": 12,
+              "velocity_index": 13,
+              "range_m": 117.10642890624999,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -34.24300710744858,
+              "above_threshold_db": 0.0872925462405544
+            },
+            {
+              "range_index": 17,
+              "velocity_index": 13,
+              "range_m": 165.90077428385416,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -35.18495035995147,
+              "above_threshold_db": 3.087983505507179
+            },
+            {
+              "range_index": 26,
+              "velocity_index": 13,
+              "range_m": 253.73059596354165,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -39.16413347946759,
+              "above_threshold_db": 0.9452753814887499
+            },
+            {
+              "range_index": 8,
+              "velocity_index": 25,
+              "range_m": 78.07095260416666,
+              "velocity_m_s": 28.105542937499997,
+              "relative_power_db": -41.306199872849106,
+              "above_threshold_db": 0.24503659410046058
+            }
+          ],
+          "unmatched_candidates": 5
+        }
+      }
+    },
+    {
+      "time_s": 3.6,
+      "vehicle_position_m": [
+        -22.559108,
+        2.402943,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.308529510935146,
+        -6.825349543268102,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -37.21185449503578,
+        "snr_db": 56.753032742552506,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -22.559108,
+                2.402943,
+                2
+              ],
+              "radial_velocity_m_s": -7.32862898609361,
+              "range_m": 18.885653490928636,
+              "round_trip_delay_ns": 125.99151837854863,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 13.037118969088793,
+              "matched_candidate_index": 0,
+              "range_error_m": 0.6320846601130299,
+              "velocity_error_m_s": 0.3022432517186102
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 1,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 2,
+              "velocity_index": 10,
+              "range_m": 19.517738151041666,
+              "velocity_m_s": -7.026385734374999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.24454477448941
+            },
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -19.928567081147676,
+              "above_threshold_db": 9.564791781902038
+            },
+            {
+              "range_index": 17,
+              "velocity_index": 10,
+              "range_m": 165.90077428385416,
+              "velocity_m_s": -7.026385734374999,
+              "relative_power_db": -42.93261421224568,
+              "above_threshold_db": 2.1926819785166627
+            }
+          ],
+          "unmatched_candidates": 1
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -66.11417959334808,
+        "snr_db": 27.850707644240202,
+        "path_count": 1,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -22.559108,
+                2.402943,
+                2
+              ],
+              "radial_velocity_m_s": 8.14127881738951,
+              "range_m": 21.97172612333669,
+              "round_trip_delay_ns": 146.5795788854481,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290492
+              ],
+              "echo_db_re_reference": 10.407832576310952,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.262369128074003
+            },
+            {
+              "range_index": 13,
+              "velocity_index": 13,
+              "range_m": 126.86529798177082,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -34.117860902008125,
+              "above_threshold_db": 1.5067619678598274
+            },
+            {
+              "range_index": 20,
+              "velocity_index": 13,
+              "range_m": 195.17738151041667,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -35.979095375929326,
+              "above_threshold_db": 2.410073617988796
+            },
+            {
+              "range_index": 8,
+              "velocity_index": 8,
+              "range_m": 78.07095260416666,
+              "velocity_m_s": -11.710642890624998,
+              "relative_power_db": -40.131671580141926,
+              "above_threshold_db": 0.5762027442419247
+            }
+          ],
+          "unmatched_candidates": 3
+        }
+      }
+    },
+    {
+      "time_s": 3.9,
+      "vehicle_position_m": [
+        -20.366549,
+        0.355338,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.298784977444303,
+        -6.835769002316664,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -38.105570068510715,
+        "snr_db": 55.85931716907757,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -20.366549,
+                0.355338,
+                2
+              ],
+              "radial_velocity_m_s": -7.958338461482335,
+              "range_m": 21.18281102917932,
+              "round_trip_delay_ns": 141.31650389403273,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 11.043055976642467,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.6650728781376536,
+              "velocity_error_m_s": 0.931952727107336
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 1,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 2,
+              "velocity_index": 10,
+              "range_m": 19.517738151041666,
+              "velocity_m_s": -7.026385734374999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 14.98271820889874
+            },
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -15.540660342303902,
+              "above_threshold_db": 3.406591471211648
+            }
+          ],
+          "unmatched_candidates": 0
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -66.11614631315243,
+        "snr_db": 27.84874092443586,
+        "path_count": 1,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -20.366549,
+                0.355338,
+                2
+              ],
+              "radial_velocity_m_s": 7.601953492288072,
+              "range_m": 19.606885876645325,
+              "round_trip_delay_ns": 130.80306294193247,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290492
+              ],
+              "echo_db_re_reference": 12.38605481305974,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.366777023561045
+            },
+            {
+              "range_index": 16,
+              "velocity_index": 13,
+              "range_m": 156.14190520833333,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -37.00640602738527,
+              "above_threshold_db": 0.9277420979247553
+            },
+            {
+              "range_index": 16,
+              "velocity_index": 0,
+              "range_m": 156.14190520833333,
+              "velocity_m_s": -30.447671515624997,
+              "relative_power_db": -41.45955941594891,
+              "above_threshold_db": 0.015943681937392262
+            }
+          ],
+          "unmatched_candidates": 2
+        }
+      }
+    },
+    {
+      "time_s": 4.2,
+      "vehicle_position_m": [
+        -18.176926,
+        -1.695381,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.2446983278835715,
+        -6.893065075709136,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -38.9549982636746,
+        "snr_db": 55.00988897391369,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -18.176926,
+                -1.695381,
+                2
+              ],
+              "radial_velocity_m_s": -8.440449440174621,
+              "range_m": 23.64019439696478,
+              "round_trip_delay_ns": 157.7104010866396,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 9.136357913342035,
+              "matched_candidate_index": 0,
+              "range_error_m": -4.122456245923114,
+              "velocity_error_m_s": -0.9280648723253773
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 1,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 2,
+              "velocity_index": 9,
+              "range_m": 19.517738151041666,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 10.808119964800671
+            },
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -11.022032206222267,
+              "above_threshold_db": 0.6174185851099138
+            }
+          ],
+          "unmatched_candidates": 0
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -68.9140338434485,
+        "snr_db": 25.050853394139793,
+        "path_count": 1,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -18.176926,
+                -1.695381,
+                2
+              ],
+              "radial_velocity_m_s": 6.882473678539974,
+              "range_m": 17.4355957912872,
+              "round_trip_delay_ns": 116.31777468722844,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290492
+              ],
+              "echo_db_re_reference": 14.424927963881593,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.264696058646564
+            },
+            {
+              "range_index": 11,
+              "velocity_index": 13,
+              "range_m": 107.34755983072917,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -33.406887744907,
+              "above_threshold_db": 0.16861652133745625
+            },
+            {
+              "range_index": 17,
+              "velocity_index": 13,
+              "range_m": 165.90077428385416,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -37.88200826077538,
+              "above_threshold_db": 0.3799192964947944
+            },
+            {
+              "range_index": 23,
+              "velocity_index": 13,
+              "range_m": 224.45398873697917,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -38.59535006527929,
+              "above_threshold_db": 0.4605949082310881
+            }
+          ],
+          "unmatched_candidates": 3
+        }
+      }
+    },
+    {
+      "time_s": 4.5,
+      "vehicle_position_m": [
+        -16.003516,
+        -3.763301,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.2446999924892586,
+        -6.893063326187141,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -39.72944819330452,
+        "snr_db": 54.235439044283765,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -16.003516,
+                -3.763301,
+                2
+              ],
+              "radial_velocity_m_s": -8.75357348360378,
+              "range_m": 26.22173034433435,
+              "round_trip_delay_ns": 174.93255513675632,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 7.335945775735432,
+              "matched_candidate_index": 0,
+              "range_error_m": 3.0548768822281467,
+              "velocity_error_m_s": -0.6149408288962182
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 1,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 9,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 15.296553219973832
+            },
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -12.145350611903343,
+              "above_threshold_db": 2.311154029771282
+            },
+            {
+              "range_index": 16,
+              "velocity_index": 9,
+              "range_m": 156.14190520833333,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -31.474587466303333,
+              "above_threshold_db": 0.1272430790184155
+            },
+            {
+              "range_index": 20,
+              "velocity_index": 9,
+              "range_m": 195.17738151041667,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -34.126066941538824,
+              "above_threshold_db": 0.05309062313479286
+            },
+            {
+              "range_index": 24,
+              "velocity_index": 9,
+              "range_m": 234.21285781249998,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -35.46356772734302,
+              "above_threshold_db": 0.032827298706883994
+            }
+          ],
+          "unmatched_candidates": 3
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -68.91370585580687,
+        "snr_db": 25.05118138178142,
+        "path_count": 1,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -16.003516,
+                -3.763301,
+                2
+              ],
+              "radial_velocity_m_s": 5.797409552351699,
+              "range_m": 15.524173751660085,
+              "round_trip_delay_ns": 103.56613942342796,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290492
+              ],
+              "echo_db_re_reference": 16.442059858642352,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.016679654584657
+            },
+            {
+              "range_index": 19,
+              "velocity_index": 13,
+              "range_m": 185.41851243489583,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -36.09448108492009,
+              "above_threshold_db": 3.0722597280946444
+            },
+            {
+              "range_index": 24,
+              "velocity_index": 13,
+              "range_m": 234.21285781249998,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -38.260382658287526,
+              "above_threshold_db": 2.7011984933201227
+            }
+          ],
+          "unmatched_candidates": 2
+        }
+      }
+    },
+    {
+      "time_s": 4.8,
+      "vehicle_position_m": [
+        -13.830106,
+        -5.83122,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.24469999248926,
+        -6.893063326187141,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -40.42904745386707,
+        "snr_db": 53.535839783721215,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -13.830106,
+                -5.83122,
+                2
+              ],
+              "radial_velocity_m_s": -8.98530906623558,
+              "range_m": 28.88424221741412,
+              "round_trip_delay_ns": 192.6949224147201,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 5.655960523373492,
+              "matched_candidate_index": 0,
+              "range_error_m": 0.3923650091483779,
+              "velocity_error_m_s": -0.3832052462644189
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 1,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 9,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 24.132661781887357
+            },
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -12.506433096928138,
+              "above_threshold_db": 7.428056977965141
+            },
+            {
+              "range_index": 3,
+              "velocity_index": 19,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 14.052771468749999,
+              "relative_power_db": -34.32293016952071,
+              "above_threshold_db": 0.6880699990300382
+            },
+            {
+              "range_index": 3,
+              "velocity_index": 22,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 21.079157203124996,
+              "relative_power_db": -35.9666757267036,
+              "above_threshold_db": 0.9858386521556227
+            }
+          ],
+          "unmatched_candidates": 2
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -68.9135395152455,
+        "snr_db": 25.051347722342783,
+        "path_count": 1,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -13.830106,
+                -5.83122,
+                2
+              ],
+              "radial_velocity_m_s": 4.28571407424325,
+              "range_m": 13.999999096938005,
+              "round_trip_delay_ns": 93.39794063090143,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290492
+              ],
+              "echo_db_re_reference": 18.2372793465457,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.368637461707337
+            },
+            {
+              "range_index": 13,
+              "velocity_index": 13,
+              "range_m": 126.86529798177082,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -35.05280067118958,
+              "above_threshold_db": 0.04330624691284508
+            },
+            {
+              "range_index": 24,
+              "velocity_index": 13,
+              "range_m": 234.21285781249998,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -37.74512591163155,
+              "above_threshold_db": 1.6786834680708398
+            },
+            {
+              "range_index": 20,
+              "velocity_index": 13,
+              "range_m": 195.17738151041667,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -38.36944425492779,
+              "above_threshold_db": 0.24899177434381817
+            }
+          ],
+          "unmatched_candidates": 3
+        }
+      }
+    },
+    {
+      "time_s": 5.1,
+      "vehicle_position_m": [
+        -11.656696,
+        -7.899139,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.24469999248926,
+        -6.893063326187141,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -41.06256068037561,
+        "snr_db": 52.902326557212675,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -11.656696,
+                -7.899139,
+                2
+              ],
+              "radial_velocity_m_s": -9.160354849607375,
+              "range_m": 31.60727376308866,
+              "round_trip_delay_ns": 210.8610334892992,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.090918131091262,
+              "matched_candidate_index": 0,
+              "range_error_m": -2.330666536526163,
+              "velocity_error_m_s": -0.208159462892624
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 1,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 9,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 19.99517170284166
+            },
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -10.330716011408294,
+              "above_threshold_db": 14.447495659494354
+            },
+            {
+              "range_index": 11,
+              "velocity_index": 25,
+              "range_m": 107.34755983072917,
+              "velocity_m_s": 28.105542937499997,
+              "relative_power_db": -39.523180467938225,
+              "above_threshold_db": 0.9860135298079804
+            }
+          ],
+          "unmatched_candidates": 1
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -68.9135421331967,
+        "snr_db": 25.051345104391586,
+        "path_count": 1,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -11.656696,
+                -7.899139,
+                2
+              ],
+              "radial_velocity_m_s": 2.3076919246320595,
+              "range_m": 12.999999184389203,
+              "round_trip_delay_ns": 86.72665931034999,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290492
+              ],
+              "echo_db_re_reference": 19.52466665073819,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.35706849193351
+            },
+            {
+              "range_index": 12,
+              "velocity_index": 13,
+              "range_m": 117.10642890624999,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -34.653372761382116,
+              "above_threshold_db": 0.8285436721693475
+            },
+            {
+              "range_index": 17,
+              "velocity_index": 13,
+              "range_m": 165.90077428385416,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -37.35385450032817,
+              "above_threshold_db": 0.5544059641813768
+            },
+            {
+              "range_index": 1,
+              "velocity_index": 7,
+              "range_m": 9.758869075520833,
+              "velocity_m_s": -14.052771468749999,
+              "relative_power_db": -40.01715771225947,
+              "above_threshold_db": 1.2565746825905735
+            },
+            {
+              "range_index": 11,
+              "velocity_index": 25,
+              "range_m": 107.34755983072917,
+              "velocity_m_s": 28.105542937499997,
+              "relative_power_db": -40.86932092700488,
+              "above_threshold_db": 0.7663606002086809
+            }
+          ],
+          "unmatched_candidates": 4
+        }
+      }
+    },
+    {
+      "time_s": 5.4,
+      "vehicle_position_m": [
+        -9.483286,
+        -9.967058,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.266539157668392,
+        -6.870037021011746,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -41.6396329064423,
+        "snr_db": 52.325254331145985,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -9.483286,
+                -9.967058,
+                2
+              ],
+              "radial_velocity_m_s": -9.283986193170152,
+              "range_m": 34.37644631186796,
+              "round_trip_delay_ns": 229.33496420292173,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 2.631960485564264,
+              "matched_candidate_index": 0,
+              "range_error_m": 4.659029990215373,
+              "velocity_error_m_s": -0.08452811932984616
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 1,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 4,
+              "velocity_index": 9,
+              "range_m": 39.03547630208333,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 14.314479442077033
+            },
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -6.1986607723910145,
+              "above_threshold_db": 21.726876399455932
+            },
+            {
+              "range_index": 14,
+              "velocity_index": 9,
+              "range_m": 136.62416705729166,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -25.85485372093324,
+              "above_threshold_db": 0.6094376794636588
+            },
+            {
+              "range_index": 19,
+              "velocity_index": 9,
+              "range_m": 185.41851243489583,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -28.66440734070388,
+              "above_threshold_db": 0.9599339287223956
+            },
+            {
+              "range_index": 21,
+              "velocity_index": 9,
+              "range_m": 204.9362505859375,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -29.96124648827967,
+              "above_threshold_db": 0.7533415898248657
+            }
+          ],
+          "unmatched_candidates": 3
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -33.94789132806292,
+        "snr_db": 60.01699590952536,
+        "path_count": 3,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -9.483286,
+                -9.967058,
+                2
+              ],
+              "radial_velocity_m_s": -0.030107713292284975,
+              "range_m": 12.649109965183202,
+              "round_trip_delay_ns": 84.38577841196528,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 20.000000927691225,
+              "matched_candidate_index": 0,
+              "range_error_m": -2.890240889662369,
+              "velocity_error_m_s": 0.030107713292284975
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 1,
+              "velocity_index": 13,
+              "range_m": 9.758869075520833,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 19.791803776449907
+            },
+            {
+              "range_index": 26,
+              "velocity_index": 13,
+              "range_m": 253.73059596354165,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -36.97136055257762,
+              "above_threshold_db": 1.6822076398892354
+            },
+            {
+              "range_index": 1,
+              "velocity_index": 6,
+              "range_m": 9.758869075520833,
+              "velocity_m_s": -16.394900046874998,
+              "relative_power_db": -51.345450669698145,
+              "above_threshold_db": 0.4227304016314634
+            }
+          ],
+          "unmatched_candidates": 2
+        }
+      }
+    },
+    {
+      "time_s": 5.7,
+      "vehicle_position_m": [
+        -7.303336,
+        -12.028058,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.256609042357502,
+        -6.880525067636578,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -42.14654654371731,
+        "snr_db": 51.81834069387098,
+        "path_count": 5,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -7.303336,
+                -12.028058,
+                2
+              ],
+              "radial_velocity_m_s": -9.395930874978532,
+              "range_m": 37.17834321075968,
+              "round_trip_delay_ns": 248.02720828126826,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 1.2707983620490069,
+              "matched_candidate_index": 0,
+              "range_error_m": 1.8571330913236537,
+              "velocity_error_m_s": 0.027416562478533635
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 1,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 4,
+              "velocity_index": 9,
+              "range_m": 39.03547630208333,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 22.70667404230185
+            },
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -8.051246073272878,
+              "above_threshold_db": 24.055331701507786
+            }
+          ],
+          "unmatched_candidates": 0
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -32.58377748250653,
+        "snr_db": 61.38110975508176,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -7.303336,
+                -12.028058,
+                2
+              ],
+              "radial_velocity_m_s": -2.322071880780735,
+              "range_m": 13.008781116930093,
+              "round_trip_delay_ns": 86.78524605799186,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 19.512935397080895,
+              "matched_candidate_index": 0,
+              "range_error_m": -3.24991204140926,
+              "velocity_error_m_s": -0.02005669734426485
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 1,
+              "velocity_index": 12,
+              "range_m": 9.758869075520833,
+              "velocity_m_s": -2.3421285781249996,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 16.03704029579385
+            },
+            {
+              "range_index": 18,
+              "velocity_index": 12,
+              "range_m": 175.659643359375,
+              "velocity_m_s": -2.3421285781249996,
+              "relative_power_db": -33.35761491292646,
+              "above_threshold_db": 1.1945131596284617
+            },
+            {
+              "range_index": 21,
+              "velocity_index": 6,
+              "range_m": 204.9362505859375,
+              "velocity_m_s": -16.394900046874998,
+              "relative_power_db": -53.659881135468254,
+              "above_threshold_db": 1.1709370143043725
+            }
+          ],
+          "unmatched_candidates": 2
+        }
+      }
+    },
+    {
+      "time_s": 6.0,
+      "vehicle_position_m": [
+        -5.126357,
+        -14.092212,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.251650696702373,
+        -6.885750661548528,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -42.633595500829045,
+        "snr_db": 51.33129173675924,
+        "path_count": 5,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -5.126357,
+                -14.092212,
+                2
+              ],
+              "radial_velocity_m_s": -9.482859258248707,
+              "range_m": 40.01029744279166,
+              "round_trip_delay_ns": 266.91997330227474,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -0.004471547038077913,
+              "matched_candidate_index": 0,
+              "range_error_m": -0.9748211407083289,
+              "velocity_error_m_s": 0.11434494574870868
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 1,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 4,
+              "velocity_index": 9,
+              "range_m": 39.03547630208333,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 27.5659577567855
+            },
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -7.172063556088019,
+              "above_threshold_db": 20.639841754158326
+            },
+            {
+              "range_index": 4,
+              "velocity_index": 3,
+              "range_m": 39.03547630208333,
+              "velocity_m_s": -23.421285781249995,
+              "relative_power_db": -34.37121799177161,
+              "above_threshold_db": 1.9037795253115173
+            }
+          ],
+          "unmatched_candidates": 1
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -33.69410681460555,
+        "snr_db": 60.27078042298274,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -5.126357,
+                -14.092212,
+                2
+              ],
+              "radial_velocity_m_s": -4.290482870689224,
+              "range_m": 14.012591460584655,
+              "round_trip_delay_ns": 93.48194783862546,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 18.22166124252781,
+              "matched_candidate_index": 0,
+              "range_error_m": -4.253722385063822,
+              "velocity_error_m_s": -0.39377428556077554
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 1,
+              "velocity_index": 11,
+              "range_m": 9.758869075520833,
+              "velocity_m_s": -4.684257156249999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 12.35459699386934
+            },
+            {
+              "range_index": 22,
+              "velocity_index": 11,
+              "range_m": 214.69511966145834,
+              "velocity_m_s": -4.684257156249999,
+              "relative_power_db": -32.92746223218103,
+              "above_threshold_db": 0.7024842670940765
+            },
+            {
+              "range_index": 25,
+              "velocity_index": 11,
+              "range_m": 243.9717268880208,
+              "velocity_m_s": -4.684257156249999,
+              "relative_power_db": -33.73934785157293,
+              "above_threshold_db": 1.0043441212993418
+            }
+          ],
+          "unmatched_candidates": 2
+        }
+      }
+    },
+    {
+      "time_s": 6.3,
+      "vehicle_position_m": [
+        -2.950862,
+        -16.157937,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.2516539415892,
+        -6.885747244230927,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -43.086883842094494,
+        "snr_db": 50.87800339549379,
+        "path_count": 5,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -2.950862,
+                -16.157937,
+                2
+              ],
+              "radial_velocity_m_s": -9.551031290608854,
+              "range_m": 42.86573327937481,
+              "round_trip_delay_ns": 285.9693907267995,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -1.2020106409416633,
+              "matched_candidate_index": 0,
+              "range_error_m": -3.8302569772914765,
+              "velocity_error_m_s": 0.1825169781088558
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 1,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 4,
+              "velocity_index": 9,
+              "range_m": 39.03547630208333,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 16.27732927185338
+            },
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -3.773910236387867,
+              "above_threshold_db": 20.116483803908366
+            },
+            {
+              "range_index": 17,
+              "velocity_index": 9,
+              "range_m": 165.90077428385416,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -28.979227397820544,
+              "above_threshold_db": 0.22690114513799742
+            },
+            {
+              "range_index": 26,
+              "velocity_index": 16,
+              "range_m": 253.73059596354165,
+              "velocity_m_s": 7.026385734374999,
+              "relative_power_db": -34.31215761619617,
+              "above_threshold_db": 0.023789750094895253
+            }
+          ],
+          "unmatched_candidates": 2
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -34.85951251722342,
+        "snr_db": 59.105374720364864,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -2.950862,
+                -16.157937,
+                2
+              ],
+              "radial_velocity_m_s": -5.800079312736687,
+              "range_m": 15.537862929875523,
+              "round_trip_delay_ns": 103.65746379033673,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 16.426748216314202,
+              "matched_candidate_index": 0,
+              "range_error_m": 3.979875221166143,
+              "velocity_error_m_s": 1.1158221564866881
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 2,
+              "velocity_index": 11,
+              "range_m": 19.517738151041666,
+              "velocity_m_s": -4.684257156249999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 7.7441398066652525
+            }
+          ],
+          "unmatched_candidates": 0
+        }
+      }
+    },
+    {
+      "time_s": 6.6,
+      "vehicle_position_m": [
+        -0.775366,
+        -18.223661,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.251650696702373,
+        -6.885750661548528,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -44.4640562838793,
+        "snr_db": 49.500830953708984,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -0.775366,
+                -18.223661,
+                2
+              ],
+              "radial_velocity_m_s": -9.606801421918378,
+              "range_m": 45.73967909126566,
+              "round_trip_delay_ns": 305.14229341463727,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -2.32932487805925,
+              "matched_candidate_index": 0,
+              "range_error_m": 3.0546662863385095,
+              "velocity_error_m_s": 0.23828710941837983
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 1,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 5,
+              "velocity_index": 9,
+              "range_m": 48.79434537760417,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 17.98649601229547
+            },
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -3.4911181457363654,
+              "above_threshold_db": 20.05128745812477
+            }
+          ],
+          "unmatched_candidates": 0
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -36.0165534866408,
+        "snr_db": 57.948333750947484,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                -0.775366,
+                -18.223661,
+                2
+              ],
+              "radial_velocity_m_s": -6.883766693098148,
+              "range_m": 17.449861913164586,
+              "round_trip_delay_ns": 116.41294800794878,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 14.410719869706941,
+              "matched_candidate_index": 0,
+              "range_error_m": 2.06787623787708,
+              "velocity_error_m_s": -0.1426190412768511
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 2,
+              "velocity_index": 10,
+              "range_m": 19.517738151041666,
+              "velocity_m_s": -7.026385734374999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 15.270632822523796
+            },
+            {
+              "range_index": 16,
+              "velocity_index": 10,
+              "range_m": 156.14190520833333,
+              "velocity_m_s": -7.026385734374999,
+              "relative_power_db": -35.87001155951219,
+              "above_threshold_db": 0.6673443800226706
+            },
+            {
+              "range_index": 20,
+              "velocity_index": 10,
+              "range_m": 195.17738151041667,
+              "velocity_m_s": -7.026385734374999,
+              "relative_power_db": -36.809496300907924,
+              "above_threshold_db": 1.8667192045651846
+            },
+            {
+              "range_index": 25,
+              "velocity_index": 10,
+              "range_m": 243.9717268880208,
+              "velocity_m_s": -7.026385734374999,
+              "relative_power_db": -39.26685369490521,
+              "above_threshold_db": 1.0985875363021127
+            },
+            {
+              "range_index": 2,
+              "velocity_index": 21,
+              "range_m": 19.517738151041666,
+              "velocity_m_s": 18.737028624999997,
+              "relative_power_db": -43.7154859185116,
+              "above_threshold_db": 0.4528989460277943
+            }
+          ],
+          "unmatched_candidates": 4
+        }
+      }
+    },
+    {
+      "time_s": 6.9,
+      "vehicle_position_m": [
+        1.400129,
+        -20.289386,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.251652277154023,
+        -6.885748997113303,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -44.91170188511143,
+        "snr_db": 49.05318535247686,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                1.400129,
+                -20.289386,
+                2
+              ],
+              "radial_velocity_m_s": -9.652951830358413,
+              "range_m": 48.628853829716626,
+              "round_trip_delay_ns": 324.4167925646524,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -3.3933616858121223,
+              "matched_candidate_index": 0,
+              "range_error_m": 0.16549154788754095,
+              "velocity_error_m_s": 0.2844375178584144
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 1,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 5,
+              "velocity_index": 9,
+              "range_m": 48.79434537760417,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 26.642976858110025
+            },
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -3.789190532605023,
+              "above_threshold_db": 20.136251511957305
+            }
+          ],
+          "unmatched_candidates": 0
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -37.11556429238354,
+        "snr_db": 56.84932294520475,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                1.400129,
+                -20.289386,
+                2
+              ],
+              "radial_velocity_m_s": -7.645205833573067,
+              "range_m": 19.635939984553882,
+              "round_trip_delay_ns": 130.99689108625864,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 12.36033181117106,
+              "matched_candidate_index": 0,
+              "range_error_m": -0.11820183351221658,
+              "velocity_error_m_s": 0.6188200991980679
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 2,
+              "velocity_index": 10,
+              "range_m": 19.517738151041666,
+              "velocity_m_s": -7.026385734374999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 12.916347263027719
+            },
+            {
+              "range_index": 12,
+              "velocity_index": 13,
+              "range_m": 117.10642890624999,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -41.4581266654423,
+              "above_threshold_db": 0.35528381586243496
+            },
+            {
+              "range_index": 17,
+              "velocity_index": 13,
+              "range_m": 165.90077428385416,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -44.076856986912325,
+              "above_threshold_db": 0.13311611968698592
+            },
+            {
+              "range_index": 23,
+              "velocity_index": 13,
+              "range_m": 224.45398873697917,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -44.88761414988051,
+              "above_threshold_db": 0.7608143746086875
+            }
+          ],
+          "unmatched_candidates": 3
+        }
+      }
+    },
+    {
+      "time_s": 7.2,
+      "vehicle_position_m": [
+        3.575625,
+        -22.355111,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.251650696702373,
+        -6.885750661548527,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -45.33332849079237,
+        "snr_db": 48.63155874679592,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                3.575625,
+                -22.355111,
+                2
+              ],
+              "radial_velocity_m_s": -9.69154410323069,
+              "range_m": 51.53069627498594,
+              "round_trip_delay_ns": 343.77580155792936,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -4.400240771768397,
+              "matched_candidate_index": 0,
+              "range_error_m": -2.736350897381776,
+              "velocity_error_m_s": 0.3230297907306916
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 1,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 5,
+              "velocity_index": 9,
+              "range_m": 48.79434537760417,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 17.997642115594797
+            },
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -1.3960501195441233,
+              "above_threshold_db": 19.530477352594833
+            },
+            {
+              "range_index": 22,
+              "velocity_index": 9,
+              "range_m": 214.69511966145834,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -28.847103810937668,
+              "above_threshold_db": 0.2550663233826155
+            },
+            {
+              "range_index": 19,
+              "velocity_index": 4,
+              "range_m": 185.41851243489583,
+              "velocity_m_s": -21.079157203124996,
+              "relative_power_db": -30.776579865971048,
+              "above_threshold_db": 0.36122262111744285
+            }
+          ],
+          "unmatched_candidates": 2
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -38.133460744770844,
+        "snr_db": 55.83142649281744,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                3.575625,
+                -22.355111,
+                2
+              ],
+              "radial_velocity_m_s": -8.181878179675708,
+              "range_m": 22.014600531646376,
+              "round_trip_delay_ns": 146.8656061497476,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 10.373967279967033,
+              "matched_candidate_index": 0,
+              "range_error_m": -2.4968623806047106,
+              "velocity_error_m_s": 1.155492445300709
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 1,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 2,
+              "velocity_index": 10,
+              "range_m": 19.517738151041666,
+              "velocity_m_s": -7.026385734374999,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 6.656743322897505
+            },
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -1.1516913170375551,
+              "above_threshold_db": 4.717908211614634
+            }
+          ],
+          "unmatched_candidates": 0
+        }
+      }
+    },
+    {
+      "time_s": 7.5,
+      "vehicle_position_m": [
+        5.75112,
+        -24.420836,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.2516539415892,
+        -6.885747244230927,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -45.782460517220315,
+        "snr_db": 48.18242672036797,
+        "path_count": 3,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                5.75112,
+                -24.420836,
+                2
+              ],
+              "radial_velocity_m_s": -9.724118924054638,
+              "range_m": 54.44317989829782,
+              "round_trip_delay_ns": 363.2058008497186,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -5.355339682602257,
+              "matched_candidate_index": 1,
+              "range_error_m": 4.110034554827173,
+              "velocity_error_m_s": 0.3556046115546394
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 19.955037542409094
+            },
+            {
+              "range_index": 6,
+              "velocity_index": 9,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -1.0731794572233508,
+              "above_threshold_db": 14.477590990145877
+            },
+            {
+              "range_index": 17,
+              "velocity_index": 9,
+              "range_m": 165.90077428385416,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -26.060548036434056,
+              "above_threshold_db": 0.6097561625628142
+            }
+          ],
+          "unmatched_candidates": 1
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -39.064667989858364,
+        "snr_db": 54.90021924772992,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                5.75112,
+                -24.420836,
+                2
+              ],
+              "radial_velocity_m_s": -8.565913064217229,
+              "range_m": 24.529881619976177,
+              "round_trip_delay_ns": 163.64575535770268,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 8.494581560028449,
+              "matched_candidate_index": 1,
+              "range_error_m": 4.74672560658632,
+              "velocity_error_m_s": -0.8026012482827696
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 10.585939688974303
+            },
+            {
+              "range_index": 3,
+              "velocity_index": 9,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -1.9273919849809964,
+              "above_threshold_db": 10.588147177437921
+            }
+          ],
+          "unmatched_candidates": 0
+        }
+      }
+    },
+    {
+      "time_s": 7.8,
+      "vehicle_position_m": [
+        7.926616,
+        -26.48656,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.251652277154023,
+        -6.885748997113303,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -46.164869353521524,
+        "snr_db": 47.80001788406676,
+        "path_count": 3,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                7.926616,
+                -26.48656,
+                2
+              ],
+              "radial_velocity_m_s": -9.751853274366674,
+              "range_m": 57.3646841083064,
+              "round_trip_delay_ns": 382.6959790183007,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -6.263384602318164,
+              "matched_candidate_index": 1,
+              "range_error_m": 1.188530344818595,
+              "velocity_error_m_s": 0.3833389618666754
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 20.361631140003418
+            },
+            {
+              "range_index": 6,
+              "velocity_index": 9,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -0.02972826748771276,
+              "above_threshold_db": 20.936172004527037
+            },
+            {
+              "range_index": 12,
+              "velocity_index": 9,
+              "range_m": 117.10642890624999,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -26.135429818598816,
+              "above_threshold_db": 1.032612985475479
+            },
+            {
+              "range_index": 10,
+              "velocity_index": 4,
+              "range_m": 97.58869075520833,
+              "velocity_m_s": -21.079157203124996,
+              "relative_power_db": -29.07784276418684,
+              "above_threshold_db": 1.1733862700137125
+            }
+          ],
+          "unmatched_candidates": 2
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -48.535843903262375,
+        "snr_db": 45.42904333432591,
+        "path_count": 2,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                7.926616,
+                -26.48656,
+                2
+              ],
+              "radial_velocity_m_s": -8.846238351811001,
+              "range_m": 27.143831348298143,
+              "round_trip_delay_ns": 181.0841508781261,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290516
+              ],
+              "echo_db_re_reference": 6.735553722695022,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.481043901531322
+            },
+            {
+              "range_index": 10,
+              "velocity_index": 13,
+              "range_m": 97.58869075520833,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -31.59564778131656,
+              "above_threshold_db": 0.6317980148871172
+            },
+            {
+              "range_index": 22,
+              "velocity_index": 13,
+              "range_m": 214.69511966145834,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -37.48571755198272,
+              "above_threshold_db": 0.2207893841142461
+            },
+            {
+              "range_index": 10,
+              "velocity_index": 4,
+              "range_m": 97.58869075520833,
+              "velocity_m_s": -21.079157203124996,
+              "relative_power_db": -40.11068552599447,
+              "above_threshold_db": 1.8423178007119636
+            }
+          ],
+          "unmatched_candidates": 3
+        }
+      }
+    },
+    {
+      "time_s": 8.1,
+      "vehicle_position_m": [
+        10.102112,
+        -28.552285,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.157406125652078,
+        -6.983662187740619,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -45.63540568140563,
+        "snr_db": 48.32948155618266,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                10.102112,
+                -28.552285,
+                2
+              ],
+              "radial_velocity_m_s": -9.801914271813418,
+              "range_m": 60.29389872852882,
+              "round_trip_delay_ns": 402.23759550701453,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.128535033087937,
+              "matched_candidate_index": 1,
+              "range_error_m": -1.7406842754038294,
+              "velocity_error_m_s": 0.43339995931341946
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 20.058168657325922
+            },
+            {
+              "range_index": 6,
+              "velocity_index": 9,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -1.0057078934444659,
+              "above_threshold_db": 19.91074993240101
+            },
+            {
+              "range_index": 6,
+              "velocity_index": 24,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 25.763414359374995,
+              "relative_power_db": -29.265190420085048,
+              "above_threshold_db": 0.4441556580038658
+            }
+          ],
+          "unmatched_candidates": 1
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -49.41430511301982,
+        "snr_db": 44.550582124568464,
+        "path_count": 2,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                10.102112,
+                -28.552285,
+                2
+              ],
+              "radial_velocity_m_s": -8.999637847950694,
+              "range_m": 29.830522707509164,
+              "round_trip_delay_ns": 199.00782632436446,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290516
+              ],
+              "echo_db_re_reference": 5.095965117700047,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.13978827260265
+            },
+            {
+              "range_index": 13,
+              "velocity_index": 13,
+              "range_m": 126.86529798177082,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -34.96785777352062,
+              "above_threshold_db": 0.04773911199200103
+            }
+          ],
+          "unmatched_candidates": 1
+        }
+      }
+    },
+    {
+      "time_s": 8.4,
+      "vehicle_position_m": [
+        12.249038,
+        -30.647095,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.014335372667652,
+        -7.127348685152379,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -45.949470806681475,
+        "snr_db": 48.01541643090681,
+        "path_count": 4,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                12.249038,
+                -30.647095,
+                2
+              ],
+              "radial_velocity_m_s": -9.854144832700355,
+              "range_m": 63.2368584339365,
+              "round_trip_delay_ns": 421.8709093337932,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.956411800010859,
+              "matched_candidate_index": 1,
+              "range_error_m": -4.683643980811503,
+              "velocity_error_m_s": 0.48563052020035613
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 20.875582317485204
+            },
+            {
+              "range_index": 6,
+              "velocity_index": 9,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -4.81305597968382,
+              "above_threshold_db": 12.29678654770737
+            }
+          ],
+          "unmatched_candidates": 0
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -50.21257955357001,
+        "snr_db": 43.75230768401828,
+        "path_count": 2,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                12.249038,
+                -30.647095,
+                2
+              ],
+              "radial_velocity_m_s": -9.088539094863835,
+              "range_m": 32.55631663770341,
+              "round_trip_delay_ns": 217.19236604480164,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290516
+              ],
+              "echo_db_re_reference": 3.576989104687941,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.085343339735946
+            },
+            {
+              "range_index": 16,
+              "velocity_index": 13,
+              "range_m": 156.14190520833333,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -35.604805549195426,
+              "above_threshold_db": 2.573244130775313
+            }
+          ],
+          "unmatched_candidates": 1
+        }
+      }
+    },
+    {
+      "time_s": 8.7,
+      "vehicle_position_m": [
+        14.353339,
+        -32.7853,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.014335345818133,
+        -7.127348711576166,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -46.22209861194183,
+        "snr_db": 47.742788625646455,
+        "path_count": 5,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                14.353339,
+                -32.7853,
+                2
+              ],
+              "radial_velocity_m_s": -9.866975850720602,
+              "range_m": 66.19507106992585,
+              "round_trip_delay_ns": 441.6059797603437,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -8.75062645810911,
+              "matched_candidate_index": 1,
+              "range_error_m": 2.1170124587199837,
+              "velocity_error_m_s": 0.498461538220603
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 20.87196271857656
+            },
+            {
+              "range_index": 7,
+              "velocity_index": 9,
+              "range_m": 68.31208352864583,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -2.789733364991011,
+              "above_threshold_db": 17.680144138113945
+            }
+          ],
+          "unmatched_candidates": 0
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -50.94335964321559,
+        "snr_db": 43.0215275943727,
+        "path_count": 2,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                14.353339,
+                -32.7853,
+                2
+              ],
+              "radial_velocity_m_s": -9.230669572741624,
+              "range_m": 35.30506200269601,
+              "round_trip_delay_ns": 235.53002125687908,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290516
+              ],
+              "echo_db_re_reference": 2.1689205115675243,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.196590307913045
+            },
+            {
+              "range_index": 15,
+              "velocity_index": 13,
+              "range_m": 146.3830361328125,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -36.21894796371802,
+              "above_threshold_db": 0.15016836170329548
+            },
+            {
+              "range_index": 19,
+              "velocity_index": 13,
+              "range_m": 185.41851243489583,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -37.38229641041319,
+              "above_threshold_db": 0.9993233084980385
+            },
+            {
+              "range_index": 21,
+              "velocity_index": 13,
+              "range_m": 204.9362505859375,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -38.6059081524738,
+              "above_threshold_db": 0.8260599413911575
+            },
+            {
+              "range_index": 25,
+              "velocity_index": 13,
+              "range_m": 243.9717268880208,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -39.66966592648565,
+              "above_threshold_db": 0.4416967532871199
+            }
+          ],
+          "unmatched_candidates": 4
+        }
+      }
+    },
+    {
+      "time_s": 9.0,
+      "vehicle_position_m": [
+        16.457639,
+        -34.923504,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.014333679364061,
+        -7.1273503516060615,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -46.508691165167036,
+        "snr_db": 47.45619607242125,
+        "path_count": 5,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                16.457639,
+                -34.923504,
+                2
+              ],
+              "radial_velocity_m_s": -9.8781951459,
+              "range_m": 69.15688264346458,
+              "round_trip_delay_ns": 461.365059713841,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -9.511016688010411,
+              "matched_candidate_index": 1,
+              "range_error_m": -0.8447991148187555,
+              "velocity_error_m_s": 0.5096808334000009
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 20.755269014634912
+            },
+            {
+              "range_index": 7,
+              "velocity_index": 9,
+              "range_m": 68.31208352864583,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -3.164236651643863,
+              "above_threshold_db": 19.565390088163475
+            }
+          ],
+          "unmatched_candidates": 0
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -51.61769719614888,
+        "snr_db": 42.347190041439404,
+        "path_count": 2,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                16.457639,
+                -34.923504,
+                2
+              ],
+              "radial_velocity_m_s": -9.342951662158061,
+              "range_m": 38.09174397037303,
+              "round_trip_delay_ns": 254.12076223994288,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290516
+              ],
+              "echo_db_re_reference": 0.8491653889791616,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.435720076242447
+            },
+            {
+              "range_index": 12,
+              "velocity_index": 13,
+              "range_m": 117.10642890624999,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -34.55804230702838,
+              "above_threshold_db": 0.20669777682050394
+            },
+            {
+              "range_index": 17,
+              "velocity_index": 13,
+              "range_m": 165.90077428385416,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -35.899182144131146,
+              "above_threshold_db": 1.1108192954346927
+            },
+            {
+              "range_index": 23,
+              "velocity_index": 13,
+              "range_m": 224.45398873697917,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -37.184232856440396,
+              "above_threshold_db": 0.6988346123589824
+            },
+            {
+              "range_index": 0,
+              "velocity_index": 9,
+              "range_m": 0.0,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -40.453135802790825,
+              "above_threshold_db": 0.1797316071500218
+            }
+          ],
+          "unmatched_candidates": 4
+        }
+      }
+    },
+    {
+      "time_s": 9.3,
+      "vehicle_position_m": [
+        18.561939,
+        -37.061709,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.014335372667652,
+        -7.127348685152379,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -46.78459741498217,
+        "snr_db": 47.18028982260611,
+        "path_count": 5,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                18.561939,
+                -37.061709,
+                2
+              ],
+              "radial_velocity_m_s": -9.888059437484655,
+              "range_m": 72.12185178788727,
+              "round_trip_delay_ns": 481.1452047128368,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -10.240275109348927,
+              "matched_candidate_index": 1,
+              "range_error_m": -3.8097682592414372,
+              "velocity_error_m_s": 0.5195451249846563
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 21.77168824344221
+            },
+            {
+              "range_index": 7,
+              "velocity_index": 9,
+              "range_m": 68.31208352864583,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -5.7489880411241945,
+              "above_threshold_db": 13.795745158218566
+            }
+          ],
+          "unmatched_candidates": 0
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -52.24307772326199,
+        "snr_db": 41.721809514326296,
+        "path_count": 2,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                18.561939,
+                -37.061709,
+                2
+              ],
+              "radial_velocity_m_s": -9.432961240667028,
+              "range_m": 40.90861206235119,
+              "round_trip_delay_ns": 272.91288336780764,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290516
+              ],
+              "echo_db_re_reference": -0.3901901512238186,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.09650960244869
+            },
+            {
+              "range_index": 5,
+              "velocity_index": 9,
+              "range_m": 48.79434537760417,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -41.78713580613837,
+              "above_threshold_db": 0.34196360592635366
+            }
+          ],
+          "unmatched_candidates": 1
+        }
+      }
+    },
+    {
+      "time_s": 9.6,
+      "vehicle_position_m": [
+        20.66624,
+        -39.199914,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.014333679364066,
+        -7.127350351606055,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -47.05065187616306,
+        "snr_db": 46.91423536142523,
+        "path_count": 5,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                20.66624,
+                -39.199914,
+                2
+              ],
+              "radial_velocity_m_s": -9.896778560641428,
+              "range_m": 75.08960435308558,
+              "round_trip_delay_ns": 500.94391869648416,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -10.940792988381858,
+              "matched_candidate_index": 1,
+              "range_error_m": 2.981348251081087,
+              "velocity_error_m_s": 0.5282642481414292
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 21.389756221723673
+            },
+            {
+              "range_index": 8,
+              "velocity_index": 9,
+              "range_m": 78.07095260416666,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -5.791263036899311,
+              "above_threshold_db": 15.581047973171804
+            },
+            {
+              "range_index": 19,
+              "velocity_index": 9,
+              "range_m": 185.41851243489583,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -27.632041642947456,
+              "above_threshold_db": 1.7931242802507361
+            }
+          ],
+          "unmatched_candidates": 1
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -52.82556980569345,
+        "snr_db": 41.13931743189484,
+        "path_count": 2,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                20.66624,
+                -39.199914,
+                2
+              ],
+              "radial_velocity_m_s": -9.506077267910626,
+              "range_m": 43.749836549384874,
+              "round_trip_delay_ns": 291.86749287325216,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290516
+              ],
+              "echo_db_re_reference": -1.5566577398819281,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.26643320262282
+            },
+            {
+              "range_index": 11,
+              "velocity_index": 13,
+              "range_m": 107.34755983072917,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -32.67240048176606,
+              "above_threshold_db": 0.2853532519118709
+            },
+            {
+              "range_index": 16,
+              "velocity_index": 13,
+              "range_m": 156.14190520833333,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -35.88144772075205,
+              "above_threshold_db": 1.1759379001079966
+            }
+          ],
+          "unmatched_candidates": 2
+        }
+      }
+    },
+    {
+      "time_s": 9.9,
+      "vehicle_position_m": [
+        22.77054,
+        -41.338119,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.014333679364061,
+        -7.1273503516060615,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -47.307645045756615,
+        "snr_db": 46.65724219183167,
+        "path_count": 5,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                22.77054,
+                -41.338119,
+                2
+              ],
+              "radial_velocity_m_s": -9.90452152877258,
+              "range_m": 78.05982174532346,
+              "round_trip_delay_ns": 520.7590762361571,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -11.61470255514892,
+              "matched_candidate_index": 1,
+              "range_error_m": 0.011130858843202418,
+              "velocity_error_m_s": 0.5360072162725817
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 21.314753907865665
+            },
+            {
+              "range_index": 8,
+              "velocity_index": 9,
+              "range_m": 78.07095260416666,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -4.808794585552201,
+              "above_threshold_db": 20.064229800122778
+            },
+            {
+              "range_index": 14,
+              "velocity_index": 24,
+              "range_m": 136.62416705729166,
+              "velocity_m_s": 25.763414359374995,
+              "relative_power_db": -29.079895169778695,
+              "above_threshold_db": 0.6500437205073841
+            }
+          ],
+          "unmatched_candidates": 1
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -53.3702164980202,
+        "snr_db": 40.59467073956809,
+        "path_count": 2,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                22.77054,
+                -41.338119,
+                2
+              ],
+              "radial_velocity_m_s": -9.566190137322899,
+              "range_m": 46.61096202523703,
+              "round_trip_delay_ns": 310.9548674852723,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290516
+              ],
+              "echo_db_re_reference": -2.6571230120847433,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.179102610161948
+            },
+            {
+              "range_index": 16,
+              "velocity_index": 13,
+              "range_m": 156.14190520833333,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -37.05338421331661,
+              "above_threshold_db": 0.2003499484314742
+            },
+            {
+              "range_index": 14,
+              "velocity_index": 24,
+              "range_m": 136.62416705729166,
+              "velocity_m_s": 25.763414359374995,
+              "relative_power_db": -40.81191548696019,
+              "above_threshold_db": 0.6501008060346342
+            },
+            {
+              "range_index": 5,
+              "velocity_index": 24,
+              "range_m": 48.79434537760417,
+              "velocity_m_s": 25.763414359374995,
+              "relative_power_db": -43.58294647587244,
+              "above_threshold_db": 0.033063960810333616
+            }
+          ],
+          "unmatched_candidates": 3
+        }
+      }
+    },
+    {
+      "time_s": 10.2,
+      "vehicle_position_m": [
+        24.87484,
+        -43.476324,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.014333679364066,
+        -7.127350351606055,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -47.55626737386186,
+        "snr_db": 46.40861986372643,
+        "path_count": 5,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                24.87484,
+                -43.476324,
+                2
+              ],
+              "radial_velocity_m_s": -9.911428444201539,
+              "range_m": 81.03223345153746,
+              "round_trip_delay_ns": 540.5888726629504,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -12.263912719560322,
+              "matched_candidate_index": 1,
+              "range_error_m": -2.9612808473708014,
+              "velocity_error_m_s": 0.54291413170154
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 22.385541884413694
+            },
+            {
+              "range_index": 8,
+              "velocity_index": 9,
+              "range_m": 78.07095260416666,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -7.348748979374008,
+              "above_threshold_db": 15.341752103565225
+            }
+          ],
+          "unmatched_candidates": 0
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -54.018219317607944,
+        "snr_db": 39.94666791998034,
+        "path_count": 1,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                24.87484,
+                -43.476324,
+                2
+              ],
+              "radial_velocity_m_s": -9.61615246724691,
+              "range_m": 49.48853768260215,
+              "round_trip_delay_ns": 330.15198589553677,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290516
+              ],
+              "echo_db_re_reference": -3.6977851950162597,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.668277520061373
+            },
+            {
+              "range_index": 15,
+              "velocity_index": 13,
+              "range_m": 146.3830361328125,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -36.55563457780633,
+              "above_threshold_db": 0.33253270761844755
+            }
+          ],
+          "unmatched_candidates": 1
+        }
+      }
+    },
+    {
+      "time_s": 10.5,
+      "vehicle_position_m": [
+        26.97914,
+        -45.614529,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.014335372667652,
+        -7.127348685152379,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -47.79712385020315,
+        "snr_db": 46.167763387385136,
+        "path_count": 5,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                26.97914,
+                -45.614529,
+                2
+              ],
+              "radial_velocity_m_s": -9.917614727658176,
+              "range_m": 84.00660654735026,
+              "round_trip_delay_ns": 560.431754072681,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -12.89013801518281,
+              "matched_candidate_index": 1,
+              "range_error_m": 3.823215132337239,
+              "velocity_error_m_s": 0.5491004151581773
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 22.223902441373554
+            },
+            {
+              "range_index": 9,
+              "velocity_index": 9,
+              "range_m": 87.8298216796875,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -9.480422802121039,
+              "above_threshold_db": 12.497021430597862
+            },
+            {
+              "range_index": 2,
+              "velocity_index": 9,
+              "range_m": 19.517738151041666,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -26.720093396194407,
+              "above_threshold_db": 1.2521129795310146
+            },
+            {
+              "range_index": 9,
+              "velocity_index": 17,
+              "range_m": 87.8298216796875,
+              "velocity_m_s": 9.368514312499999,
+              "relative_power_db": -28.880928907424384,
+              "above_threshold_db": 0.4712437965737543
+            }
+          ],
+          "unmatched_candidates": 2
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -54.51518006993132,
+        "snr_db": 39.44970716765697,
+        "path_count": 1,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                26.97914,
+                -45.614529,
+                2
+              ],
+              "radial_velocity_m_s": -9.658090459590635,
+              "range_m": 52.3798524361288,
+              "round_trip_delay_ns": 349.44076168940046,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290516
+              ],
+              "echo_db_re_reference": -4.684171170957667,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.365396376570924
+            },
+            {
+              "range_index": 12,
+              "velocity_index": 13,
+              "range_m": 117.10642890624999,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -34.62560363793999,
+              "above_threshold_db": 0.39408851742827156
+            },
+            {
+              "range_index": 18,
+              "velocity_index": 13,
+              "range_m": 175.659643359375,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -37.61933103434729,
+              "above_threshold_db": 0.6305318678262999
+            },
+            {
+              "range_index": 25,
+              "velocity_index": 13,
+              "range_m": 243.9717268880208,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -38.0293109893383,
+              "above_threshold_db": 2.171218951301082
+            }
+          ],
+          "unmatched_candidates": 3
+        }
+      }
+    },
+    {
+      "time_s": 10.8,
+      "vehicle_position_m": [
+        29.083441,
+        -47.752734,
+        2
+      ],
+      "vehicle_velocity_m_s": [
+        7.014335372667652,
+        -7.127348685152379,
+        0.0
+      ],
+      "baseline": {
+        "received_power_dbm": -48.030754151696556,
+        "snr_db": 45.93413308589173,
+        "path_count": 5,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                29.083441,
+                -47.752734,
+                2
+              ],
+              "radial_velocity_m_s": -9.923177397046654,
+              "range_m": 86.98274043814362,
+              "round_trip_delay_ns": 580.2863822421017,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -13.494923795949937,
+              "matched_candidate_index": 1,
+              "range_error_m": 0.8470812415438758,
+              "velocity_error_m_s": 0.5546630845466556
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 59.92612013104727,
+              "round_trip_delay_ns": 399.78404080497097,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": -7.0222467691259,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.372905677922276,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 6,
+              "velocity_index": 13,
+              "range_m": 58.553214453124994,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 22.147204814027518
+            },
+            {
+              "range_index": 9,
+              "velocity_index": 9,
+              "range_m": 87.8298216796875,
+              "velocity_m_s": -9.368514312499999,
+              "relative_power_db": -6.896788834166524,
+              "above_threshold_db": 18.676615482556436
+            },
+            {
+              "range_index": 9,
+              "velocity_index": 24,
+              "range_m": 87.8298216796875,
+              "velocity_m_s": 25.763414359374995,
+              "relative_power_db": -28.61581036746773,
+              "above_threshold_db": 1.0784425177556767
+            },
+            {
+              "range_index": 25,
+              "velocity_index": 2,
+              "range_m": 243.9717268880208,
+              "velocity_m_s": -25.763414359374995,
+              "relative_power_db": -28.86412086805736,
+              "above_threshold_db": 0.1957257984764935
+            }
+          ],
+          "unmatched_candidates": 2
+        }
+      },
+      "comparison": {
+        "received_power_dbm": -54.98586141669904,
+        "snr_db": 38.97902582088925,
+        "path_count": 1,
+        "sensing": {
+          "targets": [
+            {
+              "name": "vehicle",
+              "position_m": [
+                29.083441,
+                -47.752734,
+                2
+              ],
+              "radial_velocity_m_s": -9.6936086604002,
+              "range_m": 55.28275149085633,
+              "round_trip_delay_ns": 368.80681962223565,
+              "direct_visible": false,
+              "blocking_osm_way_ids": [
+                231290516
+              ],
+              "echo_db_re_reference": -5.621186357965798,
+              "matched_candidate_index": null,
+              "range_error_m": null,
+              "velocity_error_m_s": null
+            },
+            {
+              "name": "parked",
+              "position_m": [
+                11.479262,
+                -27.101955,
+                2
+              ],
+              "radial_velocity_m_s": 0.0,
+              "range_m": 30.690302857820413,
+              "round_trip_delay_ns": 204.74366208252252,
+              "direct_visible": true,
+              "blocking_osm_way_ids": [],
+              "echo_db_re_reference": 4.602352686935555,
+              "matched_candidate_index": 0,
+              "range_error_m": -1.4136956312579159,
+              "velocity_error_m_s": 0.0
+            }
+          ],
+          "detections": [
+            {
+              "range_index": 3,
+              "velocity_index": 13,
+              "range_m": 29.276607226562497,
+              "velocity_m_s": 0.0,
+              "relative_power_db": 0.0,
+              "above_threshold_db": 25.13320426795225
+            },
+            {
+              "range_index": 10,
+              "velocity_index": 13,
+              "range_m": 97.58869075520833,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -30.940415557790057,
+              "above_threshold_db": 1.4914755357447143
+            },
+            {
+              "range_index": 15,
+              "velocity_index": 13,
+              "range_m": 146.3830361328125,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -36.54458063352196,
+              "above_threshold_db": 0.5733812031065667
+            },
+            {
+              "range_index": 22,
+              "velocity_index": 13,
+              "range_m": 214.69511966145834,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -37.73767596705329,
+              "above_threshold_db": 0.9568642511467891
+            },
+            {
+              "range_index": 25,
+              "velocity_index": 13,
+              "range_m": 243.9717268880208,
+              "velocity_m_s": 0.0,
+              "relative_power_db": -38.900488300522845,
+              "above_threshold_db": 1.16064190354402
+            },
+            {
+              "range_index": 7,
+              "velocity_index": 5,
+              "range_m": 68.31208352864583,
+              "velocity_m_s": -18.737028624999997,
+              "relative_power_db": -40.16733166584969,
+              "above_threshold_db": 1.2930137050876955
+            },
+            {
+              "range_index": 25,
+              "velocity_index": 2,
+              "range_m": 243.9717268880208,
+              "velocity_m_s": -25.763414359374995,
+              "relative_power_db": -40.64020015928229,
+              "above_threshold_db": 0.1843783939254668
+            }
+          ],
+          "unmatched_candidates": 6
+        }
+      }
+    }
+  ],
+  "coverage_change_pp": -24.32432432432432,
+  "target_hit_change_pp": -36.48648648648649,
+  "meets_improvement_criteria": false
+}

@@ -1,6 +1,6 @@
-# RadioTwin-6G 研究 V10.0 本地候选及复核入口
+# 跨城道路站位留出与复现（研究 V4.0–V10.0）
 
-软件工作台版本为 7.0。研究候选包含可分发的真实地图仿真、留出对照、冻结后评估、CSV 复算和本地回退演练。阶段独立验收及外部团队记录待提供。
+本研究比较四条 OSM 道路的固定站位规则，并保留冻结后的前瞻对照、CSV 交换和可复算的逐径数据。软件工作台版本为 7.0；本报告使用研究实验编号。完整数据与许可见 [归档](../data/road-benchmarks/README.md)。
 
 ## V4.0 与 V6.0 道路留出证据
 
@@ -30,35 +30,32 @@ V4.0 仅在 Bern 留出观察到两个指标同时提升。V6.0 的 Zürich 结�
 .\.venv\Scripts\python.exe -I tools/review_research_result.py bern-replay.json bern-deployment.json
 ```
 
-复核包内 `evidence/v4`、`evidence/v6` 和 `evidence/v7` 保存同口径逐径和联合文件。评分命令可从原始数据重建报告。
+仓库中的 [四条道路归档](../data/road-benchmarks/corridors/) 保存同口径的逐径及联合文件。评分命令可从原始数据重建报告。
 
 ```powershell
-python tools/score_mapped_study.py examples/research-v4.0/study.json evidence/v4 v4-recomputed.json
-python tools/score_mapped_study.py examples/research-v4.0/three-road-study.json evidence/v6 v6-recomputed.json
-python tools/score_mapped_study.py examples/research-v4.0/prospective-study.json evidence/v7 v7-recomputed.json
+New-Item -ItemType Directory -Force artifacts/research-replay | Out-Null
+python tools/score_mapped_study.py examples/research-v4.0/study.json data/road-benchmarks/corridors artifacts/research-replay/v4-recomputed.json
+python tools/score_mapped_study.py examples/research-v4.0/three-road-study.json data/road-benchmarks/corridors artifacts/research-replay/v6-recomputed.json
+python tools/score_mapped_study.py examples/research-v4.0/prospective-study.json data/road-benchmarks/corridors artifacts/research-replay/v7-recomputed.json
 ```
 
 ## V7.0 冻结后评估
 
 推荐规则要求候选站在全部既有道路通过覆盖和检出判据，否则保留 A。现有数据触发保留 A。Basel 的新地图取得后触发几何弃权，按冻结规则保留默认方案并记录无法完成对照。随后单独锁定 Martigny 的查询边界和三个按序候选锚点，下载新输入后从第一个几何合格点复算。
 
-Martigny 的 A/B 覆盖为 37/37 与 28/37，目标检出为 66/74 与 39/74。若使用 B，会减少 24.32 个百分点覆盖和 36.49 个百分点检出。冻结方案选择的站 A 与事后满足约束的最佳方案相同。本次前瞻证据来自同一研究团队的预先留档与后续数据采集。
+Martigny 的 A/B 覆盖为 37/37 与 28/37，目标检出为 66/74 与 39/74。若使用 B，会减少 24.32 个百分点覆盖和 36.49 个百分点检出。冻结方案选择的站 A 与事后满足约束的最佳方案相同。[本地决策时间和哈希记录](../data/road-benchmarks/protocol/) 来自同一研究团队，尚无第三方独立时间戳。地图原始响应的 `osm_base` 字段仅给出标识 `119300`，实际数据源与可重建几何见 [来源清单](../data/road-benchmarks/sources/index.json)。
 
 ## V8.0 交换与复算
 
 [交换工具](../tools/exchange_road_evidence.py) 将一次实验导出为 `metadata.json`、`samples.csv`、`paths.csv`、`targets.csv`。按 `side` 和 `sample` 关联行。坐标为 ENU 米，时间用秒，延迟用 ns，载频及复信道探针频偏用 Hz，路径系数用实部、虚部表示。`paths.csv` 允许同一位置有多条路径。无链路的 SNR 与未匹配目标估计留空。元数据保存版本、求解模式、输入哈希和 CSV 哈希。
 
 ```powershell
-python tools/exchange_road_evidence.py export evidence/v4/bern-joint.json evidence/v4/bern-deployment.json bern-csv
-python tools/exchange_road_evidence.py review bern-csv
+python tools/exchange_road_evidence.py export data/road-benchmarks/corridors/bern-joint.json data/road-benchmarks/corridors/bern-deployment.json artifacts/research-replay/bern-csv
+python tools/exchange_road_evidence.py review artifacts/research-replay/bern-csv
 ```
 
 Bern 样例从 CSV 重建了 120 kHz 处的复信道探针、覆盖、目标检出以及距离与径向速度 MAE。浏览器 Offline 读取了对应的联合 JSON。复算检查会拒绝未知版本、错配单位和表文件哈希失配。
 
-## V9.x 与 V10.0 正式验收
+## 复现与局限
 
-- V9.0 需要一支未参与核心实现的外部团队选择新课题，保留数据许可、独立运行日志、结果、遇到的问题和复核结论。包内入口与数据字典可用于发起交接。
-- V9.1 本地已执行旧包、当前实现、恢复旧包的 West Oakland CPU 回放，三份结果逐字节相同。仍需实际维护接手人独立演练，记录依赖、历史恢复、升级及回退结果。
-- V10.0 验收需将外部课题、独立复核、维护交接和负责人结论归档。当前包可审查代码、基准、候选结果与恢复路径，正式状态待验收。
-
-[外部团队与维护接手回执](research-v10-external-review.md)可直接随候选包分发。
+本地旧版本与当前版本的 West Oakland CPU 回放曾逐字节一致。当前版本的统一 CPU 检查入口为 `python -m tools.reproduce_road_study artifacts/mapped-road-replay`，支持几何重建、逐径回放、评分和 CSV 所需的原始数据。跨组织参与、异机 CUDA 和现场测量仍待开展。对四条道路的 20 组种子敏感性以及两条道路的建筑高度扰动见 [研究方法](research-methodology.md#统计与物理敏感性)。

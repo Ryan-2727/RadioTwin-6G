@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.0.0 — research reproducibility and maintenance — 2026-12-26
+
+- Added a checksummed mapped-road benchmark archive with geometry extracts, complex channels, clutter, high-mobility results and CPU replay checks.
+- Validated recorded array coverage and codebook powers against the raw complex channel and clutter normalization against the archived CIR. Added paired seed and building-height sensitivity results.
+- Organized the browser regression suites and recorded the reference CUDA dependency constraints.
+- Consolidated research methods, limitations, citations and contributor attribution.
+
 ## 7.0.0 + Research V10.3 — 2026-12-20
 
 - Integrated time-domain OFDM operators for inter-carrier interference, within-frame range walk and two-path LOS/NLOS experiments, based on 6G-ISAC-Lab Phase 5.
@@ -13,7 +20,7 @@
 ## 7.0.0 + Research V10.1 — 2026-12-20
 
 - Added optional v7.0 sensing processing (`window`, `cfar_mode`, `interpolate`, `modulation`, `receiver_mode`) to `backend.verify_road_joint` while preserving byte-identical legacy V2.0–V10.0 replay outputs when omitted.
-- Added `backend.verify_road_arrays` for 2×2 planar-array codebook vs fixed broadside beam comparison on frozen OSM corridors (verified on Zürich and Martigny with CUDA RTX 4060).
+- Added `backend.verify_road_arrays` for a 2×2 MIMO channel using two-element linear arrays at TX and RX, with codebook vs fixed broadside beam comparison (verified on Zürich and Martigny with CUDA RTX 4060).
 - Added an interactive Offline ENU corridor plan view, synchronized route SNR chart, and optional SHA-256-verified OSM building footprint overlay in `RoadJointReview` (zero API requests offline).
 - Added resumable, atomic multi-corridor batch runner `tools/run_road_batch.py` (roadmap v8.1) with interruption recovery, tamper detection and byte-identical single-run parity.
 - Upgraded frontend `vite` from `8.1.5` to `8.4.4` (`npm audit` reports 0 vulnerabilities; offline cache reinstall verified) and extended CPU CI to lint `tools/` and verify road-joint replay & CSV interchange.

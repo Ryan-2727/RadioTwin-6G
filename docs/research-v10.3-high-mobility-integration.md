@@ -32,7 +32,7 @@
 | Martigny B | 10 m/s | 8 / 29 | 8 / 1 | 8 / 1 | 8 / **29** |
 | Martigny B | 60 m/s | 8 / 29 | 8 / 0 | 8 / 0 | 8 / **29** |
 
-- **结论与局限**：在 Martigny B 站 29 个 OSM 建筑直达遮挡点上，一旦存在相对强度 $0.35+0.20j$ 的副径反射，单站 CFAR 检测器在 10 m/s 和 60 m/s 下均出现 **29/29 次副径误锁**（上报 $+29.28\ \text{m}$ 距离偏差及反号速度）。本模型副径采用固定抽头与经验超额时延，尚未接入实际 24 GHz 多跳 RT 车体散射或实测校准，结论适用于理想化固定双抽头对照。
+- **结论与局限**：在 Martigny B 站 29 个 OSM 建筑直达遮挡点上，固定副径模型在 10 m/s 和 60 m/s 下均有 **29/29 个点出现副径真值容差内的候选**。模型预设副径距离相对直达真值增加 29.277 m、径向速度反号；匹配在预设副径的距离与速度各一栅格（9.759 m、2.342 m/s）以内。归档只统计存在此类候选的样本数，未保存遮挡点逐个候选的估计误差，也未实施目标跟踪。副径采用固定复抽头和超额时延，结论适用于该受控双径模型，尚未接入 24 GHz 多跳 RT 车体散射或现场校准。
 
 ## 复现命令
 
@@ -42,4 +42,4 @@
 .\.venv\Scripts\python.exe -m backend.verify_road_high_mobility --config examples/research-v4.0/zurich-west/joint.json --output artifacts/research-v10.3/zurich-west-high-mobility.json
 ```
 
-原始仿真输出归档于 Git 忽略的 `artifacts/research-v10.3/`（`martigny-high-mobility.json` SHA-256 `8e75ce9b...`，`zurich-west-high-mobility.json` SHA-256 `a6d82e8e...`）。可在本地按上述命令重新生成。
+原始仿真输出已收入仓库 [Martigny](../data/road-benchmarks/mobility/martigny-high-mobility.json) 和 [Zürich](../data/road-benchmarks/mobility/zurich-west-high-mobility.json)。文件完整 SHA-256 见 [数据清单](../data/road-benchmarks/SHA256SUMS.txt)。可由 CPU 复算命令重建。

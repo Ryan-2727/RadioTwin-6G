@@ -1,0 +1,67 @@
+{
+  "decision_sha256": "f2afa321677f526729e168a5c4745ba4f1fbed19534f83275536a0cd4c8a2b65",
+  "map_raw_sha256": "9035ff76e0ea340d8371544f02ed715c370473de3855028d7ebaff05d3ccd798",
+  "download_file_mtime_utc": "2026-12-19T15:25:34.994412+00:00",
+  "abstained": true,
+  "site_applied": "baseline",
+  "counterfactual_comparison": {
+    "id": "martigny",
+    "role": "holdout",
+    "case": "examples/research-v4.0/martigny/joint.json",
+    "run_id": "2e4a5fe6abef156df0f8b75b23bc6f22f288e579be53b00a793a7216bd36489a",
+    "output_sha256": "631a79e061f84ff4a02ce380a2550c5291fd1e4c93df97464272b4a8a140cf8b",
+    "backend": "cuda_ad_mono_polarized",
+    "whole": {
+      "samples": 37,
+      "baseline": {
+        "covered": 37,
+        "missing": 0,
+        "targets": 74,
+        "hits": 66
+      },
+      "comparison": {
+        "covered": 28,
+        "missing": 9,
+        "targets": 74,
+        "hits": 39
+      },
+      "coverage_change_pp": -24.324324324324323,
+      "detection_change_pp": -36.48648648648649
+    },
+    "passes": false,
+    "baseline_los": {
+      "samples": 37,
+      "baseline": {
+        "covered": 37,
+        "missing": 0,
+        "targets": 74,
+        "hits": 66
+      },
+      "comparison": {
+        "covered": 28,
+        "missing": 9,
+        "targets": 74,
+        "hits": 39
+      },
+      "coverage_change_pp": -24.324324324324323,
+      "detection_change_pp": -36.48648648648649
+    },
+    "baseline_blocked": {
+      "samples": 0,
+      "coverage_change_pp": null,
+      "detection_change_pp": null
+    },
+    "leave_one_spatial_block_out_range": {
+      "coverage_change_pp": [
+        -36.0,
+        0.0
+      ],
+      "detection_change_pp": [
+        -45.833333333333336,
+        -31.999999999999996
+      ]
+    }
+  },
+  "ex_post_best_admissible_site": "baseline",
+  "coverage_regret_pp": 0
+}

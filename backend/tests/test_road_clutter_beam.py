@@ -5,7 +5,6 @@ from pathlib import Path
 import numpy as np
 
 from backend.isac import complex_noise
-from backend.research_road_cases import AXES
 from backend.verify_road_clutter_beam import clutter_response, evaluate_clutter_beam, sensing_condition_snapshot
 from backend.verify_road_joint import FRAME, serialize_json, target_state
 
@@ -48,55 +47,42 @@ class RoadClutterBeamTests(unittest.TestCase):
 
     def test_evaluate_clutter_beam_cpu_replay_and_hash_guard(self):
         cfg = json.loads((ROOT / "examples/research-v4.0/zurich-west/joint.json").read_bytes())
-        corridor = json.loads((ROOT / cfg["map_path"]).read_bytes())
-        positions = corridor["positions_m"]
-        times = corridor["times_s"]
-        clutter_doc = {
-            "kind": "research_road_clutter", "schema_version": 1, "mode": "ray_traced",
-            "axes": AXES, "scene_id": cfg["scene_id"], "dataset_id": cfg["dataset_id"],
-            "map_sha256": cfg["map_sha256"], "frequency_hz": 24e9,
-            "sites": [
-                {"site_index": i, "radar_m": corridor["stations_m"][i], "path_count": 1,
-                 "incoherent_gain_db": -90.0, "amplitude_scale": 1.0,
-                 "paths": [{"delay_ns": 150.0 + 30.0 * i, "cir_real": 0.8, "cir_imag": 0.6}]}
-                for i in (0, 1)
-            ],
-        }
+        archive = ROOT / "data/road-benchmarks"
+        cb = (archive / "clutter/zurich-west-clutter-24g.json").read_bytes()
+        ab = (archive / "arrays/zurich-west-arrays-baseline.json").read_bytes()
+        ac = (archive / "arrays/zurich-west-arrays-comparison.json").read_bytes()
+        clutter_doc = json.loads(cb)
+        comparison = json.loads(ac)
 
-        def make_array(side, idx, fixed_cov, best_cov, gain, *, reverse=False):
-            rows = [{"time_s": t, "position_m": p} for t, p in zip(times, positions, strict=True)]
-            if reverse:
-                rows.reverse()
-            return {
-                "kind": "research_road_arrays", "schema_version": 1, "mode": "ray_traced",
-                "scene_id": cfg["scene_id"], "dataset_id": cfg["dataset_id"],
-                "map_sha256": cfg["map_sha256"], "site": side, "site_index": idx,
-                "tx_m": corridor["stations_m"][idx], "median_paired_gain_db": gain,
-                "coverage": {
-                    "fixed": {"covered": fixed_cov, "coverage_fraction": fixed_cov / len(positions)},
-                    "best_codebook": {"covered": best_cov, "coverage_fraction": best_cov / len(positions)},
-                },
-                "samples": rows,
-            }
-
-        cb = serialize_json(clutter_doc)
-        ab = serialize_json(make_array("baseline", 0, 37, 37, 1.2))
-        ac = serialize_json(make_array("comparison", 1, 31, 37, 6.5))
-
-        first = evaluate_clutter_beam(cfg, cb, ab, ac, clutter_boost_db=12.0)
-        second = evaluate_clutter_beam(cfg, cb, ab, ac, clutter_boost_db=12.0)
+        first = evaluate_clutter_beam(cfg, cb, ab, ac)
+        second = evaluate_clutter_beam(cfg, cb, ab, ac)
         self.assertEqual(serialize_json(first), serialize_json(second))
         beam_comp = first["conditions"]["beam_codebook_mti_hann_os"]["comparison"]
         self.assertEqual(beam_comp["communication"]["covered"], 37)
-        self.assertAlmostEqual(beam_comp["communication"]["median_paired_gain_db"], 6.5)
+        self.assertAlmostEqual(beam_comp["communication"]["median_paired_gain_db"], 7.040531565914208)
+        self.assertEqual(first["conditions"]["clean_rect_ca"]["comparison"]["communication"]["covered"], 31)
         self.assertLess(first["conditions"]["rt_clutter_mti_ca"]["comparison"]["sensing"]["mean_zero_doppler_power_fraction"], 1e-20)
         self.assertLess(beam_comp["sensing"]["mean_zero_doppler_power_fraction"], 0.05)
 
-        # Reject hash mismatch, wrong clutter carrier (e.g. 3 GHz), and reversed comparison trajectory.
+        altered_coverage = {**comparison, "coverage": {**comparison["coverage"],
+                            "best_codebook": {"covered": 0, "coverage_fraction": 0.0}}}
+        altered_power = json.loads(ac)
+        altered_power["samples"][0]["best_codebook_dbm"] += 10
+        altered_cfr = json.loads(ac)
+        altered_cfr["samples"][0]["h"][0][0][0][0] += 1
+        altered_scale = json.loads(cb)
+        altered_scale["sites"][0]["amplitude_scale"] *= 2
+        # Reject inconsistent inputs even when the original time and positions are retained.
         for bad_cb, bad_ac in (
             (serialize_json({**clutter_doc, "map_sha256": "0" * 64}), ac),
             (serialize_json({**clutter_doc, "frequency_hz": 3e9}), ac),
-            (cb, serialize_json(make_array("comparison", 1, 31, 37, 6.5, reverse=True))),
+            (serialize_json(altered_scale), ac),
+            (cb, serialize_json({**comparison, "samples": comparison["samples"][::-1]})),
+            (cb, serialize_json(altered_coverage)),
+            (cb, serialize_json(altered_power)),
+            (cb, serialize_json(altered_cfr)),
+            (cb, serialize_json({**comparison, "median_paired_gain_db": 0.0})),
+            (cb, serialize_json({**comparison, "carrier_hz": 24e9})),
         ):
             with self.assertRaises(ValueError):
                 evaluate_clutter_beam(cfg, bad_cb, ab, bad_ac)

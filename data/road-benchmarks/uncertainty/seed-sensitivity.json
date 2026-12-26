@@ -1,0 +1,1518 @@
+{
+  "seeds": [
+    20261203,
+    20261204,
+    20261205,
+    20261206,
+    20261207,
+    20261208,
+    20261209,
+    20261210,
+    20261211,
+    20261212,
+    20261213,
+    20261214,
+    20261215,
+    20261216,
+    20261217,
+    20261218,
+    20261219,
+    20261220,
+    20261221,
+    20261222
+  ],
+  "cases": {
+    "oakland": {
+      "deployment_sha256": "26679f772a3f40322c26f9fa5893d14138688575dd2b8daaa699668f0dd0237e",
+      "coverage_change_pp": 0.0,
+      "detection_change_pp": {
+        "mean": 0.33783783783783716,
+        "sample_sd": 0.6003535923234032,
+        "minimum": 0.0,
+        "maximum": 1.3513513513513487
+      },
+      "seeds_passing_both_thresholds": 0,
+      "trials": [
+        {
+          "seed": 20261203,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": 0.0,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261204,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": 0.0,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261205,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": 0.0,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261206,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": 0.0,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261207,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": 0.0,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261208,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": 0.0,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261209,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": 0.0,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261210,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": 0.0,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261211,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": 1.3513513513513487,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261212,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": 1.3513513513513487,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261213,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": 0.0,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261214,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": 1.3513513513513487,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261215,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": 1.3513513513513487,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261216,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": 0.0,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261217,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": 1.3513513513513487,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261218,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": 0.0,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261219,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": 0.0,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261220,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": 0.0,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261221,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": 0.0,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261222,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": 0.0,
+          "meets_improvement_criteria": false
+        }
+      ]
+    },
+    "bern": {
+      "deployment_sha256": "fc76831d5cfc8db61855dada88dea94924865b3ee53ac49b20724c3265c21fb6",
+      "coverage_change_pp": 72.97297297297297,
+      "detection_change_pp": {
+        "mean": 74.32432432432432,
+        "sample_sd": 0.0,
+        "minimum": 74.32432432432432,
+        "maximum": 74.32432432432432
+      },
+      "seeds_passing_both_thresholds": 20,
+      "trials": [
+        {
+          "seed": 20261203,
+          "baseline": {
+            "samples": 37,
+            "covered": 10,
+            "target_trials": 74,
+            "target_hits": 10
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 72.97297297297297,
+          "target_hit_change_pp": 74.32432432432432,
+          "meets_improvement_criteria": true
+        },
+        {
+          "seed": 20261204,
+          "baseline": {
+            "samples": 37,
+            "covered": 10,
+            "target_trials": 74,
+            "target_hits": 10
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 72.97297297297297,
+          "target_hit_change_pp": 74.32432432432432,
+          "meets_improvement_criteria": true
+        },
+        {
+          "seed": 20261205,
+          "baseline": {
+            "samples": 37,
+            "covered": 10,
+            "target_trials": 74,
+            "target_hits": 10
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 72.97297297297297,
+          "target_hit_change_pp": 74.32432432432432,
+          "meets_improvement_criteria": true
+        },
+        {
+          "seed": 20261206,
+          "baseline": {
+            "samples": 37,
+            "covered": 10,
+            "target_trials": 74,
+            "target_hits": 10
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 72.97297297297297,
+          "target_hit_change_pp": 74.32432432432432,
+          "meets_improvement_criteria": true
+        },
+        {
+          "seed": 20261207,
+          "baseline": {
+            "samples": 37,
+            "covered": 10,
+            "target_trials": 74,
+            "target_hits": 10
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 72.97297297297297,
+          "target_hit_change_pp": 74.32432432432432,
+          "meets_improvement_criteria": true
+        },
+        {
+          "seed": 20261208,
+          "baseline": {
+            "samples": 37,
+            "covered": 10,
+            "target_trials": 74,
+            "target_hits": 10
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 72.97297297297297,
+          "target_hit_change_pp": 74.32432432432432,
+          "meets_improvement_criteria": true
+        },
+        {
+          "seed": 20261209,
+          "baseline": {
+            "samples": 37,
+            "covered": 10,
+            "target_trials": 74,
+            "target_hits": 10
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 72.97297297297297,
+          "target_hit_change_pp": 74.32432432432432,
+          "meets_improvement_criteria": true
+        },
+        {
+          "seed": 20261210,
+          "baseline": {
+            "samples": 37,
+            "covered": 10,
+            "target_trials": 74,
+            "target_hits": 10
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 72.97297297297297,
+          "target_hit_change_pp": 74.32432432432432,
+          "meets_improvement_criteria": true
+        },
+        {
+          "seed": 20261211,
+          "baseline": {
+            "samples": 37,
+            "covered": 10,
+            "target_trials": 74,
+            "target_hits": 10
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 72.97297297297297,
+          "target_hit_change_pp": 74.32432432432432,
+          "meets_improvement_criteria": true
+        },
+        {
+          "seed": 20261212,
+          "baseline": {
+            "samples": 37,
+            "covered": 10,
+            "target_trials": 74,
+            "target_hits": 10
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 72.97297297297297,
+          "target_hit_change_pp": 74.32432432432432,
+          "meets_improvement_criteria": true
+        },
+        {
+          "seed": 20261213,
+          "baseline": {
+            "samples": 37,
+            "covered": 10,
+            "target_trials": 74,
+            "target_hits": 10
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 72.97297297297297,
+          "target_hit_change_pp": 74.32432432432432,
+          "meets_improvement_criteria": true
+        },
+        {
+          "seed": 20261214,
+          "baseline": {
+            "samples": 37,
+            "covered": 10,
+            "target_trials": 74,
+            "target_hits": 10
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 72.97297297297297,
+          "target_hit_change_pp": 74.32432432432432,
+          "meets_improvement_criteria": true
+        },
+        {
+          "seed": 20261215,
+          "baseline": {
+            "samples": 37,
+            "covered": 10,
+            "target_trials": 74,
+            "target_hits": 10
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 72.97297297297297,
+          "target_hit_change_pp": 74.32432432432432,
+          "meets_improvement_criteria": true
+        },
+        {
+          "seed": 20261216,
+          "baseline": {
+            "samples": 37,
+            "covered": 10,
+            "target_trials": 74,
+            "target_hits": 10
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 72.97297297297297,
+          "target_hit_change_pp": 74.32432432432432,
+          "meets_improvement_criteria": true
+        },
+        {
+          "seed": 20261217,
+          "baseline": {
+            "samples": 37,
+            "covered": 10,
+            "target_trials": 74,
+            "target_hits": 10
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 72.97297297297297,
+          "target_hit_change_pp": 74.32432432432432,
+          "meets_improvement_criteria": true
+        },
+        {
+          "seed": 20261218,
+          "baseline": {
+            "samples": 37,
+            "covered": 10,
+            "target_trials": 74,
+            "target_hits": 10
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 72.97297297297297,
+          "target_hit_change_pp": 74.32432432432432,
+          "meets_improvement_criteria": true
+        },
+        {
+          "seed": 20261219,
+          "baseline": {
+            "samples": 37,
+            "covered": 10,
+            "target_trials": 74,
+            "target_hits": 10
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 72.97297297297297,
+          "target_hit_change_pp": 74.32432432432432,
+          "meets_improvement_criteria": true
+        },
+        {
+          "seed": 20261220,
+          "baseline": {
+            "samples": 37,
+            "covered": 10,
+            "target_trials": 74,
+            "target_hits": 10
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 72.97297297297297,
+          "target_hit_change_pp": 74.32432432432432,
+          "meets_improvement_criteria": true
+        },
+        {
+          "seed": 20261221,
+          "baseline": {
+            "samples": 37,
+            "covered": 10,
+            "target_trials": 74,
+            "target_hits": 10
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 72.97297297297297,
+          "target_hit_change_pp": 74.32432432432432,
+          "meets_improvement_criteria": true
+        },
+        {
+          "seed": 20261222,
+          "baseline": {
+            "samples": 37,
+            "covered": 10,
+            "target_trials": 74,
+            "target_hits": 10
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 72.97297297297297,
+          "target_hit_change_pp": 74.32432432432432,
+          "meets_improvement_criteria": true
+        }
+      ]
+    },
+    "zurich-west": {
+      "deployment_sha256": "a1467af99f6edc0195531cdd4ad8a34993d27878b89f99ef9cc967c104e55e33",
+      "coverage_change_pp": 0.0,
+      "detection_change_pp": {
+        "mean": -3.3108108108108105,
+        "sample_sd": 0.9274766772341381,
+        "minimum": -4.054054054054057,
+        "maximum": -1.3513513513513487
+      },
+      "seeds_passing_both_thresholds": 0,
+      "trials": [
+        {
+          "seed": 20261203,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 63
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": -4.054054054054057,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261204,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": -2.7027027027026973,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261205,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": -2.7027027027026973,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261206,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 63
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": -4.054054054054057,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261207,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 63
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": -4.054054054054057,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261208,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 63
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": -4.054054054054057,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261209,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 63
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": -4.054054054054057,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261210,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 63
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": -4.054054054054057,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261211,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": -1.3513513513513487,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261212,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": -2.7027027027026973,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261213,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": -2.7027027027026973,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261214,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 65
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": -1.3513513513513487,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261215,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": -2.7027027027026973,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261216,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 63
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": -4.054054054054057,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261217,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": -2.7027027027026973,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261218,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 64
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": -2.7027027027026973,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261219,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 63
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": -4.054054054054057,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261220,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 63
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": -4.054054054054057,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261221,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 63
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": -4.054054054054057,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261222,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 63
+          },
+          "coverage_change_pp": 0.0,
+          "target_hit_change_pp": -4.054054054054057,
+          "meets_improvement_criteria": false
+        }
+      ]
+    },
+    "martigny": {
+      "deployment_sha256": "d6794ad4e3e6ba9b66939bf355c9f9fb9ba3c6cb3eb6c78c20a3887e74c6fc3e",
+      "coverage_change_pp": -24.32432432432432,
+      "detection_change_pp": {
+        "mean": -36.14864864864865,
+        "sample_sd": 0.6003535923234089,
+        "minimum": -36.48648648648649,
+        "maximum": -35.13513513513513
+      },
+      "seeds_passing_both_thresholds": 0,
+      "trials": [
+        {
+          "seed": 20261203,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 28,
+            "target_trials": 74,
+            "target_hits": 39
+          },
+          "coverage_change_pp": -24.32432432432432,
+          "target_hit_change_pp": -36.48648648648649,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261204,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 28,
+            "target_trials": 74,
+            "target_hits": 39
+          },
+          "coverage_change_pp": -24.32432432432432,
+          "target_hit_change_pp": -36.48648648648649,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261205,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 28,
+            "target_trials": 74,
+            "target_hits": 39
+          },
+          "coverage_change_pp": -24.32432432432432,
+          "target_hit_change_pp": -36.48648648648649,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261206,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 28,
+            "target_trials": 74,
+            "target_hits": 39
+          },
+          "coverage_change_pp": -24.32432432432432,
+          "target_hit_change_pp": -36.48648648648649,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261207,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 28,
+            "target_trials": 74,
+            "target_hits": 39
+          },
+          "coverage_change_pp": -24.32432432432432,
+          "target_hit_change_pp": -36.48648648648649,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261208,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 28,
+            "target_trials": 74,
+            "target_hits": 39
+          },
+          "coverage_change_pp": -24.32432432432432,
+          "target_hit_change_pp": -36.48648648648649,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261209,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 28,
+            "target_trials": 74,
+            "target_hits": 39
+          },
+          "coverage_change_pp": -24.32432432432432,
+          "target_hit_change_pp": -36.48648648648649,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261210,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 28,
+            "target_trials": 74,
+            "target_hits": 39
+          },
+          "coverage_change_pp": -24.32432432432432,
+          "target_hit_change_pp": -36.48648648648649,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261211,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 28,
+            "target_trials": 74,
+            "target_hits": 40
+          },
+          "coverage_change_pp": -24.32432432432432,
+          "target_hit_change_pp": -35.13513513513513,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261212,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 28,
+            "target_trials": 74,
+            "target_hits": 40
+          },
+          "coverage_change_pp": -24.32432432432432,
+          "target_hit_change_pp": -35.13513513513513,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261213,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 28,
+            "target_trials": 74,
+            "target_hits": 39
+          },
+          "coverage_change_pp": -24.32432432432432,
+          "target_hit_change_pp": -36.48648648648649,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261214,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 28,
+            "target_trials": 74,
+            "target_hits": 40
+          },
+          "coverage_change_pp": -24.32432432432432,
+          "target_hit_change_pp": -35.13513513513513,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261215,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 28,
+            "target_trials": 74,
+            "target_hits": 40
+          },
+          "coverage_change_pp": -24.32432432432432,
+          "target_hit_change_pp": -35.13513513513513,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261216,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 28,
+            "target_trials": 74,
+            "target_hits": 39
+          },
+          "coverage_change_pp": -24.32432432432432,
+          "target_hit_change_pp": -36.48648648648649,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261217,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 28,
+            "target_trials": 74,
+            "target_hits": 40
+          },
+          "coverage_change_pp": -24.32432432432432,
+          "target_hit_change_pp": -35.13513513513513,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261218,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 28,
+            "target_trials": 74,
+            "target_hits": 39
+          },
+          "coverage_change_pp": -24.32432432432432,
+          "target_hit_change_pp": -36.48648648648649,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261219,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 28,
+            "target_trials": 74,
+            "target_hits": 39
+          },
+          "coverage_change_pp": -24.32432432432432,
+          "target_hit_change_pp": -36.48648648648649,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261220,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 28,
+            "target_trials": 74,
+            "target_hits": 39
+          },
+          "coverage_change_pp": -24.32432432432432,
+          "target_hit_change_pp": -36.48648648648649,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261221,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 28,
+            "target_trials": 74,
+            "target_hits": 39
+          },
+          "coverage_change_pp": -24.32432432432432,
+          "target_hit_change_pp": -36.48648648648649,
+          "meets_improvement_criteria": false
+        },
+        {
+          "seed": 20261222,
+          "baseline": {
+            "samples": 37,
+            "covered": 37,
+            "target_trials": 74,
+            "target_hits": 66
+          },
+          "comparison": {
+            "samples": 37,
+            "covered": 28,
+            "target_trials": 74,
+            "target_hits": 39
+          },
+          "coverage_change_pp": -24.32432432432432,
+          "target_hit_change_pp": -36.48648648648649,
+          "meets_improvement_criteria": false
+        }
+      ]
+    }
+  }
+}

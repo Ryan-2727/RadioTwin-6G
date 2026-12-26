@@ -1,0 +1,375 @@
+{
+  "kind": "research_v10_3_high_mobility_integration",
+  "schema_version": 1,
+  "source_algorithm_ref": "6G-ISAC-Lab Phase 5 (commit 02272eb)",
+  "waveform": {
+    "carrier_hz": 24000000000.0,
+    "subcarrier_spacing_hz": 120000.0,
+    "occupied_bandwidth_hz": 15360000.0,
+    "cyclic_prefix_s": 2.0833333333333334e-06,
+    "symbol_period_s": 1.0416666666666668e-05,
+    "observation_s": 0.002666666666666667
+  },
+  "velocity_sweep": {
+    "range_m": 80.0,
+    "echo_snr_db": -18.0,
+    "pfa": 0.001,
+    "trials": 32,
+    "seed": 20261220,
+    "range_bin_m": 9.758869075520833,
+    "velocity_bin_m_s": 2.3421285781250276,
+    "sweep": [
+      {
+        "velocity_m_s": 0.0,
+        "sensing_epsilon": 0.0,
+        "analytic_ici_fraction": 0.0,
+        "measured_ici_fraction": 2.727665232577586e-28,
+        "frame_range_drift_m": -0.0,
+        "clean_peak_loss_ici_db": 1.5429239464852566e-14,
+        "clean_peak_loss_walk_db": 1.5429239464852566e-14,
+        "models": {
+          "frequency_approx": {
+            "hits": 32,
+            "trials": 32,
+            "hit_fraction": 1.0,
+            "range_mae_m": 1.9290473958333365,
+            "velocity_mae_m_s": 0.0
+          },
+          "time_domain_ici": {
+            "hits": 32,
+            "trials": 32,
+            "hit_fraction": 1.0,
+            "range_mae_m": 1.9290473958333365,
+            "velocity_mae_m_s": 0.0
+          },
+          "time_domain_range_walk": {
+            "hits": 32,
+            "trials": 32,
+            "hit_fraction": 1.0,
+            "range_mae_m": 1.9290473958333365,
+            "velocity_mae_m_s": 0.0
+          }
+        }
+      },
+      {
+        "velocity_m_s": 10.0,
+        "sensing_epsilon": 0.01334256380792608,
+        "analytic_ici_fraction": 0.0005855025991674534,
+        "measured_ici_fraction": 0.0005848348754553407,
+        "frame_range_drift_m": -0.026645182291666666,
+        "clean_peak_loss_ici_db": 0.0026948258792324925,
+        "clean_peak_loss_walk_db": 0.00582552787911822,
+        "models": {
+          "frequency_approx": {
+            "hits": 32,
+            "trials": 32,
+            "hit_fraction": 1.0,
+            "range_mae_m": 1.9290473958333365,
+            "velocity_mae_m_s": 0.6314856875000014
+          },
+          "time_domain_ici": {
+            "hits": 32,
+            "trials": 32,
+            "hit_fraction": 1.0,
+            "range_mae_m": 1.9290473958333365,
+            "velocity_mae_m_s": 0.6314856875000014
+          },
+          "time_domain_range_walk": {
+            "hits": 32,
+            "trials": 32,
+            "hit_fraction": 1.0,
+            "range_mae_m": 1.9157248046874997,
+            "velocity_mae_m_s": 0.6314856875000014
+          }
+        }
+      },
+      {
+        "velocity_m_s": 35.0,
+        "sensing_epsilon": 0.04669897332774128,
+        "analytic_ici_fraction": 0.007153532382705885,
+        "measured_ici_fraction": 0.00714540992073605,
+        "frame_range_drift_m": -0.09325813802083334,
+        "clean_peak_loss_ici_db": 0.030974083555514873,
+        "clean_peak_loss_walk_db": -0.003590730166393465,
+        "models": {
+          "frequency_approx": {
+            "hits": 32,
+            "trials": 32,
+            "hit_fraction": 1.0,
+            "range_mae_m": 1.9290473958333365,
+            "velocity_mae_m_s": 0.13192867187499502
+          },
+          "time_domain_ici": {
+            "hits": 32,
+            "trials": 32,
+            "hit_fraction": 1.0,
+            "range_mae_m": 1.9290473958333365,
+            "velocity_mae_m_s": 0.13192867187499502
+          },
+          "time_domain_range_walk": {
+            "hits": 32,
+            "trials": 32,
+            "hit_fraction": 1.0,
+            "range_mae_m": 1.8824183268229149,
+            "velocity_mae_m_s": 0.13192867187499502
+          }
+        }
+      },
+      {
+        "velocity_m_s": 60.0,
+        "sensing_epsilon": 0.08005538284755648,
+        "analytic_ici_fraction": 0.020906040279764393,
+        "measured_ici_fraction": 0.020882521920817333,
+        "frame_range_drift_m": -0.15987109375,
+        "clean_peak_loss_ici_db": 0.08876390609679236,
+        "clean_peak_loss_walk_db": -0.05478487808804269,
+        "models": {
+          "frequency_approx": {
+            "hits": 32,
+            "trials": 32,
+            "hit_fraction": 1.0,
+            "range_mae_m": 1.9290473958333365,
+            "velocity_mae_m_s": 0.8953430312499933
+          },
+          "time_domain_ici": {
+            "hits": 32,
+            "trials": 32,
+            "hit_fraction": 1.0,
+            "range_mae_m": 1.9290473958333365,
+            "velocity_mae_m_s": 0.8953430312499933
+          },
+          "time_domain_range_walk": {
+            "hits": 32,
+            "trials": 32,
+            "hit_fraction": 1.0,
+            "range_mae_m": 1.84911184895833,
+            "velocity_mae_m_s": 0.8953430312499933
+          }
+        }
+      },
+      {
+        "velocity_m_s": 80.0,
+        "sensing_epsilon": 0.10674051046340864,
+        "analytic_ici_fraction": 0.03692352403129051,
+        "measured_ici_fraction": 0.036882442042090374,
+        "frame_range_drift_m": -0.21316145833333333,
+        "clean_peak_loss_ici_db": 0.1640474322328583,
+        "clean_peak_loss_walk_db": 0.15431143219948212,
+        "models": {
+          "frequency_approx": {
+            "hits": 32,
+            "trials": 32,
+            "hit_fraction": 1.0,
+            "range_mae_m": 1.9290473958333365,
+            "velocity_mae_m_s": 0.3676283437500132
+          },
+          "time_domain_ici": {
+            "hits": 32,
+            "trials": 32,
+            "hit_fraction": 1.0,
+            "range_mae_m": 1.9290473958333365,
+            "velocity_mae_m_s": 0.3676283437500132
+          },
+          "time_domain_range_walk": {
+            "hits": 32,
+            "trials": 32,
+            "hit_fraction": 1.0,
+            "range_mae_m": 1.8224666666666707,
+            "velocity_mae_m_s": 0.3676283437500132
+          }
+        }
+      },
+      {
+        "velocity_m_s": 120.0,
+        "sensing_epsilon": 0.16011076569511296,
+        "analytic_ici_fraction": 0.0815382797410682,
+        "measured_ici_fraction": 0.08145041206620313,
+        "frame_range_drift_m": -0.3197421875,
+        "clean_peak_loss_ici_db": 0.37061057259121466,
+        "clean_peak_loss_walk_db": 0.39872743910874353,
+        "models": {
+          "frequency_approx": {
+            "hits": 32,
+            "trials": 32,
+            "hit_fraction": 1.0,
+            "range_mae_m": 1.9290473958333365,
+            "velocity_mae_m_s": 0.5514425156250127
+          },
+          "time_domain_ici": {
+            "hits": 32,
+            "trials": 32,
+            "hit_fraction": 1.0,
+            "range_mae_m": 1.9290473958333365,
+            "velocity_mae_m_s": 0.5514425156250127
+          },
+          "time_domain_range_walk": {
+            "hits": 32,
+            "trials": 32,
+            "hit_fraction": 1.0,
+            "range_mae_m": 1.7691763020833378,
+            "velocity_mae_m_s": 0.5514425156250127
+          }
+        }
+      }
+    ]
+  },
+  "corridor": {
+    "kind": "research_road_high_mobility",
+    "schema_version": 1,
+    "scene_id": "osm-road-corridor",
+    "dataset_id": "zurich-west",
+    "axes": "east,north,up in metres",
+    "map_sha256": "8ef04626996d475516d27d9dae566dc2977ca68592452a648b1c7026a3f9fa37",
+    "map_attribution": "\u00a9 OpenStreetMap contributors",
+    "source_algorithm_ref": "6G-ISAC-Lab Phase 5 (commit 02272eb)",
+    "waveform": {
+      "carrier_hz": 24000000000.0,
+      "subcarrier_spacing_hz": 120000.0,
+      "occupied_bandwidth_hz": 15360000.0,
+      "cyclic_prefix_s": 2.0833333333333334e-06,
+      "symbol_period_s": 1.0416666666666668e-05,
+      "observation_s": 0.002666666666666667
+    },
+    "secondary_path": {
+      "excess_delay_samples": 3.0,
+      "excess_range_m": 29.2766072265625,
+      "tap_real": 0.35,
+      "tap_imag": 0.2,
+      "velocity_rule": "opposite_sign_of_direct_radial_velocity"
+    },
+    "corridor_speeds": {
+      "10m_s": {
+        "baseline": {
+          "frequency_approx": {
+            "samples": 37,
+            "visible_samples": 37,
+            "blocked_samples": 0,
+            "direct_hits": 37,
+            "direct_hit_fraction": 1.0,
+            "blocked_secondary_false_locks": 0,
+            "range_mae_m": 2.5973159106207095,
+            "velocity_mae_m_s": 0.4564407965901326
+          },
+          "time_domain_range_walk": {
+            "samples": 37,
+            "visible_samples": 37,
+            "blocked_samples": 0,
+            "direct_hits": 37,
+            "direct_hit_fraction": 1.0,
+            "blocked_secondary_false_locks": 0,
+            "range_mae_m": 2.5973159106207095,
+            "velocity_mae_m_s": 0.4564407965901326
+          },
+          "two_path_nlos_aware": {
+            "samples": 37,
+            "visible_samples": 37,
+            "blocked_samples": 0,
+            "direct_hits": 37,
+            "direct_hit_fraction": 1.0,
+            "blocked_secondary_false_locks": 0,
+            "range_mae_m": 2.5973159106207095,
+            "velocity_mae_m_s": 0.4564407965901326
+          }
+        },
+        "comparison": {
+          "frequency_approx": {
+            "samples": 37,
+            "visible_samples": 37,
+            "blocked_samples": 0,
+            "direct_hits": 37,
+            "direct_hit_fraction": 1.0,
+            "blocked_secondary_false_locks": 0,
+            "range_mae_m": 2.6733289966610183,
+            "velocity_mae_m_s": 0.3785684391577835
+          },
+          "time_domain_range_walk": {
+            "samples": 37,
+            "visible_samples": 37,
+            "blocked_samples": 0,
+            "direct_hits": 37,
+            "direct_hit_fraction": 1.0,
+            "blocked_secondary_false_locks": 0,
+            "range_mae_m": 2.6733289966610183,
+            "velocity_mae_m_s": 0.3785684391577835
+          },
+          "two_path_nlos_aware": {
+            "samples": 37,
+            "visible_samples": 37,
+            "blocked_samples": 0,
+            "direct_hits": 37,
+            "direct_hit_fraction": 1.0,
+            "blocked_secondary_false_locks": 0,
+            "range_mae_m": 2.6733289966610183,
+            "velocity_mae_m_s": 0.3785684391577835
+          }
+        }
+      },
+      "60m_s": {
+        "baseline": {
+          "frequency_approx": {
+            "samples": 37,
+            "visible_samples": 37,
+            "blocked_samples": 0,
+            "direct_hits": 37,
+            "direct_hit_fraction": 1.0,
+            "blocked_secondary_false_locks": 0,
+            "range_mae_m": 2.5973159106207095,
+            "velocity_mae_m_s": 0.5072107732377068
+          },
+          "time_domain_range_walk": {
+            "samples": 37,
+            "visible_samples": 37,
+            "blocked_samples": 0,
+            "direct_hits": 37,
+            "direct_hit_fraction": 1.0,
+            "blocked_secondary_false_locks": 0,
+            "range_mae_m": 2.5973159106207095,
+            "velocity_mae_m_s": 0.5072107732377068
+          },
+          "two_path_nlos_aware": {
+            "samples": 37,
+            "visible_samples": 37,
+            "blocked_samples": 0,
+            "direct_hits": 37,
+            "direct_hit_fraction": 1.0,
+            "blocked_secondary_false_locks": 0,
+            "range_mae_m": 2.5973159106207095,
+            "velocity_mae_m_s": 0.5072107732377068
+          }
+        },
+        "comparison": {
+          "frequency_approx": {
+            "samples": 37,
+            "visible_samples": 37,
+            "blocked_samples": 0,
+            "direct_hits": 37,
+            "direct_hit_fraction": 1.0,
+            "blocked_secondary_false_locks": 0,
+            "range_mae_m": 2.6745644912498467,
+            "velocity_mae_m_s": 0.5049722171891023
+          },
+          "time_domain_range_walk": {
+            "samples": 37,
+            "visible_samples": 37,
+            "blocked_samples": 0,
+            "direct_hits": 37,
+            "direct_hit_fraction": 1.0,
+            "blocked_secondary_false_locks": 0,
+            "range_mae_m": 2.6745644912498467,
+            "velocity_mae_m_s": 0.5049722171891023
+          },
+          "two_path_nlos_aware": {
+            "samples": 37,
+            "visible_samples": 37,
+            "blocked_samples": 0,
+            "direct_hits": 37,
+            "direct_hit_fraction": 1.0,
+            "blocked_secondary_false_locks": 0,
+            "range_mae_m": 2.6745644912498467,
+            "velocity_mae_m_s": 0.5049722171891023
+          }
+        }
+      }
+    }
+  }
+}

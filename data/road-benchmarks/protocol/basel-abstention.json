@@ -1,0 +1,7 @@
+{
+  "dataset_id": "basel",
+  "raw_sha256": "aab9608d185166c836a07e81ca5def550b325971c5a58adbb12082c54d71d28d",
+  "decision_sha256": "9f1114ec87f402f243d38881ee77cafac2d4e1ae292c4fa914bd9c2bd99b43a7",
+  "status": "abstained_no_eligible_station",
+  "recorded_utc": "2026-12-19T15:25:16+00:00"
+}

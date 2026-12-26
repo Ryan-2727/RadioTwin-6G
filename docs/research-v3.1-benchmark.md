@@ -33,4 +33,4 @@
 
 自由空间首个基线采样的单程时延为 333.564095 ns，接收功率为 −51.990208 dBm，分别按 `R/c` 和 `30 − 20 log₁₀(4πRf/c)` 独立核对。运动目标真值为 100 m、−5 m/s，估计为 97.588691 m、−4.684257 m/s，偏差均小于对应 FFT 栅格的半宽。命令对 ENU、长度及载频单位错配给出提示。
 
-本地复算使用 Windows 11、Python 3.11.8、NumPy 2.4.6、RTX 4060 Laptop GPU（驱动 610.88）、Sionna RT 2.2.1、Mitsuba 3.9.1、Dr.Jit 1.5.0 和 `cuda_ad_mono_polarized`。两轮 CUDA 的时延与 SNR 最大差值均为 0，各例计数相同。频域点目标和推演轨迹的结果适用于所设场景。研究 V3.1 候选仍待正式复核和阶段签收。
+本地复算使用 Windows 11、Python 3.11.8、NumPy 2.4.6、RTX 4060 Laptop GPU（驱动 610.88）、Sionna RT 2.2.1、Mitsuba 3.9.1、Dr.Jit 1.5.0 和 `cuda_ad_mono_polarized`。两轮 CUDA 的时延与 SNR 最大差值均为 0，各例计数相同。频域点目标和推演轨迹的结果适用于所设场景。异机 CUDA 及跨组织独立复算仍待验证。

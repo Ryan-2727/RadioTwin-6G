@@ -206,10 +206,12 @@ if __name__ == "__main__":
             compute = free_space_deployment if scene_id == FREE_SPACE_ID else trace_deployment
             deployment_bytes = serialize_json(compute(configuration))
             evidence = evaluate(configuration, deployment_bytes, spectrum_sample=args.spectrum_sample)
+            args.deployment_output.parent.mkdir(parents=True, exist_ok=True)
             args.deployment_output.write_bytes(deployment_bytes)
         else:
             evidence = verify(configuration, args.deployment, spectrum_sample=args.spectrum_sample)
     except (ValueError, KeyError, OSError) as error:
         parser.error(str(error))
+    args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_bytes(serialize_json(evidence))
     print(json.dumps({key: evidence[key] for key in ("baseline", "comparison", "meets_improvement_criteria")}, indent=2))

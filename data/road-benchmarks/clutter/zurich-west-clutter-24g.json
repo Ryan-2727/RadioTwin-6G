@@ -1,0 +1,149 @@
+{
+  "kind": "research_road_clutter",
+  "schema_version": 1,
+  "mode": "ray_traced",
+  "axes": "east,north,up in metres",
+  "scene_id": "osm-road-corridor",
+  "dataset_id": "zurich-west",
+  "map_sha256": "8ef04626996d475516d27d9dae566dc2977ca68592452a648b1c7026a3f9fa37",
+  "frequency_hz": 24000000000.0,
+  "normalization": "unit_vehicle_reference_power",
+  "engine": "Sionna RT 2.2.1",
+  "variant": "cuda_ad_mono_polarized",
+  "seed": 42,
+  "path_samples": 32768,
+  "trace": {
+    "max_depth": 1,
+    "seed": 42,
+    "los": false,
+    "specular_reflection": true,
+    "diffuse_reflection": false,
+    "refraction": false,
+    "diffraction": false,
+    "edge_diffraction": false
+  },
+  "sites": [
+    {
+      "site_index": 0,
+      "radar_m": [
+        103.999348,
+        24.365304,
+        6
+      ],
+      "path_count": 2,
+      "incoherent_gain_db": -63.68013417016052,
+      "amplitude_scale": 1527.58965459662,
+      "paths": [
+        {
+          "kind": "Reflection",
+          "vertices_m": [
+            [
+              103.999348,
+              24.365304,
+              6
+            ],
+            [
+              104.28571319580078,
+              24.279951095581055,
+              6.000000476837158
+            ],
+            [
+              103.999348,
+              24.365304,
+              6
+            ]
+          ],
+          "delay_ns": 1.9934554007505767,
+          "gain_db": -63.69089233261953,
+          "cir_real": -0.00038332928670570254,
+          "cir_imag": -0.000529654324054718
+        },
+        {
+          "kind": "Reflection",
+          "vertices_m": [
+            [
+              103.999348,
+              24.365304,
+              6
+            ],
+            [
+              103.99935150146484,
+              24.365306854248047,
+              0.0
+            ],
+            [
+              103.999348,
+              24.365304,
+              6
+            ]
+          ],
+          "delay_ns": 40.02768960731373,
+          "gain_db": -89.74597427123179,
+          "cir_real": 1.5443636584677733e-05,
+          "cir_imag": -2.8665835998253897e-05
+        }
+      ]
+    },
+    {
+      "site_index": 1,
+      "radar_m": [
+        73.630379,
+        -2.158001,
+        6
+      ],
+      "path_count": 2,
+      "incoherent_gain_db": -89.46006653659819,
+      "amplitude_scale": 29716.887957051324,
+      "paths": [
+        {
+          "kind": "Reflection",
+          "vertices_m": [
+            [
+              73.630379,
+              -2.158001,
+              6
+            ],
+            [
+              73.63037872314453,
+              -2.157987117767334,
+              0.0
+            ],
+            [
+              73.630379,
+              -2.158001,
+              6
+            ]
+          ],
+          "delay_ns": 40.02768960731373,
+          "gain_db": -89.74597535572288,
+          "cir_real": 1.544363476568833e-05,
+          "cir_imag": -2.866583236027509e-05
+        },
+        {
+          "kind": "Reflection",
+          "vertices_m": [
+            [
+              73.630379,
+              -2.158001,
+              6
+            ],
+            [
+              95.77729797363281,
+              -8.366891860961914,
+              6.0
+            ],
+            [
+              73.630379,
+              -2.158001,
+              6
+            ]
+          ],
+          "delay_ns": 153.4447449103027,
+          "gain_db": -101.41780431058046,
+          "cir_real": 3.5787318211077945e-06,
+          "cir_imag": -7.70323913457105e-06
+        }
+      ]
+    }
+  ]
+}

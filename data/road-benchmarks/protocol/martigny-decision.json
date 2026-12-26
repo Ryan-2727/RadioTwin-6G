@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "frozen_at_utc": "2026-12-19T15:25:16+00:00",
+  "training_summary_sha256": "63d6d3c6a45ee6cbf9812c5eb87390f34e0886492e21279a3a91768f42f92c4b",
+  "protocol_sha256": "3b237b105b20c73ed06b154158e75b9c52f4cf2f83ab2b37d16b130cad2c08e8",
+  "rule": "Recommend B only if it meets both improvement thresholds on every previously observed corridor; otherwise retain A.",
+  "decision": "baseline",
+  "abstained": true,
+  "budget": {
+    "station_count": 1,
+    "transmit_power_dbm": 30
+  },
+  "future_dataset_id": "martigny",
+  "future_bbox_s_w_n_e": [
+    46.0989,
+    7.0677,
+    46.1095,
+    7.0847
+  ],
+  "missing_data_fallback": "Retain A and report unmet evidence requirements",
+  "future_anchors_lonlat_deg": [
+    [
+      7.0765,
+      46.1032
+    ],
+    [
+      7.0792,
+      46.1045
+    ],
+    [
+      7.0741,
+      46.1062
+    ]
+  ],
+  "anchor_rule": "First ordered anchor passing frozen geometry-only eligibility checks; retain A if there is none.",
+  "previous_abstention_sha256": "bf5a36481cf3f4277d57eb7bf49a4f7ef00ae1f04440ace63baff25110a8d85e"
+}

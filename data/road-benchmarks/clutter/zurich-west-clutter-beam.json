@@ -1,0 +1,324 @@
+{
+  "kind": "research_road_clutter_beam",
+  "schema_version": 1,
+  "scene_id": "osm-road-corridor",
+  "dataset_id": "zurich-west",
+  "axes": "east,north,up in metres",
+  "map_sha256": "8ef04626996d475516d27d9dae566dc2977ca68592452a648b1c7026a3f9fa37",
+  "map_attribution": "\u00a9 OpenStreetMap contributors",
+  "clutter_sha256": "73f6e16e1f2022c670ea0f2a1e849523dbdd660821cad6531e6da0f457a05a32",
+  "arrays_baseline_sha256": "9ef92657b6252f44c1f6a92a5cbd33058851f4843fdc2687d2c764ae5fc47a24",
+  "arrays_comparison_sha256": "489c15360fa0a47fb59fb8d0ccc94ab6ace8aa4cb9e90e7325639882b87db9ef",
+  "clutter_carrier_hz": 24000000000.0,
+  "clutter_boost_db": 0.0,
+  "clutter_path_counts": {
+    "baseline": 2,
+    "comparison": 2
+  },
+  "waveform": {
+    "carrier_hz": 24000000000.0,
+    "subcarrier_spacing_hz": 120000.0,
+    "occupied_bandwidth_hz": 15360000.0,
+    "cyclic_prefix_s": 2.0833333333333334e-06,
+    "symbol_period_s": 1.0416666666666668e-05,
+    "observation_s": 0.002666666666666667
+  },
+  "conditions": {
+    "clean_rect_ca": {
+      "spec": {
+        "clutter": false,
+        "mti": false,
+        "window": "rect",
+        "cfar_mode": "ca",
+        "interpolate": false,
+        "comm_mode": "fixed_0deg"
+      },
+      "baseline": {
+        "communication": {
+          "mode": "fixed_0deg",
+          "covered": 37,
+          "samples": 37,
+          "coverage_fraction": 1.0,
+          "median_paired_gain_db": 0.0
+        },
+        "sensing": {
+          "total_trials": 74,
+          "total_hits": 66,
+          "total_hit_fraction": 0.8918918918918919,
+          "vehicle": {
+            "trials": 37,
+            "visible_trials": 37,
+            "hits": 37,
+            "hit_fraction": 1.0,
+            "range_mae_m": 2.5973159106207095,
+            "radial_mae_m_s": 0.4564410205079233
+          },
+          "parked": {
+            "trials": 37,
+            "visible_trials": 37,
+            "hits": 29,
+            "hit_fraction": 0.7837837837837838,
+            "range_mae_m": 1.8153209627185873,
+            "radial_mae_m_s": 0.0
+          },
+          "unmatched_candidates": 54,
+          "mean_zero_doppler_power_fraction": 0.10321088399773719
+        }
+      },
+      "comparison": {
+        "communication": {
+          "mode": "fixed_0deg",
+          "covered": 31,
+          "samples": 37,
+          "coverage_fraction": 0.8378378378378378,
+          "median_paired_gain_db": 0.0
+        },
+        "sensing": {
+          "total_trials": 74,
+          "total_hits": 63,
+          "total_hit_fraction": 0.8513513513513513,
+          "vehicle": {
+            "trials": 37,
+            "visible_trials": 37,
+            "hits": 37,
+            "hit_fraction": 1.0,
+            "range_mae_m": 2.6733289966610183,
+            "radial_mae_m_s": 0.3785685445267275
+          },
+          "parked": {
+            "trials": 37,
+            "visible_trials": 37,
+            "hits": 26,
+            "hit_fraction": 0.7027027027027027,
+            "range_mae_m": 1.3991163827163717,
+            "radial_mae_m_s": 0.0
+          },
+          "unmatched_candidates": 99,
+          "mean_zero_doppler_power_fraction": 0.40977442669186154
+        }
+      }
+    },
+    "rt_clutter_rect_ca": {
+      "spec": {
+        "clutter": true,
+        "mti": false,
+        "window": "rect",
+        "cfar_mode": "ca",
+        "interpolate": false,
+        "comm_mode": "fixed_0deg"
+      },
+      "baseline": {
+        "communication": {
+          "mode": "fixed_0deg",
+          "covered": 37,
+          "samples": 37,
+          "coverage_fraction": 1.0,
+          "median_paired_gain_db": 0.0
+        },
+        "sensing": {
+          "total_trials": 74,
+          "total_hits": 66,
+          "total_hit_fraction": 0.8918918918918919,
+          "vehicle": {
+            "trials": 37,
+            "visible_trials": 37,
+            "hits": 37,
+            "hit_fraction": 1.0,
+            "range_mae_m": 2.5973159106207095,
+            "radial_mae_m_s": 0.4564410205079233
+          },
+          "parked": {
+            "trials": 37,
+            "visible_trials": 37,
+            "hits": 29,
+            "hit_fraction": 0.7837837837837838,
+            "range_mae_m": 1.8153209627185873,
+            "radial_mae_m_s": 0.0
+          },
+          "unmatched_candidates": 76,
+          "mean_zero_doppler_power_fraction": 0.31370345342686845
+        }
+      },
+      "comparison": {
+        "communication": {
+          "mode": "fixed_0deg",
+          "covered": 31,
+          "samples": 37,
+          "coverage_fraction": 0.8378378378378378,
+          "median_paired_gain_db": 0.0
+        },
+        "sensing": {
+          "total_trials": 74,
+          "total_hits": 65,
+          "total_hit_fraction": 0.8783783783783784,
+          "vehicle": {
+            "trials": 37,
+            "visible_trials": 37,
+            "hits": 37,
+            "hit_fraction": 1.0,
+            "range_mae_m": 2.6733289966610183,
+            "radial_mae_m_s": 0.3785685445267275
+          },
+          "parked": {
+            "trials": 37,
+            "visible_trials": 37,
+            "hits": 28,
+            "hit_fraction": 0.7567567567567568,
+            "range_mae_m": 1.3991163827163717,
+            "radial_mae_m_s": 0.0
+          },
+          "unmatched_candidates": 115,
+          "mean_zero_doppler_power_fraction": 0.47750384921291095
+        }
+      }
+    },
+    "rt_clutter_mti_ca": {
+      "spec": {
+        "clutter": true,
+        "mti": true,
+        "window": "rect",
+        "cfar_mode": "ca",
+        "interpolate": false,
+        "comm_mode": "fixed_0deg"
+      },
+      "baseline": {
+        "communication": {
+          "mode": "fixed_0deg",
+          "covered": 37,
+          "samples": 37,
+          "coverage_fraction": 1.0,
+          "median_paired_gain_db": 0.0
+        },
+        "sensing": {
+          "total_trials": 74,
+          "total_hits": 37,
+          "total_hit_fraction": 0.5,
+          "vehicle": {
+            "trials": 37,
+            "visible_trials": 37,
+            "hits": 37,
+            "hit_fraction": 1.0,
+            "range_mae_m": 2.5973159106207095,
+            "radial_mae_m_s": 0.49413045746000533
+          },
+          "parked": {
+            "trials": 37,
+            "visible_trials": 37,
+            "hits": 0,
+            "hit_fraction": 0.0,
+            "range_mae_m": null,
+            "radial_mae_m_s": null
+          },
+          "unmatched_candidates": 51,
+          "mean_zero_doppler_power_fraction": 1.3984435095223095e-31
+        }
+      },
+      "comparison": {
+        "communication": {
+          "mode": "fixed_0deg",
+          "covered": 31,
+          "samples": 37,
+          "coverage_fraction": 0.8378378378378378,
+          "median_paired_gain_db": 0.0
+        },
+        "sensing": {
+          "total_trials": 74,
+          "total_hits": 36,
+          "total_hit_fraction": 0.4864864864864865,
+          "vehicle": {
+            "trials": 37,
+            "visible_trials": 37,
+            "hits": 36,
+            "hit_fraction": 0.972972972972973,
+            "range_mae_m": 2.6673036655996145,
+            "radial_mae_m_s": 0.38908428983163024
+          },
+          "parked": {
+            "trials": 37,
+            "visible_trials": 37,
+            "hits": 0,
+            "hit_fraction": 0.0,
+            "range_mae_m": null,
+            "radial_mae_m_s": null
+          },
+          "unmatched_candidates": 59,
+          "mean_zero_doppler_power_fraction": 9.21665280055717e-31
+        }
+      }
+    },
+    "beam_codebook_mti_hann_os": {
+      "spec": {
+        "clutter": true,
+        "mti": true,
+        "window": "hann",
+        "cfar_mode": "os",
+        "interpolate": true,
+        "comm_mode": "best_codebook"
+      },
+      "baseline": {
+        "communication": {
+          "mode": "best_codebook",
+          "covered": 37,
+          "samples": 37,
+          "coverage_fraction": 1.0,
+          "median_paired_gain_db": 0.9389417313489901
+        },
+        "sensing": {
+          "total_trials": 74,
+          "total_hits": 38,
+          "total_hit_fraction": 0.5135135135135135,
+          "vehicle": {
+            "trials": 37,
+            "visible_trials": 37,
+            "hits": 37,
+            "hit_fraction": 1.0,
+            "range_mae_m": 0.11317076108286046,
+            "radial_mae_m_s": 0.1014875812264085
+          },
+          "parked": {
+            "trials": 37,
+            "visible_trials": 37,
+            "hits": 1,
+            "hit_fraction": 0.02702702702702703,
+            "range_mae_m": 7.106410031695873,
+            "radial_mae_m_s": 0.19003688009488573
+          },
+          "unmatched_candidates": 49,
+          "mean_zero_doppler_power_fraction": 0.012292044660035594
+        }
+      },
+      "comparison": {
+        "communication": {
+          "mode": "best_codebook",
+          "covered": 37,
+          "samples": 37,
+          "coverage_fraction": 1.0,
+          "median_paired_gain_db": 7.040531565914208
+        },
+        "sensing": {
+          "total_trials": 74,
+          "total_hits": 44,
+          "total_hit_fraction": 0.5945945945945946,
+          "vehicle": {
+            "trials": 37,
+            "visible_trials": 37,
+            "hits": 36,
+            "hit_fraction": 0.972972972972973,
+            "range_mae_m": 0.10759867666485917,
+            "radial_mae_m_s": 0.026214090946087794
+          },
+          "parked": {
+            "trials": 37,
+            "visible_trials": 37,
+            "hits": 8,
+            "hit_fraction": 0.21621621621621623,
+            "range_mae_m": 4.694127795423036,
+            "radial_mae_m_s": 0.3002541429379393
+          },
+          "unmatched_candidates": 42,
+          "mean_zero_doppler_power_fraction": 0.011757513176171954
+        }
+      }
+    }
+  }
+}

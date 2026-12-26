@@ -1,0 +1,141 @@
+{
+  "study_sha256": "42451c84d91990986c9cb825fa1401094a5a7e73df1059f39f9e388b33503026",
+  "protocol_sha256": "3b237b105b20c73ed06b154158e75b9c52f4cf2f83ab2b37d16b130cad2c08e8",
+  "origin_separation": [
+    {
+      "first": "oakland",
+      "second": "bern",
+      "distance_m": 9349668.690247804
+    }
+  ],
+  "scenes": [
+    {
+      "id": "oakland",
+      "role": "development",
+      "case": "examples/research-v4.0/oakland/joint.json",
+      "run_id": "9fc461dbc50b8c8c7743a769f241a1413fbf7b648dd98b41776be5974052b99a",
+      "output_sha256": "a18b155125d4a253e9063edd3a8885c5bf5dab6f566201acfd30ccb5d9b1407b",
+      "backend": "cuda_ad_mono_polarized",
+      "whole": {
+        "samples": 37,
+        "baseline": {
+          "covered": 37,
+          "missing": 0,
+          "targets": 74,
+          "hits": 64
+        },
+        "comparison": {
+          "covered": 37,
+          "missing": 0,
+          "targets": 74,
+          "hits": 64
+        },
+        "coverage_change_pp": 0.0,
+        "detection_change_pp": 0.0
+      },
+      "passes": false,
+      "baseline_los": {
+        "samples": 37,
+        "baseline": {
+          "covered": 37,
+          "missing": 0,
+          "targets": 74,
+          "hits": 64
+        },
+        "comparison": {
+          "covered": 37,
+          "missing": 0,
+          "targets": 74,
+          "hits": 64
+        },
+        "coverage_change_pp": 0.0,
+        "detection_change_pp": 0.0
+      },
+      "baseline_blocked": {
+        "samples": 0,
+        "coverage_change_pp": null,
+        "detection_change_pp": null
+      },
+      "leave_one_spatial_block_out_range": {
+        "coverage_change_pp": [
+          0.0,
+          0.0
+        ],
+        "detection_change_pp": [
+          -16.666666666666675,
+          16.000000000000004
+        ]
+      }
+    },
+    {
+      "id": "bern",
+      "role": "holdout",
+      "case": "examples/research-v4.0/bern/joint.json",
+      "run_id": "b46c98277c24667e29c146ca8d4229c6b83031738ed9f05bcf8b87b047e0f567",
+      "output_sha256": "88ec4e746a3c5729eb61b0e450dcbfda7bbfa43cf5d87f741a81a3ee6ec69e0f",
+      "backend": "cuda_ad_mono_polarized",
+      "whole": {
+        "samples": 37,
+        "baseline": {
+          "covered": 10,
+          "missing": 27,
+          "targets": 74,
+          "hits": 10
+        },
+        "comparison": {
+          "covered": 37,
+          "missing": 0,
+          "targets": 74,
+          "hits": 65
+        },
+        "coverage_change_pp": 72.97297297297297,
+        "detection_change_pp": 74.32432432432432
+      },
+      "passes": true,
+      "baseline_los": {
+        "samples": 10,
+        "baseline": {
+          "covered": 10,
+          "missing": 0,
+          "targets": 20,
+          "hits": 10
+        },
+        "comparison": {
+          "covered": 10,
+          "missing": 0,
+          "targets": 20,
+          "hits": 20
+        },
+        "coverage_change_pp": 0.0,
+        "detection_change_pp": 50.0
+      },
+      "baseline_blocked": {
+        "samples": 27,
+        "baseline": {
+          "covered": 0,
+          "missing": 27,
+          "targets": 54,
+          "hits": 0
+        },
+        "comparison": {
+          "covered": 27,
+          "missing": 0,
+          "targets": 54,
+          "hits": 45
+        },
+        "coverage_change_pp": 100.0,
+        "detection_change_pp": 83.33333333333334
+      },
+      "leave_one_spatial_block_out_range": {
+        "coverage_change_pp": [
+          60.0,
+          100.0
+        ],
+        "detection_change_pp": [
+          61.999999999999986,
+          81.25
+        ]
+      }
+    }
+  ]
+}

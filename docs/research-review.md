@@ -1,6 +1,16 @@
 # RadioTwin-6G 道路实验复现指南
 
-本指南使用仓库中的 West Oakland 地图、归档逐径数据和研究 V1.1–V2.0 联合仿真，说明 CPU 复算、CUDA 重新求解和浏览器离线回读。当前工作台版本、安装以及其他走廊实验入口见 [README](../README.md) 和 [研究结果概览](core-results.md)。
+本指南说明如何从仓库归档复算研究 V1.1–V10.3 数值、重新计算 CUDA RT 以及通过浏览器查看实验结果。工作台及安装说明见 [README](../README.md)。研究问题、主要结论和适用范围见 [研究方法](research-methodology.md)。
+
+## 完整道路实验复算
+
+从仓库根目录，在已安装 CPU 依赖的 Python 3.11 环境中执行：
+
+```powershell
+.\.venv\Scripts\python.exe -m tools.reproduce_road_study artifacts/mapped-road-replay
+```
+
+该命令检查归档的文件 SHA-256、OSM 几何重建和留出评分，依次复算四条道路、增强 OFDM、24 GHz 杂波与阵列以及高动态结果，包含随机种子敏感性和已归档的建筑高度 RT 结果复算。离散指标一致性及浮点容差比较由脚本自动检查，输出 `report.json`。归档目录及原始模型出处见 [数据说明](../data/road-benchmarks/README.md)。
 
 ## 复算 West Oakland 开发路段
 
@@ -63,33 +73,6 @@ npm.cmd test
 | V1.6 感知 | [双目标分离与近邻合峰](research-v1.6-sensing.md) |
 | V2.0 联合对照 | [同一历史地图、轨迹和时刻上的通信与感知](research-v2.0-road-joint.md) |
 
-## 复核和签收记录
+## 后续研究
 
-独立复核者提交下表及对应文件。负责人在收到回执后记录验收结论，双方填写实际日期。各指标的归档参考和适用范围见 [V2.0 联合实验](research-v2.0-road-joint.md)。West Oakland 输入为 OpenStreetMap 历史数据，原始建筑高度和业务测量未经现场校准。 [输入及许可](../examples/west-oakland/README.md)
-
-| 待填写项 | 返回内容 |
-| --- | --- |
-| 复核人和日期 | 姓名或可追溯标识、角色、日期、是否参加核心实现 |
-| 输入和环境 | ZIP 与配置 SHA-256，操作系统、硬件、Python、NumPy、Node、浏览器和所用 RT 后端及版本 |
-| 指标复算 | 两站覆盖、累计中断时长、目标检出、距离与径向速度 MAE，附命令、输出及 SHA-256 |
-| 实际 CUDA 证据 | 新求解的逐径时延与归档比较，或核验过的既有 CUDA 记录链接；注明复核环境是否实际重跑 |
-| 构建和回读 | CPU 回归结果、离线读入的导出文件、检查过的图表及样本、`/api/` 请求数和截图 |
-| 差异和复核结论 | 逐项填写通过、失败或未验证，记录差异对结论的影响与所需帮助 |
-| 负责人验收 | 负责人及日期、引用的复核回执、通过或退回及理由 |
-
-## 后续研究与复核状态
-
-可在同一求解器上复算 [V3.0 的两案例](research-v3.0-two-case.md)、[V3.1 三案例基准](research-v3.1-benchmark.md) 及 [V4.0–V7.0 跨城留出与前瞻评估](research-v10-candidate.md)。V8.0 CSV 交换、V9.1 本地升级与回退已有归档实验。V10.0 已完成单团队数值与工程技术复验；跨组织独立复核、外部维护接手与异机 CUDA 验证仍待补证。详见 [开发与验证记录](../PROGRESS.md) 和 [独立复核表](research-v10-external-review.md)。
-
-## V2.0 历史分发包
-
-研究 V2.0 曾以独立 ZIP 归档，软件版本为 6.0.0，基于提交 `319ebdfc8b5c5938625609b4d50f2d1a0533e5fe` 加入研究 V1.1–V2.0 改动。文件 `RadioTwin-6G-research-review-V2.0.zip` 的 SHA-256 为 `7eb05a40b99917b89bf6234f258efc7afa51be32d3ec8cf98b6a6543b0b21499`。包内 `reference/long-term-plan.md` 的 SHA-256 为 `ec0f1e8be6158a0e667347d8a564b6d03d8c5775a80c48c5dbbce1ede98ad580`。如持有该归档，可在解压目录执行以下历史文件清单校验：
-
-```powershell
-Get-Content SHA256SUMS.txt | ForEach-Object {
-    $expected, $file = $_ -split '  ', 2
-    if ((Get-FileHash -Algorithm SHA256 -LiteralPath $file -ErrorAction Stop).Hash -ne $expected) {
-        throw "SHA-256 mismatch for $file"
-    }
-}
-```
+可在同一求解器上复算 [V3.0 双案例](research-v3.0-two-case.md)、[V3.1 三案例基准](research-v3.1-benchmark.md)、[V4.0–V7.0 跨城留出与前瞻评估](research-v10-candidate.md)、[V10.1 阵列](research-v10.1-road-enhancements.md)、[V10.2 杂波](research-v10.2-clutter-beam-joint.md) 和 [V10.3 高动态模型](research-v10.3-high-mobility-integration.md)。复验应保留输入摘要、软件与硬件环境、指标和差异；实际现场校准、异机 CUDA 及跨组织独立验证仍待完成。

@@ -48,7 +48,17 @@ ENU 坐标以米为单位，偏航从东向北为正。固定 TX 的宽边指向
 
 ## 归档核对
 
-CPU 入口为 `backend.verify_road_joint`，两组回放相同的 `artifacts/research-v7.0/<dataset>-deployment.json`。增强配置另设 `window=hann`、`cfar_mode=os`、`interpolate=true`。CUDA 阵列入口为 `backend.verify_road_arrays`，读取 `examples/research-v4.0/<dataset>/joint.json`，分别选择 `--site baseline` 与 `--site comparison`。
+CPU 入口为 `backend.verify_road_joint`，两组回放相同的 `data/road-benchmarks/corridors/<dataset>-deployment.json`。增强配置位于 [arrays](../data/road-benchmarks/arrays/)；设置 `window=hann`、`cfar_mode=os`、`interpolate=true`。CUDA 阵列入口为 `backend.verify_road_arrays`，读取 `examples/research-v4.0/<dataset>/joint.json`，分别选择 `--site baseline` 与 `--site comparison`。阵列为收发两端各两个沿局部 Y 轴布置的线阵阵元，形成 2×2 MIMO 信道。
+
+```powershell
+$data = 'data/road-benchmarks'
+foreach ($road in 'zurich-west','martigny') {
+    .\.venv\Scripts\python.exe -m backend.verify_road_joint `
+        --config "$data/arrays/$road-hann-os-config.json" `
+        --deployment "$data/corridors/$road-deployment.json" `
+        --output "artifacts/research-replay/$road-hann-os.json"
+}
+```
 
 已保存的 Windows CPU 回放记录覆盖 55 份归档，按 SHA-256 去重后实算的 16/16 份均逐字节一致。本轮核对了记录中 55 份归档的哈希，Ruff 和 32/32 后端单测通过，阵列结果直接引用已保存的 CUDA 输出。
 
@@ -57,7 +67,7 @@ CPU 入口为 `backend.verify_road_joint`，两组回放相同的 `artifacts/res
 | Zürich | `8ef04626996d475516d27d9dae566dc2977ca68592452a648b1c7026a3f9fa37` | `a1467af99f6edc0195531cdd4ad8a34993d27878b89f99ef9cc967c104e55e33` |
 | Martigny | `30e5c8e5407d9aaddcd4e331cb3bc4781480f72d628baba3bcd716eb8973952d` | `d6794ad4e3e6ba9b66939bf355c9f9fb9ba3c6cb3eb6c78c20a3887e74c6fc3e` |
 
-下表列出 `artifacts/research-v10.1/` 中 10 份结果或回放记录的文件哈希。两个增强配置的摘要见同目录 `SHA256SUMS.txt`。
+下表保留历史 V10.1 归档的文件哈希。Zürich、Martigny 的阵列结果、增强配置和增强结果已收入仓库 [数据归档](../data/road-benchmarks/README.md)；矩形窗基线结果在 `corridors/` 中。历史回放汇总继续保留在原本地归档内。新归档完整校验见 [SHA-256](../data/road-benchmarks/SHA256SUMS.txt)。
 
 | JSON | 文件 SHA-256 |
 | --- | --- |

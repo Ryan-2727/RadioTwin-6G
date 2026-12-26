@@ -7,3 +7,4 @@ shared/scenes/urbanGeometry.json -text
 shared/scenes/trafficRoute.json -text
 backend/requirements.txt -text
 backend/requirements-rt.txt -text
+data/road-benchmarks/**/*.json -text whitespace=cr-at-eol

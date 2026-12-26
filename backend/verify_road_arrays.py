@@ -21,6 +21,57 @@ def beam_powers(h):
     return np.array([np.mean(np.abs(beam(h, angle)) ** 2) for angle in CODEBOOK_DEG])
 
 
+def array_summary(rows):
+    noise_dbm = 10 * math.log10(NOISE_MW)
+    changes = [row["best_codebook_dbm"] - row["fixed_dbm"] for row in rows if row["fixed_dbm"] is not None]
+    coverage = {}
+    for key in ("fixed", "best_codebook"):
+        covered = sum(row[f"{key}_dbm"] is not None and row[f"{key}_dbm"] - noise_dbm >= MIN_SINR_DB
+                      for row in rows)
+        coverage[key] = {"covered": covered, "coverage_fraction": covered / len(rows)}
+    return {"coverage": coverage, "matched_count": len(changes),
+            "median_paired_gain_db": median(changes) if changes else None}
+
+
+def validate_array_record(record):
+    """Check the stored beam powers and coverage against every archived complex CFR."""
+    expected = {"schema_version": 1, "mode": "ray_traced", "synthetic_array": True, "axes": AXES,
+                "carrier_hz": FREQUENCY_HZ, "tx_power_dbm": POWER_DBM,
+                "coverage_threshold_db": MIN_SINR_DB, "cfr_axes": ["rx_element", "tx_element", "frequency_offset", "real_imag"],
+                "offsets_hz": OFFSETS_HZ, "element_local_y_offsets_in_wavelengths": ELEMENT_Y_WAVELENGTHS.tolist(),
+                "codebook_deg": CODEBOOK_DEG}
+    def same_db(actual, expected_value):
+        if actual is None or expected_value is None:
+            return actual is expected_value
+        return type(actual) in (int, float) and math.isclose(actual, expected_value, rel_tol=0, abs_tol=1e-7)
+
+    if any(record.get(key) != value for key, value in expected.items()) or not same_db(
+            record.get("noise_dbm"), 10 * math.log10(NOISE_MW)):
+        raise ValueError("Array record has inconsistent channel, beam or noise metadata.")
+    rows = record["samples"]
+    if not rows:
+        raise ValueError("Array record has no samples.")
+    verified_rows = []
+    for row in rows:
+        parts = np.asarray(row["h"], dtype=float)
+        if parts.shape != (2, 2, len(OFFSETS_HZ), 2) or not np.isfinite(parts).all():
+            raise ValueError("Array record has an invalid complex CFR.")
+        gains = beam_powers(parts[..., 0] + 1j * parts[..., 1])
+        values = [POWER_DBM + 10 * math.log10(gain) if gain > 0 else None for gain in gains]
+        best_index = int(np.argmax(gains))
+        codebook = row["codebook_dbm"]
+        fixed, best = values[CODEBOOK_DEG.index(0)], values[best_index]
+        if (len(codebook) != len(values) or not all(same_db(a, b) for a, b in zip(codebook, values))
+                or not same_db(row["fixed_dbm"], fixed) or not same_db(row["best_codebook_dbm"], best)
+                or row["best_codebook_angle_deg"] != (CODEBOOK_DEG[best_index] if best is not None else None)):
+            raise ValueError("Array beam power or selection is inconsistent with the archived CFR.")
+        verified_rows.append({"fixed_dbm": fixed, "best_codebook_dbm": best})
+    summary = array_summary(verified_rows)
+    if (record.get("coverage") != summary["coverage"] or record.get("matched_count") != summary["matched_count"]
+            or not same_db(record.get("median_paired_gain_db"), summary["median_paired_gain_db"])):
+        raise ValueError("Array coverage or paired gain is inconsistent with the verified samples.")
+
+
 def verify(configuration, site):
     from .ray_tracing import TRACE_OPTIONS, configure, solver_metadata
 
@@ -61,12 +112,7 @@ def verify(configuration, site):
                          "fixed_dbm": fixed, "codebook_dbm": values, "best_codebook_dbm": best,
                          "best_codebook_angle_deg": CODEBOOK_DEG[best_index] if best is not None else None})
 
-    changes = [row["best_codebook_dbm"] - row["fixed_dbm"] for row in rows if row["fixed_dbm"] is not None]
-    coverage = {}
-    for key in ("fixed", "best_codebook"):
-        covered = sum(row[f"{key}_dbm"] is not None and row[f"{key}_dbm"] - noise_dbm >= MIN_SINR_DB
-                      for row in rows)
-        coverage[key] = {"covered": covered, "coverage_fraction": covered / len(rows)}
+    summary = array_summary(rows)
     return {"kind": "research_road_arrays", "schema_version": 1, "mode": "ray_traced", **solver_metadata(),
             "trace": TRACE_OPTIONS, "synthetic_array": True, "scene_id": MAPPED_ID,
             "dataset_id": corridor["dataset_id"], "axes": AXES, "map_sha256": configuration["map_sha256"],
@@ -74,11 +120,11 @@ def verify(configuration, site):
             "orientation_convention": "Yaw from east toward north. Local +X is broadside and elements lie on local Y. "
                                       "TX faces the route midpoint; RX broadside is the route normal facing the TX side.",
             "carrier_hz": FREQUENCY_HZ, "tx_power_dbm": POWER_DBM, "noise_dbm": noise_dbm,
-            "coverage_threshold_db": MIN_SINR_DB, "coverage": coverage,
+            "coverage_threshold_db": MIN_SINR_DB, "coverage": summary["coverage"],
             "cfr_axes": ["rx_element", "tx_element", "frequency_offset", "real_imag"],
             "offsets_hz": OFFSETS_HZ, "element_local_y_offsets_in_wavelengths": ELEMENT_Y_WAVELENGTHS.tolist(),
-            "codebook_deg": CODEBOOK_DEG, "matched_count": len(changes),
-            "median_paired_gain_db": median(changes) if changes else None, "samples": rows}
+            "codebook_deg": CODEBOOK_DEG, "matched_count": summary["matched_count"],
+            "median_paired_gain_db": summary["median_paired_gain_db"], "samples": rows}
 
 
 if __name__ == "__main__":
@@ -93,6 +139,7 @@ if __name__ == "__main__":
         config_bytes = args.config.read_bytes()
         result = verify(json.loads(config_bytes), args.site)
         result["config_sha256"] = sha256(config_bytes).hexdigest()
+        args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     except (ValueError, KeyError, OSError) as error:
         parser.error(str(error))

@@ -45,6 +45,7 @@ jobs:
           python tools/exchange_road_evidence.py review /tmp/radiotwin-ci/oakland-csv
           python -m backend.verify_road_joint --config examples/urban-eastbound-joint.json --output /tmp/radiotwin-ci/urban.json
           python -I tools/review_research_result.py /tmp/radiotwin-ci/urban.json docs/research-v3.0-urban-deployment.json
+          python -m tools.reproduce_road_study /tmp/radiotwin-ci/mapped-road-study
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci

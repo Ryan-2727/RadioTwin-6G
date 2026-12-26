@@ -1,0 +1,38 @@
+{
+  "bern": {
+    "source_url": "https://overpass.osm.ch/api/interpreter",
+    "original_raw_sha256": "11b4bbebc5002f33acb0dc88931afa036b97147ecfc3762d389103ee5d0e0796",
+    "geometry_file": "bern-geometry.json",
+    "geometry_sha256": "2e33adf1ab72d60fe4a488b6f6406fd432f877b1b89293cd26d95e0642302e3d",
+    "snapshot_label": "119300",
+    "attribution": "OpenStreetMap contributors",
+    "license": "ODbL-1.0"
+  },
+  "zurich-west": {
+    "source_url": "https://overpass.osm.ch/api/interpreter",
+    "original_raw_sha256": "b7f775faf9b51f3827977543cc2f2e8c4997a7192c2e9b7adc13a0b01075ab85",
+    "geometry_file": "zurich-west-geometry.json",
+    "geometry_sha256": "2b8eb7b07e0a35bdfa9b1825030dc3c15e03651f0ff82c3c69e087ef0bf023f8",
+    "snapshot_label": "119300",
+    "attribution": "OpenStreetMap contributors",
+    "license": "ODbL-1.0"
+  },
+  "martigny": {
+    "source_url": "https://overpass.osm.ch/api/interpreter",
+    "original_raw_sha256": "9035ff76e0ea340d8371544f02ed715c370473de3855028d7ebaff05d3ccd798",
+    "geometry_file": "martigny-geometry.json",
+    "geometry_sha256": "e89a61d4984cc32a10611c5bfac4a6c5400e76f9b41e7aaa4f9eac2fa8fdcd25",
+    "snapshot_label": "119300",
+    "attribution": "OpenStreetMap contributors",
+    "license": "ODbL-1.0"
+  },
+  "basel": {
+    "source_url": "https://overpass.osm.ch/api/interpreter",
+    "original_raw_sha256": "aab9608d185166c836a07e81ca5def550b325971c5a58adbb12082c54d71d28d",
+    "geometry_file": "basel-geometry.json",
+    "geometry_sha256": "071ea0adb9f493e9c3ce98882118b999021bf86dbe22219882fc800a96ef8e5d",
+    "snapshot_label": "119300",
+    "attribution": "OpenStreetMap contributors",
+    "license": "ODbL-1.0"
+  }
+}

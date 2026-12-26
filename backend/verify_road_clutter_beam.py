@@ -13,6 +13,7 @@ from .isac import CARRIER_HZ, complex_noise, point_echo, range_doppler_power, wa
 from .mapped_corridor import MAPPED_ID, read_corridor, trace_corridor_clutter
 from .ofdm_joint import analyze_spectrum, frequency_response
 from .research_road_cases import AXES, target_inputs
+from .verify_road_arrays import validate_array_record
 from .verify_road_joint import FRAME, serialize_json, target_state
 
 CONDITIONS = (
@@ -133,7 +134,9 @@ def evaluate_clutter_beam(configuration, clutter_bytes, arrays_baseline_bytes, a
     clutter = json.loads(clutter_bytes)
     arrays = {"baseline": json.loads(arrays_baseline_bytes), "comparison": json.loads(arrays_comparison_bytes)}
 
-    if (clutter.get("kind") != "research_road_clutter" or clutter.get("map_sha256") != source_hash
+    if (clutter.get("kind") != "research_road_clutter" or clutter.get("schema_version") != 1
+            or clutter.get("mode") != "ray_traced" or clutter.get("normalization") != "unit_vehicle_reference_power"
+            or clutter.get("map_sha256") != source_hash
             or clutter.get("dataset_id") != configuration["dataset_id"]
             or clutter.get("axes") != AXES or clutter.get("frequency_hz") != CARRIER_HZ):
         raise ValueError("Clutter record does not match the frozen corridor configuration or 24 GHz sensing carrier.")
@@ -151,6 +154,7 @@ def evaluate_clutter_beam(configuration, clutter_bytes, arrays_baseline_bytes, a
                 or [s["time_s"] for s in side_samples] != expected_times
                 or [s["position_m"] for s in side_samples] != expected_positions):
             raise ValueError(f"Array record samples for {side} do not match the frozen corridor trajectory order.")
+        validate_array_record(record)
 
     samples = arrays["baseline"]["samples"]
     positions = [sample["position_m"] for sample in samples]
@@ -159,10 +163,26 @@ def evaluate_clutter_beam(configuration, clutter_bytes, arrays_baseline_bytes, a
         raise ValueError("Corridor must contain at least two trajectory samples.")
 
     clutter_by_index = {site["site_index"]: site for site in clutter["sites"]}
+    if len(clutter_by_index) != len(clutter["sites"]):
+        raise ValueError("Duplicate clutter station record.")
     for side in ("baseline", "comparison"):
         site_index = configuration[f"{side}_site_index"]
         if site_index not in clutter_by_index or clutter_by_index[site_index].get("radar_m") != corridor["stations_m"][site_index]:
             raise ValueError(f"Clutter site for {side} does not match the frozen corridor station.")
+        site = clutter_by_index[site_index]
+        paths = site["paths"]
+        if site["path_count"] != len(paths) or any(
+                not all(math.isfinite(path[key]) for key in ("delay_ns", "cir_real", "cir_imag"))
+                or path["delay_ns"] < 0 for path in paths):
+            raise ValueError("Clutter path count or CIR is inconsistent.")
+        gain = sum(path["cir_real"] ** 2 + path["cir_imag"] ** 2 for path in paths)
+        gain_db = 10 * math.log10(gain) if gain > 0 else None
+        scale = 10 ** (-gain_db / 20) if gain_db is not None else 0.0
+        stored_gain = site["incoherent_gain_db"]
+        gain_matches = stored_gain == gain_db or (stored_gain is not None and gain_db is not None
+                                                 and math.isclose(stored_gain, gain_db, rel_tol=0, abs_tol=1e-7))
+        if not gain_matches or not math.isclose(site["amplitude_scale"], scale, rel_tol=1e-9, abs_tol=1e-12):
+            raise ValueError("Clutter normalization is inconsistent with its archived CIR.")
     site_vectors = {
         side: clutter_response(clutter_by_index[configuration[f"{side}_site_index"]], FRAME[1], clutter_boost_db)
         for side in ("baseline", "comparison")
@@ -235,10 +255,15 @@ if __name__ == "__main__":
                         help="Relative dB boost above unit vehicle-reference clutter power (default 0.0 dB).")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    paths = [path.resolve() for path in (args.config, args.clutter, args.clutter_output, args.arrays_baseline,
+                                         args.arrays_comparison, args.output) if path is not None]
+    if len(set(paths)) != len(paths):
+        parser.error("Input and output paths must be different.")
     try:
         configuration = json.loads(args.config.read_bytes())
         if args.clutter_output is not None:
             clutter_bytes = serialize_json(trace_corridor_clutter(configuration, frequency_hz=CARRIER_HZ))
+            args.clutter_output.parent.mkdir(parents=True, exist_ok=True)
             args.clutter_output.write_bytes(clutter_bytes)
         else:
             clutter_bytes = args.clutter.read_bytes()
@@ -246,6 +271,7 @@ if __name__ == "__main__":
             configuration, clutter_bytes, args.arrays_baseline.read_bytes(), args.arrays_comparison.read_bytes(),
             clutter_boost_db=args.clutter_boost_db,
         )
+        args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_bytes(serialize_json(result))
     except (ValueError, KeyError, OSError) as error:
         parser.error(str(error))
