@@ -18,6 +18,9 @@ from tools.run_road_uncertainty import CASES, configuration, paired_summary, see
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/road-benchmarks"
+# ENU coordinates are reconstructed by subtracting Earth-scale ECEF values.
+# One micrometre accommodates platform round-off at the archived coordinate precision.
+GEOMETRY_ABS_TOL = 1e-6
 
 
 def digest(path):
@@ -29,18 +32,18 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def compare(actual, expected, label):
+def compare(actual, expected, label, *, abs_tol=1e-10):
     """Require identical discrete results and metadata; allow small float round-off across platforms."""
     if isinstance(expected, dict):
         require(isinstance(actual, dict) and actual.keys() == expected.keys(), f"{label}: keys differ")
         for key in expected:
-            compare(actual[key], expected[key], f"{label}.{key}")
+            compare(actual[key], expected[key], f"{label}.{key}", abs_tol=abs_tol)
     elif isinstance(expected, list):
         require(isinstance(actual, list) and len(actual) == len(expected), f"{label}: list length differs")
         for index, (value, reference) in enumerate(zip(actual, expected, strict=True)):
-            compare(value, reference, f"{label}[{index}]")
+            compare(value, reference, f"{label}[{index}]", abs_tol=abs_tol)
     elif isinstance(expected, float):
-        require(type(actual) in (int, float) and math.isclose(actual, expected, rel_tol=1e-9, abs_tol=1e-10),
+        require(type(actual) in (int, float) and math.isclose(actual, expected, rel_tol=1e-9, abs_tol=abs_tol),
                 f"{label}: {actual} differs from {expected}")
     else:
         require(type(actual) is type(expected) and actual == expected, f"{label}: {actual} differs from {expected}")
@@ -78,7 +81,7 @@ def verify_geometry():
     oakland = json.loads((ROOT / configuration("oakland")["map_path"]).read_bytes())
     require(digest(oakland_source) == oakland["raw_sha256"], "Oakland source mismatch")
     recovered = json.loads(json.dumps(prepare(json.loads(oakland_source.read_bytes()), oakland["origin_lonlat_deg"], protocol, None)))
-    compare(recovered, {key: oakland[key] for key in recovered}, "oakland")
+    compare(recovered, {key: oakland[key] for key in recovered}, "oakland", abs_tol=GEOMETRY_ABS_TOL)
     for name, reference in sources.items():
         path = folder / reference["geometry_file"]
         require(digest(path) == reference["geometry_sha256"], f"Source checksum mismatch: {name}")
@@ -95,7 +98,7 @@ def verify_geometry():
         archived = json.loads((ROOT / configuration(name)["map_path"]).read_bytes())
         require(archived["raw_sha256"] == reference["original_raw_sha256"], f"Source reference mismatch: {name}")
         recovered = json.loads(json.dumps(prepare(source, archived["origin_lonlat_deg"], protocol, None)))
-        compare(recovered, {key: archived[key] for key in recovered}, name)
+        compare(recovered, {key: archived[key] for key in recovered}, name, abs_tol=GEOMETRY_ABS_TOL)
         if name == "martigny":
             eligible = None
             for anchor in martigny["future_anchors_lonlat_deg"]:

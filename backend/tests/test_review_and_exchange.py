@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 
 from backend.mapped_corridor import read_corridor
 from backend.verify_oakland_map import ROOT
+from tools.reproduce_road_study import GEOMETRY_ABS_TOL, compare
 
 TOOLS_DIR = str(ROOT / "tools")
 if TOOLS_DIR not in sys.path:
@@ -19,6 +20,18 @@ import review_research_result  # noqa: E402
 
 
 class ReviewAndExchangeTests(unittest.TestCase):
+    def test_geometry_comparison_tolerates_cross_platform_projection_roundoff(self):
+        # Coordinates reported by the Ubuntu runner and the Windows reference.
+        actual = {"footprint_m": [[0.24538388514039863, 4.0]], "osm_way_id": 37}
+        reference = {"footprint_m": [[0.24538388582623694, 4.0]], "osm_way_id": 37}
+        compare(actual, reference, "geometry", abs_tol=GEOMETRY_ABS_TOL)
+        with self.assertRaises(ValueError):
+            compare(actual, reference, "numerical result")
+        with self.assertRaises(ValueError):
+            compare({**actual, "footprint_m": [[0.24539, 4.0]]}, reference, "geometry", abs_tol=GEOMETRY_ABS_TOL)
+        with self.assertRaises(ValueError):
+            compare({**actual, "osm_way_id": 38}, reference, "geometry", abs_tol=GEOMETRY_ABS_TOL)
+
     def test_site_tx_power_rejects_mismatched_per_site_power(self):
         dep_path = ROOT / "docs/research-v1.4-deployment.json"
         raw = json.loads(dep_path.read_bytes())

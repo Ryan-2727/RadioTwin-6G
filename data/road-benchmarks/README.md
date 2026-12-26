@@ -22,7 +22,7 @@ From the repository root, with the CPU requirements installed, run:
 python -m tools.reproduce_road_study artifacts/mapped-road-replay
 ```
 
-This checks every file digest, reconstructs the OSM corridor geometry, verifies the documented Basel abstention, recalculates all paired site scores, validates the array beam powers directly from the complex CFR, and replays the sensing experiments. It also reruns the twenty-seed sensitivity analysis and replays the archived height perturbations. Discrete results and metadata must match; floating-point values have explicit numerical tolerances. The output report identifies results that also match the archived bytes.
+This checks every file digest, reconstructs the OSM corridor geometry, verifies the documented Basel abstention, recalculates all paired site scores, validates the array beam powers directly from the complex CFR, and replays the sensing experiments. It also reruns the twenty-seed sensitivity analysis and replays the archived height perturbations. Discrete results and metadata must match. Geometry reconstruction allows a one-micrometre absolute tolerance for ENU coordinates and the same absolute tolerance for other floating-point geometry fields; replayed numerical results retain the stricter `1e-10` absolute and `1e-9` relative tolerance. The output report identifies results that also match the archived bytes.
 
 To regenerate the two sensitivity analyses independently:
 
