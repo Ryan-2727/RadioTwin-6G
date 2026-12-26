@@ -1,21 +1,10 @@
-# RadioTwin-6G 长期路线阶段复核指南
+# RadioTwin-6G 道路实验复现指南
 
-本包提交研究路线 V1.1–V2.0 的本地证据，供未参与实现的复核者检查。软件运行版本为 6.0.0，包基于提交 `319ebdfc8b5c5938625609b4d50f2d1a0533e5fe` 加入本次本地研究改动。附件路线图第 11–13 节随包保存在 `reference/long-term-plan.md`，原文件 SHA-256 为 `ec0f1e8be6158a0e667347d8a564b6d03d8c5775a80c48c5dbbce1ede98ad580`。文件级 SHA-256 见包根目录 `SHA256SUMS.txt`。
+本指南使用仓库中的 West Oakland 地图、归档逐径数据和研究 V1.1–V2.0 联合仿真，说明 CPU 复算、CUDA 重新求解和浏览器离线回读。当前工作台版本、安装以及其他走廊实验入口见 [README](../README.md) 和 [研究结果概览](core-results.md)。
 
-## 先复算开发路段
+## 复算 West Oakland 开发路段
 
-用 `Get-FileHash -Algorithm SHA256` 检查 `RadioTwin-6G-research-review-V2.0.zip`。当前分发包的 SHA-256 为 `7eb05a40b99917b89bf6234f258efc7afa51be32d3ec8cf98b6a6543b0b21499`。解压到干净目录后，在包含 `backend` 的目录核对清单内的文件并保留终端记录。
-
-```powershell
-Get-Content SHA256SUMS.txt | ForEach-Object {
-    $expected, $file = $_ -split '  ', 2
-    if ((Get-FileHash -Algorithm SHA256 -LiteralPath $file -ErrorAction Stop).Hash -ne $expected) {
-        throw "SHA-256 mismatch for $file"
-    }
-}
-```
-
-下面的第一条指标命令只需 Python 标准库。它从归档的逐径复数 CIR、原始候选和真值重算 SNR、覆盖、中断时长、感知命中及 MAE，同时输出一个指定频偏下的复数信道值。如果 `py -3.11` 无法发现本机解释器，可以用明确的 Python 3.11 可执行文件路径运行前两条命令。
+从仓库根目录执行。第一条指标命令只需 Python 标准库。它从归档的逐径复数 CIR、原始候选和真值重算 SNR、覆盖、中断时长、感知命中及 MAE，同时输出一个指定频偏下的复数信道值。如果 `py -3.11` 无法发现本机解释器，可以用明确的 Python 3.11 可执行文件路径运行前两条命令。
 
 ```powershell
 py -3.11 -I tools/review_research_result.py docs/research-v2.0-road-joint.json docs/research-v1.4-deployment.json
@@ -62,9 +51,9 @@ npm.cmd test
 
 用 `npm.cmd run dev` 打开 `http://127.0.0.1:5173/?mode=offline`，待页面加载后断网。依次导入 `review-output/road-joint.json` 和 `review-output/road-joint-from-rt.json`（如执行了 CUDA 复算）。核对两站覆盖、目标检出、中断时长及首末采样点的时间、E/N/U 坐标和目标读数。查看网络日志中的 `/api/` 请求数。旧版本的覆盖扫描 JSON 仍使用同一入口。地图预览位于 `frontend/public/research/west-oakland-v1.2.svg`。
 
-## 阶段证据
+## 实验记录
 
-| 研究阶段 | 随包记录 |
+| 研究阶段 | 方法与结果 |
 | --- | --- |
 | V1.1 RT 基线 | [覆盖采样、求解器容差、冷启动及五次热运行](research-v1.1-rt-baseline.md) |
 | V1.2 真实地图 | [West Oakland 投影、地图许可及 LoS/NLoS](research-v1.2-west-oakland.md) |
@@ -88,6 +77,19 @@ npm.cmd test
 | 差异和复核结论 | 逐项填写通过、失败或未验证，记录差异对结论的影响与所需帮助 |
 | 负责人验收 | 负责人及日期、引用的复核回执、通过或退回及理由 |
 
-## 通往 V10.0 的待验收条件
+## 后续研究与复核状态
 
-V3.0 的两案例共用入口见[双案例复算](research-v3.0-two-case.md)，阶段独立复核待完成。V4.0–V6.0 需要更多有可追溯许可的道路、按整场景留出以及独立复算。V7.0 需要冻结策略、候选和判据后再取得新评价输入。当前标准库工具已对开发样例做本地预验，V8.0 还需复核正式 V7.0 记录。V9.0 需要外部团队独立提出并完成实验，V9.1 需要接手人实际演练升级与回退。V10.0 需审查上述记录并由项目负责人确认。现场、硬件及 AI 分支以附件列明的条件启动。
+可在同一求解器上复算 [V3.0 的两案例](research-v3.0-two-case.md)、[V3.1 三案例基准](research-v3.1-benchmark.md) 及 [V4.0–V7.0 跨城留出与前瞻评估](research-v10-candidate.md)。V8.0 CSV 交换、V9.1 本地升级与回退已有归档实验。V10.0 已完成单团队数值与工程技术复验；跨组织独立复核、外部维护接手与异机 CUDA 验证仍待补证。详见 [开发与验证记录](../PROGRESS.md) 和 [独立复核表](research-v10-external-review.md)。
+
+## V2.0 历史分发包
+
+研究 V2.0 曾以独立 ZIP 归档，软件版本为 6.0.0，基于提交 `319ebdfc8b5c5938625609b4d50f2d1a0533e5fe` 加入研究 V1.1–V2.0 改动。文件 `RadioTwin-6G-research-review-V2.0.zip` 的 SHA-256 为 `7eb05a40b99917b89bf6234f258efc7afa51be32d3ec8cf98b6a6543b0b21499`。包内 `reference/long-term-plan.md` 的 SHA-256 为 `ec0f1e8be6158a0e667347d8a564b6d03d8c5775a80c48c5dbbce1ede98ad580`。如持有该归档，可在解压目录执行以下历史文件清单校验：
+
+```powershell
+Get-Content SHA256SUMS.txt | ForEach-Object {
+    $expected, $file = $_ -split '  ', 2
+    if ((Get-FileHash -Algorithm SHA256 -LiteralPath $file -ErrorAction Stop).Hash -ne $expected) {
+        throw "SHA-256 mismatch for $file"
+    }
+}
+```

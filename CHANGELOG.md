@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.0.0 + Research V10.3 — 2026-12-20
+
+- Integrated time-domain OFDM operators for inter-carrier interference, within-frame range walk and two-path LOS/NLOS experiments, based on 6G-ISAC-Lab Phase 5.
+- Added a high-mobility benchmark and six numerical tests, with speed-sweep results and a fixed two-path obstruction comparison on mapped corridors.
+
 ## 7.0.0 + Research V10.2 — 2026-12-20
 
 - Added 24 GHz monostatic RT static clutter tracing (`backend.mapped_corridor.trace_corridor_clutter`) and a four-condition clutter/MTI/2×2-beam benchmark (`backend.verify_road_clutter_beam`, verified on Zürich and Martigny with RTX 4060 CUDA and byte-identical CPU replay).

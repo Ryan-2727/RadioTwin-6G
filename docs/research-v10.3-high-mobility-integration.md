@@ -1,6 +1,6 @@
 # 研究 V10.3 · `6G-ISAC-Lab` 高动态时域 ICI、距离走动与两径遮挡集成
 
-2026-12-20 在 Windows 11（Build 22631）、Python 3.11.8、NumPy 2.4.6 本地 CPU 环境实测。本阶段将姊妹科研仓库 [6G-ISAC-Lab](https://github.com/Ryan-2727/6G-ISAC-Lab) Phase 5（提交 `02272eb`）独立验证的高动态与多径算法接入 `RadioTwin-6G`，所有既有的 V2.0–V10.2 默认接口、API 契约与归档哈希保持零改动。
+2026-12-20 在 Windows 11（Build 22631）、Python 3.11.8、NumPy 2.4.6 的本地 CPU 环境完成仿真。本阶段将 [6G-ISAC-Lab](https://github.com/Ryan-2727/6G-ISAC-Lab) Phase 5（提交 `02272eb`）单独验证的高动态与多径算法接入 `RadioTwin-6G`，保留既有 V2.0–V10.2 默认接口、API 契约与归档哈希。
 
 ## 物理模型与代码对应
 
@@ -11,7 +11,7 @@
 
 ## 一、24 GHz 高速扫描对照（`R = 80 m`，`SNR = -18 dB`，32 试验，种子 `20261220`）
 
-| 径向速度 (m/s) | 归一化多普勒 $\varepsilon_s$ | 解析 ICI (%) | 实测 ICI (%) | 帧内距离漂移 (m) | 洁净峰损耗 ICI / 走动 (dB) | 三模型命中（频域/ICI/走动） |
+| 径向速度 (m/s) | 归一化多普勒 $\varepsilon_s$ | 解析 ICI (%) | 仿真 ICI (%) | 帧内距离漂移 (m) | 洁净峰损耗 ICI / 走动 (dB) | 三模型命中（频域/ICI/走动） |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 0.0 | 0.0000 | 0.000 | 0.000 | 0.0000 | 0.000 / 0.000 | 32 / 32 / 32 |
 | 10.0 | 0.0133 | 0.059 | 0.058 | −0.0266 | 0.003 / 0.006 | 32 / 32 / 32 |
@@ -20,7 +20,7 @@
 | 80.0 | 0.1067 | 3.692 | 3.688 | −0.2132 | 0.164 / 0.154 | 32 / 32 / 32 |
 | 120.0 | 0.1601 | 8.154 | 8.145 | −0.3197 | 0.371 / 0.399 | 32 / 32 / 32 |
 
-- **物理解释**：在既有 V2.0–V10.2 城区车速（10 m/s）下，感知 ICI 占比仅 **0.058%**、峰损耗不足 0.006 dB，量化验证了旧频域近似在低速场景的适用性；当车速升至 60–120 m/s（高速通道／高铁）时，ICI 增至 **2.09%–8.15%**（与解析公式相对差 <0.11%）。35 与 60 m/s 处 `loss_walk` 微负系 80 m 原始目标偏离第 8 格（78.07 m）+1.93 m，接近漂移使中点距离略靠近栅格中心所致。
+- **物理解释**：在本实验 10 m/s 车速下，感知 ICI 占比为 **0.058%**、峰损耗不足 0.006 dB，表明频域近似在该低速配置下的符号内多普勒误差较小。车速升至 60–120 m/s 时，ICI 增至 **2.09%–8.15%**（与解析公式相对差小于 0.12%）。35 与 60 m/s 处 `loss_walk` 微负系 80 m 原始目标偏离第 8 格（78.07 m）+1.93 m，接近漂移使中点距离略靠近栅格中心所致。
 
 ## 二、冻结 OSM 走廊高速与两径遮挡对照（`Hann + OS-CFAR`）
 
@@ -42,4 +42,4 @@
 .\.venv\Scripts\python.exe -m backend.verify_road_high_mobility --config examples/research-v4.0/zurich-west/joint.json --output artifacts/research-v10.3/zurich-west-high-mobility.json
 ```
 
-实测输出归档于 Git 忽略的 `artifacts/research-v10.3/`（`martigny-high-mobility.json` SHA-256 `8e75ce9b...`，`zurich-west-high-mobility.json` SHA-256 `a6d82e8e...`）。
+原始仿真输出归档于 Git 忽略的 `artifacts/research-v10.3/`（`martigny-high-mobility.json` SHA-256 `8e75ce9b...`，`zurich-west-high-mobility.json` SHA-256 `a6d82e8e...`）。可在本地按上述命令重新生成。

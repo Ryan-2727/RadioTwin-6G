@@ -1,16 +1,29 @@
 # 开发进度
 
-## P2 · 研究 V10.3 `6G-ISAC-Lab` 高动态时域 ICI 与两径遮挡集成 · 2026-12-20
+## 公开文档与复现入口整理 · 2026-12-26
+
+- README 以工作台能力、关键仿真结论、快速启动、架构和复现资料为主线，展示 v7.0 OSM 走廊运行截图。更新操作指南、结果概览、道路实验复现说明及 V10.3 版本记录。路线图去除通用工作指令模板，保留研究里程碑和验收标准；维护约定与历史验证记录继续有效。
+- 区分仿真数值与现场测量，注明 V10.2 的 MAE 命中子集。根据 V10.3 原始 JSON，将 ICI 与解析公式的相对差上限从 0.11% 核正为 0.12%。本轮为文档整理，未更改计算模型、API、测试代码、配置或实验归档。
+- 本地验证：`pip check`、Ruff、后端单测 47/47、Vite 生产构建、CPU 浏览器回归 11/11（3 项 CUDA 专用用例跳过）、CUDA 浏览器回归 14/14、`backend.verify_isac`、`backend.verify_joint`、`backend.verify_road_sensing` 与 `backend.verify_isac_v7` 均通过。两条道路联合结果复算与归档 SHA-256 逐字节一致，分别为 `a5a19dfa...` 和 `c3d23a84...`。
+- 2026-12-26 负责人审核通过本轮文档改动并授权同步至 GitHub `main`。未重新开展外场校准、异机验证或跨组织独立验收。
+
+## 实验演示材料与临时环境清理 · 2026-12-20
+
+- 提交 [de0eb13](https://github.com/Ryan-2727/RadioTwin-6G/commit/de0eb13) 触发的远端 **CPU checks** [run 50629182695](https://github.com/Ryan-2727/RadioTwin-6G/actions/runs/50629182695) 已绿灯通过。
+- 补充 [研究结果概览](docs/core-results.md) 及 [工作台操作指南](docs/demo.md)，覆盖软件 v7.0、研究 V10.3 以及本地离线回读路径。个人答辩准备材料另行保存在本地归档中。
+- 清理 `artifacts/research-v10.0/` 中旧自检目录（`acceptance-run-2026-12-20`、`checklist-cpu-check`、`checklist-maintainer-check`）内可重建的 `.venv`、`.venv-rt`、`node_modules` 及解压源码副本，完整保留所有历史报告、日志、输出、截图及 `acceptance-run-2026-12-20-final/` 全量纯净归档。
+
+## 研究 V10.3 高动态时域 ICI 与两径遮挡集成 · 2026-12-20
 
 - 完成姊妹仓库 `6G-ISAC-Lab` Phase 4/5 收口（新增 4 项 Phase 5 自动化单测 `tests/test_phase5_mobility_multipath.py`，全仓 20/20 通过，按阶段提交 `af3095a` / `02272eb` 并推送至 `6G-ISAC-Lab` 的 `origin/main`）。
 - 在 `RadioTwin-6G` 新增 `backend/isac_high_mobility.py`、`backend/verify_road_high_mobility.py` 与 `backend/tests/test_isac_high_mobility.py`，将 `6G-ISAC-Lab` Phase 5（`02272eb`）已验证的时域 ICI、逐采样帧内距离走动及两径 LOS/NLOS 遮挡回波接入 24 GHz 共享帧与冻结 OSM 走廊对照，保持既有 V2.0–V10.2 默认接口与归档哈希零变更。[方法与实测记录](docs/research-v10.3-high-mobility-integration.md)
-- 实测结果：24 GHz 速度扫描量化了 10 m/s 城区 ICI 仅 `0.058%`、60–120 m/s 升至 `2.088%–8.145%`（与解析理论公式偏差 <0.11%）；在 Martigny B 站 29 个建筑遮挡点上，两径 NLOS 模型在 10 m/s 与 60 m/s 下均触发 `29/29` 副径误锁（+29.28 m、反号速度）。Ruff、后端单测 **47/47**、`npm audit`（0 漏洞）、Vite 8.4.4 构建与 Chrome CPU 回归 **11/11** 全部通过。
+- 仿真结果：24 GHz 速度扫描中，10 m/s 的 ICI 为 `0.058%`，60–120 m/s 时升至 `2.088%–8.145%`（与解析公式相对差小于 0.12%，2026-12-26 根据原始记录核正）；在 Martigny B 站 29 个建筑遮挡点上，两径 NLOS 模型在 10 m/s 与 60 m/s 下均触发 `29/29` 副径误锁（+29.28 m、反号速度）。Ruff、后端单测 **47/47**、`npm audit`（0 漏洞）、Vite 8.4.4 构建与 Chrome CPU 回归 **11/11** 全部通过。
 
-## P0 单团队 V10.0 / V3.0 技术验收收口 · 2026-12-20
+## 研究 V10.0 / V3.0 单团队技术复验 · 2026-12-20
 
 - 推送提交 [fe06e57](https://github.com/Ryan-2727/RadioTwin-6G/commit/fe06e579309348ff83cf1db908268a01ec61c955) 触发的远端 **CPU checks** [run 50625588595](https://github.com/Ryan-2727/RadioTwin-6G/actions/runs/50625588595) 通过。
 - 针对修补后的 V10.0 候选包（`B58AD1B9...`，210/210 文件通过）与外层补证转发包（`68F97669...`），在独立临时环境完成全量纯净复验并归档至 `artifacts/research-v10.0/acceptance-run-2026-12-20-final/`（不含 `.venv` 与解压源码）：包含 Bern/Zürich/Martigny CPU 复算与评分、Zürich RTX 4060 CUDA 重算、Bern CSV（含 `total_outage_s`）、V9.0 卢塞恩仓库外路径实算与平台回放、V3.0 双案例 CPU+CUDA 复跑、V9.1 旧/新/回退三次 West Oakland 复算（均为 `A5A19DFA...`）与 CSV 迁移，以及 5 张 Chrome 159 断网回读截图（Bern、Zürich、V3.0 West Oakland、V3.0 程序化路口、V3.0 旧扫频 4 行兼容，0 API 请求、0 报错）。
-- 按项目负责人确认“当前无真实外部团队参与”的事实，已正式归档 [V3.0-独立复核与验收表-已填.md](artifacts/research-v10.0/acceptance-run-2026-12-20-final/V3.0-独立复核与验收表-已填.md) 与 [V10.0-单团队技术验收与正式签收定界表.md](artifacts/research-v10.0/acceptance-run-2026-12-20-final/V10.0-单团队技术验收与正式签收定界表.md)：**单团队工程与数值技术验收通过**，同时如实保留**跨组织外部补证挂起（不含外部团队独立复核、外部维护接手人签字、异机 CUDA、LLVM CPU RT 与外场实测校准）**的合规边界。
+- 按项目负责人确认“当前无真实外部团队参与”的事实，已在本地 `artifacts/research-v10.0/acceptance-run-2026-12-20-final/` 归档 `V3.0-独立复核与验收表-已填.md` 与 `V10.0-单团队技术验收与正式签收定界表.md`。**单团队工程与数值技术验收通过**，外部团队独立复核、外部维护接手人签字、异机 CUDA、LLVM CPU RT 与外场实测校准待补证。
 
 ## 研究 V10.0 送审包与 V10.2 审核修补 · 2026-12-20
 
@@ -26,28 +39,28 @@
 - 本地 `npm.cmd run build` 通过，Chrome `npm.cmd test` 的 CPU 回归 11 项通过、3 项 CUDA 用例按配置跳过，RTX 4060 CUDA 回归 14/14 通过。`pip check`、Ruff 和后端单测 38/38 通过。使用 `backend.verify_road_joint` 在系统临时目录复算 West Oakland 和程序化路口，两份结果与归档逐字节相同，SHA-256 分别保持 `a5a19dfa6267acd97deb4fb038bb4caf6014638e1acd392b46c65488922ac732` 和 `c3d23a84f4e6f16d72661e9457ad6f6a4f2876219d02a2c0464f2f6f7ad989de`。
 - 审计修复提交 [c445196](https://github.com/Ryan-2727/RadioTwin-6G/commit/c44519640251520d4b476978eec8394fb4c798e7) 已推送至 `origin/main`，该提交触发的 **CPU checks #9 通过**。实跑日志显示 `pip check`、Ruff、后端单测 **38/38**、两条道路复算、West Oakland CSV 交换和 Vite 8.4.4 构建均通过。Chrome 回归 **11 通过、0 失败、3 项 CUDA 用例按配置跳过**，包含新增裁剪断言的 Bern 离线回归通过。[CPU checks #9 实际日志](https://github.com/Ryan-2727/RadioTwin-6G/actions/runs/50619773219/job/156194531586)
 
-## 优先级 2B · Three.js 真实 OSM 走廊 3D 视口 · 2026-12-20
+## OSM 走廊 Three.js 三维视口 · 2026-12-20
 
 - 新增 `frontend/src/RoadCorridor3D.tsx` 并在 `RoadJointMap.tsx` 接入 `2D ENU / 3D scene` 切换及 `Perspective / Top / Reset camera` 视角控制。按与工作台一致的 ENU 映射 `[E, N, U] → (E, U, -N)` 拉伸本地 SHA-256 校验通过的 OSM 建筑高度（`height_m`），联动渲染路侧基站 A/B 立杆、轨迹点覆盖状态、3D 车辆/停放目标与实时视距/遮挡连线，全程断网 `/api/` 请求为 0。
 - `npm.cmd run build`（Vite 8.4.4，254 ms）通过，RTX 4060 全量 Chrome 浏览器回归 **14/14 通过**（覆盖 Bern 136 栋 3D 建筑切换、390 px 无溢出与断网回读），实景截图归档至 `docs/workstation-v7.0-offline-osm-3d.png`。
 
-## 优先级 2A · OSM 24 GHz RT 静态杂波与 2×2 波束联合基准 · 2026-12-20
+## OSM 24 GHz RT 静态杂波与 2×2 波束联合基准 · 2026-12-20
 
 - 在 `backend/mapped_corridor.py` 新增 `trace_corridor_clutter`（24 GHz 同址一次镜面反射静态杂波），新建 `backend/verify_road_clutter_beam.py` 与 CPU 单测 `backend/tests/test_road_clutter_beam.py`，在同一随机种子下对照 clean、RT 静态杂波、复域 MTI+遮蔽 CA-CFAR 及 2×2 五码字波束+Hann/MTI/OS-CFAR/插值四条件，并拆分报告运动车与停放目标命中率。
 - RTX 4060（`cuda_ad_mono_polarized`）实算 Zürich（站 0/1 各 2 条 24 GHz 静态径）与 Martigny（站 0/1 各 4 条静态径），CPU 回放均与 CUDA 实算逐字节一致。Zürich B 通信覆盖由 31/37 恢复至 37/37、运动车距离 MAE 由 2.673 m 降至 0.108 m；Martigny B 通信覆盖由 25/37 恢复至 28/37、可见车距 MAE 由 2.975 m 降至 0.093 m。Ruff 与后端单测 38/38 通过。[实验与复算](docs/research-v10.2-clutter-beam-joint.md)
 
-## 优先级 1 · 发布收口与 14/14 CUDA 回归 · 2026-12-20
+## CUDA 工作台回归 · 2026-12-20
 
 - 扩展 `.github/workflows/cpu-checks.yml`：Ruff 覆盖 `backend tools`，补齐 `backend.verify_road_joint`（West Oakland / 程序化路口）复算与 `tools/exchange_road_evidence.py` CSV 交换核验。
 - 更新 `CHANGELOG.md`（补齐 `7.0.0` 与 `Research V10.1` 条目）、`README.md` 并归档经目视复核的 Bern OSM 建筑叠加实图 `docs/workstation-v7.0-offline-osm.png`。
 - 本地完整复跑 CI 命令（`pip check`、Ruff、36/36 单测、ISAC/道路/CSV 复算）、`npm audit`（0 漏洞）、Vite 8.4.4 生产构建，以及 RTX 4060 `RADIO_TEST_RT=1` 全量 Chrome 浏览器回归 **14/14 通过**（0 跳过、0 失败）。
 
-## 第 4 项 · Vite 安全更新与 v8.1 道路批量续跑 · 2026-12-20
+## Vite 安全更新与道路批量续跑 · 2026-12-20
 
 - Vite 精确锁定至 `8.4.4`，项目缓存通过 `npm.cmd ci --offline --cache ../.npm-cache` 复装，`npm.cmd audit` 报告 0 个漏洞，生产构建通过。Chrome CPU 回归通过 11 项，按配置跳过 3 项 CUDA 用例。Ruff 与后端单测 36/36 通过。
 - `tools/run_road_batch.py` 原子写入联合结果和批次状态，按研究清单、配置、部署与产物的 SHA-256 校验续跑。V4.0 Oakland、Bern 在 CPU 归档回放与 RTX 4060 CUDA 追踪中各有 2/2 份结果与单跑逐字节相同。故意缺失 Bern 部署时保存失败并退出，补齐后仅运行 Bern，再次启动时两场景均跳过。单测另覆盖中断、产物篡改修复，以及研究清单或配置变更拒绝。待协调者独立复核。
 
-## 第 3 项 · Offline 道路联合回读 · 2026-12-20
+## Offline 道路联合回读 · 2026-12-20
 
 - 新增等比例 ENU（m）道路视口、站位焦点与逐样本覆盖/视距联动，以及以时间（s）为横轴的双站 SNR（dB）曲线。缺链路处留空，原联合结果校验原样保留。OSM 叠加仅绘制通过本地 SHA-256、数据集、坐标轴和站位一致性校验的地图。
 - `npm.cmd run build` 通过。Chrome CPU 测试 11 通过、0 失败、3 项 CUDA 用例按配置跳过。断网回读四类场景，Bern 核对 136 个建筑轮廓、拒绝 Zürich 地图和非法 JSON，桌面 1440 px 与窄屏 390 px 均无页面横向溢出，`/api/` 请求为 0。截图见 `frontend/test-results/road-joint-bern-overlay-desktop.png` 和 `frontend/test-results/road-joint-bern-overlay-mobile.png`，待协调者独立审查。

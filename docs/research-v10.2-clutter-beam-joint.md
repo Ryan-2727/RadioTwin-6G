@@ -1,6 +1,6 @@
 # 研究 V10.2 · 真实 OSM 走廊 2×2 阵列波束与 24 GHz RT 静态杂波 / MTI 联合基准
 
-2026-12-20 在 Windows 11（Build 22631）、Python 3.11.8、NumPy 2.4.6、RTX 4060 Laptop GPU（驱动 610.88，Sionna RT 2.2.1 / Mitsuba 3.9.1 / Dr.Jit 1.5.0，后端 `cuda_ad_mono_polarized`）上实测。所有历史 V2.0–V10.1 默认接口和归档哈希保持不变。
+2026-12-20 在 Windows 11（Build 22631）、Python 3.11.8、NumPy 2.4.6、RTX 4060 Laptop GPU（驱动 610.88，Sionna RT 2.2.1 / Mitsuba 3.9.1 / Dr.Jit 1.5.0，后端 `cuda_ad_mono_polarized`）上运行仿真实验。所有历史 V2.0–V10.1 默认接口和归档哈希保持不变。
 
 ## 模型与控制变量
 
@@ -12,7 +12,7 @@
   3. `rt_clutter_mti_ca`：固定 0° 通信 + 24 GHz RT 静态杂波 + 复域慢时间去均值 MTI（`subtract_dc=True`）+ 零多普勒遮蔽 `CA-CFAR`；
   4. `beam_codebook_mti_hann_os`：2×2 五码字通信选优 + 24 GHz RT 静态杂波 + 复域 MTI + 周期 `Hann` 窗 + `OS-CFAR` + 抛物线子栅格插值。
 
-## 24 GHz 同址 RT 静态杂波实测统计
+## 24 GHz 同址 RT 静态杂波仿真统计
 
 | 走廊与站位 | 24 GHz 静态反射径数 | 非相干回波增益（dB） | 归一化幅度系数 `amplitude_scale` |
 | --- | ---: | ---: | ---: |
@@ -21,7 +21,7 @@
 | Martigny A（站 0） | 4 | −89.251 | `2.901e+04` |
 | Martigny B（站 1） | 4 | −70.557 | `3.372e+03` |
 
-## 四条件实测对比（运动车辆与停放目标拆分报告）
+## 四条件仿真对比（运动车辆与停放目标）
 
 > **科学口径说明**：1）复域 MTI 在消除零多普勒静态建筑杂波的同时，也会抑制径向速度为 0 m/s 的静止停放目标及近零多普勒盲区车辆，因此下表将运动车辆（`veh`）与停放目标（`park`）严格拆分报告；2）距离与速度 MAE 仅在各自条件的**命中样本子集**上计算（如 Zürich B 的 `2.673 → 0.108 m` 对应命中数从 `37/37` 变为 `36/37`，Martigny B 的 `2.975 → 0.093 m` 对应 `8/8` 变为 `7/8`）；3）本机 CUDA 原始归档位于 Git 忽略的 `artifacts/research-v10.2/`，干净仓库检出可通过 `backend/tests/test_road_clutter_beam.py` 在 CPU CI 验证回放与校验逻辑，或用下方命令在 CUDA 环境重新生成。
 
