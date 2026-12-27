@@ -164,4 +164,4 @@ RadioTwin-6G 是面向智能交通场景的三维无线传播与 OFDM 通感仿�
 
 ## License and attribution
 
-Project code is licensed under [MIT](LICENSE). Development used AI assistance; [project contributions and attribution](docs/research-methodology.md#归属及贡献) describe the scope. Ray tracing uses NVIDIA Sionna RT; see [third-party notices](THIRD_PARTY_NOTICES.md). Mapped road geometry uses © OpenStreetMap contributors under the [ODbL 1.0](https://www.openstreetmap.org/copyright).
+Project code is licensed under [MIT](LICENSE). [Project contributions and attribution](docs/research-methodology.md#归属及贡献) describe the scope. Ray tracing uses NVIDIA Sionna RT; see [third-party notices](THIRD_PARTY_NOTICES.md). Mapped road geometry uses © OpenStreetMap contributors under the [ODbL 1.0](https://www.openstreetmap.org/copyright).

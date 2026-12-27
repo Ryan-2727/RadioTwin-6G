@@ -21,7 +21,7 @@
 
 ### 贡献与责任
 
-开发采用 AI 辅助实现、测试和文档整理，实际角色、项目贡献及第三方来源见 [贡献说明](docs/research-methodology.md#归属及贡献)。
+实际角色、项目贡献及第三方来源见 [贡献说明](docs/research-methodology.md#归属及贡献)。
 
 ## 2. 技术路线与约束
 

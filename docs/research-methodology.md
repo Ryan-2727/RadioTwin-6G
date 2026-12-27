@@ -53,4 +53,4 @@
 
 ## 归属及贡献
 
-RadioTwin-6G 使用 NVIDIA Sionna RT、公开 OFDM/CFAR 方法和 OpenStreetMap 数据，V10.3 算子来自同一研究方向的 [6G-ISAC-Lab](https://github.com/Ryan-2727/6G-ISAC-Lab) Phase 5。仓库负责人确定研究开发方向、需求、实验设计审核及阶段结果验收；工程实现与测试使用了 Codex 等 AI 辅助。个人独立科研能力应以实际理论推导、实验设计、运行记录、分析与答辩材料为依据。相关已实施成果与技术来源见 [参考文献](references.md) 和 [项目历史](../CHANGELOG.md)。
+RadioTwin-6G 使用 NVIDIA Sionna RT、公开 OFDM/CFAR 方法和 OpenStreetMap 数据，V10.3 算子来自同一研究方向的 [6G-ISAC-Lab](https://github.com/Ryan-2727/6G-ISAC-Lab) Phase 5。仓库负责人确定研究开发方向、需求、实验设计审核及阶段结果验收。个人独立科研能力应以实际理论推导、实验设计、运行记录、分析与答辩材料为依据。相关已实施成果与技术来源见 [参考文献](references.md) 和 [项目历史](../CHANGELOG.md)。
